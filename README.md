@@ -29,6 +29,23 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 
 Plugins must be enabled and loaded; merely installed is not sufficient.
 
+
+## Install in Dalamud (custom repository)
+
+Repository URL:
+
+`https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/pluginmaster.json`
+
+1. In FFXIV, open Dalamud settings with `/xlsettings`.
+2. Open the **Experimental** tab.
+3. Find **Custom Plugin Repositories** and paste the repository URL above.
+4. Save the settings, then open the plugin installer with `/xlplugins`.
+5. Search for **Guildhest Looper** and install it.
+
+BossMod and Rotation Solver Reborn (RSR) must also be installed, enabled, and loaded. This custom repository serves the install/update package from the latest GitHub Release.
+
+Maintainers: run the **Build and publish Dalamud plugin** workflow from the repository's **Actions** tab after adding or updating source code. The workflow builds the DLL, packages the DLL and manifest as `latest.zip`, and publishes a GitHub Release. Update `AssemblyVersion` and `LastUpdate` in `pluginmaster.json` for each new plugin version so existing users receive updates.
+
 ## Build from source
 
 1. Clone or download this repository.

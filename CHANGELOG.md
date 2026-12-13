@@ -1,3 +1,10 @@
+## [1.1.0] - 2026-12-13 (Testing)
+
+- Added optional, configurable party-channel greeting on duty entry.
+- Added optional, configurable party-channel thank-you message when duty completion is detected.
+- Added separate enable switches and saved text fields for both messages.
+- Added UTF-8 length and newline checks before submitting configured messages to the game chat box.
+
 # Changelog
 
 ## [1.0.2] - 2026-12-13

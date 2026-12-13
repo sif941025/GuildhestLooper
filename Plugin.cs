@@ -1,0 +1,1079 @@
+using System.Globalization;
+using System.Numerics;
+using System.Runtime.InteropServices;
+using Dalamud.Configuration;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Party;
+using Dalamud.Game.Command;
+using Dalamud.Game.Text;
+using Dalamud.Game.DutyState;
+using Dalamud.Interface.Windowing;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
+using Dalamud.Bindings.ImGui;
+using FFXIVClientStructs.FFXIV.Client.Enums;
+using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.Control;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
+using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+
+namespace GuildhestLooper;
+
+public sealed class Plugin : IDalamudPlugin
+{
+    private const string CommandName = "/ghl";
+    private readonly IDalamudPluginInterface pluginInterface;
+    private readonly ICommandManager commandManager;
+    private readonly IDutyState dutyState;
+    private readonly IPluginLog log;
+    private readonly WindowSystem windowSystem = new("GuildhestLooper");
+    private readonly DutyLoopController controller;
+    private readonly MainWindow mainWindow;
+
+    public string Name => "Guildhest Looper";
+
+    public Plugin(
+        IDalamudPluginInterface pluginInterface,
+        ICommandManager commandManager,
+        IChatGui chatGui,
+        IPluginLog log,
+        ICondition condition,
+        IObjectTable objectTable,
+        IPartyList partyList,
+        IClientState clientState,
+        IGameGui gameGui,
+        ISigScanner sigScanner,
+        IDutyState dutyState)
+    {
+        this.pluginInterface = pluginInterface;
+        this.commandManager = commandManager;
+        this.dutyState = dutyState;
+        this.log = log;
+
+        var configuration = pluginInterface.GetPluginConfig() as PluginConfiguration ?? new PluginConfiguration();
+        var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
+        controller = new DutyLoopController(
+            combatPlugins,
+            condition,
+            objectTable,
+            partyList,
+            clientState,
+            gameGui,
+            log,
+            sigScanner,
+            message => chatGui.Print(new XivChatEntry
+            {
+                Type = XivChatType.Echo,
+                Message = message
+            }),
+            configuration,
+            () => pluginInterface.SavePluginConfig(configuration));
+        mainWindow = new MainWindow(controller);
+        windowSystem.AddWindow(mainWindow);
+
+        commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
+        {
+            HelpMessage = "Open Guildhest Looper window."
+        });
+
+        dutyState.DutyCompleted += OnDutyCompleted;
+        pluginInterface.UiBuilder.Draw += DrawUI;
+        pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
+        pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
+        log.Information("Guildhest Looper loaded.");
+    }
+
+    private void OnCommand(string command, string args) => mainWindow.IsOpen = !mainWindow.IsOpen;
+    private void OpenMainUi() => mainWindow.IsOpen = true;
+    private void OnDutyCompleted(IDutyStateEventArgs args) => controller.OnDutyCompleted();
+
+    private void DrawUI()
+    {
+        controller.Update();
+        windowSystem.Draw();
+    }
+
+    public void Dispose()
+    {
+        controller.SetEnabled(false);
+        dutyState.DutyCompleted -= OnDutyCompleted;
+        pluginInterface.UiBuilder.Draw -= DrawUI;
+        pluginInterface.UiBuilder.OpenMainUi -= OpenMainUi;
+        pluginInterface.UiBuilder.OpenConfigUi -= OpenMainUi;
+        commandManager.RemoveHandler(CommandName);
+        windowSystem.RemoveAllWindows();
+    }
+}
+
+internal sealed class DutyLoopController
+{
+    private const uint UnderTheArmorConditionId = 43;
+    private readonly CombatPluginIntegration combatPlugins;
+    private readonly ICondition condition;
+    private readonly IObjectTable objectTable;
+    private readonly IGameGui gameGui;
+    private readonly IPluginLog log;
+    private readonly NativeAutoRun nativeAutoRun;
+    private readonly NativeDutyExit nativeDutyExit;
+    private readonly AutoCommendation commendation;
+    private readonly PluginConfiguration configuration;
+    private readonly Action saveConfiguration;
+
+    private CharacterStatistics? currentCharacterStatistics;
+    private ulong currentContentId;
+    private DateTime lastQueueRequestUtc = DateTime.MinValue;
+    private DateTime requeueAtUtc = DateTime.MinValue;
+    private DateTime dutyEnteredAtUtc = DateTime.MinValue;
+    private DateTime lastConfirmAttemptUtc = DateTime.MinValue;
+    private DateTime leaveDutyAtUtc = DateTime.MinValue;
+    private DateTime lastLeaveAttemptUtc = DateTime.MinValue;
+    private bool wasInDuty;
+    private bool autoRunTriggered;
+    private bool confirmClickedForCurrentPop;
+    private bool rewardScreenSeen;
+    private bool dutyCompletionReported;
+    private bool leaveDutyRequested;
+    private DateTime nextCombatPluginCheckUtc = DateTime.MinValue;
+
+    public bool Enabled { get; private set; }
+    public bool AutoRunEnabled
+    {
+        get => configuration.AutoRunAfterTenSeconds;
+        set { configuration.AutoRunAfterTenSeconds = value; saveConfiguration(); }
+    }
+    public int AutoRunDelaySeconds
+    {
+        get => Math.Clamp(configuration.AutoRunDelaySeconds, 5, 15);
+        set { configuration.AutoRunDelaySeconds = Math.Clamp(value, 5, 15); saveConfiguration(); }
+    }
+    public bool AutoAcceptDutyPop
+    {
+        get => configuration.AutoAcceptDutyPop;
+        set { configuration.AutoAcceptDutyPop = value; saveConfiguration(); }
+    }
+    public int RequeueDelaySeconds
+    {
+        get => configuration.RequeueDelaySeconds;
+        set { configuration.RequeueDelaySeconds = Math.Clamp(value, 3, 120); saveConfiguration(); }
+    }
+    public bool AutoCommendationEnabled
+    {
+        get => configuration.AutoCommendationEnabled;
+        set { configuration.AutoCommendationEnabled = value; saveConfiguration(); }
+    }
+    public string PreferredCommendationTarget
+    {
+        get => configuration.PreferredCommendationTarget;
+        set { configuration.PreferredCommendationTarget = value.Trim(); saveConfiguration(); }
+    }
+    public bool AutoLeaveAfterDuty
+    {
+        get => configuration.AutoLeaveAfterDuty;
+        set
+        {
+            configuration.AutoLeaveAfterDuty = value;
+            if (!value)
+                leaveDutyAtUtc = DateTime.MinValue;
+            else if (rewardScreenSeen && leaveDutyAtUtc == DateTime.MinValue)
+                leaveDutyAtUtc = DateTime.UtcNow.AddSeconds(ExitDelaySeconds);
+            saveConfiguration();
+        }
+    }
+    public int ExitDelaySeconds
+    {
+        get => configuration.ExitDelaySeconds;
+        set { configuration.ExitDelaySeconds = Math.Clamp(value, 0, 300); saveConfiguration(); }
+    }
+    public string CommendationStatus => commendation.Status;
+    public string BossModStatus => combatPlugins.BossModStatus;
+    public string RsrStatus => combatPlugins.RsrStatus;
+    public string DependencyWarning => combatPlugins.DependencyWarning;
+    public bool BossModReady => combatPlugins.BossModReady;
+    public bool RsrReady => combatPlugins.RsrReady;
+    public bool DependenciesReady => combatPlugins.DependenciesReady;
+    public string Status { get; private set; } = "Stopped";
+    public int CompletedRuns => currentCharacterStatistics?.CompletedRuns ?? 0;
+    public int TotalCommendations => currentCharacterStatistics?.TotalCommendations ?? 0;
+
+    public DutyLoopController(
+        CombatPluginIntegration combatPlugins,
+        ICondition condition,
+        IObjectTable objectTable,
+        IPartyList partyList,
+        IClientState clientState,
+        IGameGui gameGui,
+        IPluginLog log,
+        ISigScanner sigScanner,
+        Action<string> echoMessage,
+        PluginConfiguration configuration,
+        Action saveConfiguration)
+    {
+        this.combatPlugins = combatPlugins;
+        this.condition = condition;
+        this.objectTable = objectTable;
+        this.gameGui = gameGui;
+        this.log = log;
+        this.configuration = configuration;
+        this.saveConfiguration = saveConfiguration;
+        nativeAutoRun = new NativeAutoRun(sigScanner, log);
+        nativeDutyExit = new NativeDutyExit(log);
+        commendation = new AutoCommendation(sigScanner, partyList, objectTable, clientState, log, echoMessage);
+    }
+
+    public void SetEnabled(bool enabled)
+    {
+        if (!enabled)
+        {
+            var wasEnabled = Enabled;
+            Enabled = false;
+            combatPlugins.Restore();
+            lastQueueRequestUtc = DateTime.MinValue;
+            requeueAtUtc = DateTime.MinValue;
+            lastConfirmAttemptUtc = DateTime.MinValue;
+            lastLeaveAttemptUtc = DateTime.MinValue;
+            confirmClickedForCurrentPop = false;
+            Status = "Stopped";
+            if (wasEnabled)
+                log.Information("Guildhest Looper stopped.");
+            return;
+        }
+
+        if (Enabled)
+            return;
+
+        if (!combatPlugins.TryEnableForLoop(out var activationMessage))
+        {
+            Enabled = false;
+            Status = "Cannot start: required combat plugins are unavailable or could not be activated";
+            log.Warning("Guildhest Looper start blocked: {Reason}", activationMessage);
+            return;
+        }
+
+        Enabled = true;
+        lastQueueRequestUtc = DateTime.MinValue;
+        requeueAtUtc = DateTime.MinValue;
+        lastConfirmAttemptUtc = DateTime.MinValue;
+        lastLeaveAttemptUtc = DateTime.MinValue;
+        confirmClickedForCurrentPop = false;
+        wasInDuty = condition[ConditionFlag.BoundByDuty];
+        autoRunTriggered = false;
+        rewardScreenSeen = false;
+        dutyCompletionReported = false;
+        leaveDutyRequested = false;
+        leaveDutyAtUtc = DateTime.MinValue;
+        dutyEnteredAtUtc = wasInDuty ? DateTime.UtcNow : DateTime.MinValue;
+        commendation.ResetDuty();
+        Status = wasInDuty ? "Already in a duty; waiting for Auto-run" : "Ready to queue";
+        nextCombatPluginCheckUtc = DateTime.UtcNow.AddSeconds(3);
+        log.Information("Guildhest Looper started. {CombatStatus}", activationMessage);
+    }
+
+    public void OnDutyCompleted()
+    {
+        if (!Enabled)
+            return;
+
+        dutyCompletionReported = true;
+        StartPostDutyAutomation(DateTime.UtcNow);
+        log.Information("Dalamud reported that the duty was completed.");
+    }
+
+    private void StartPostDutyAutomation(DateTime now)
+    {
+        if (rewardScreenSeen)
+            return;
+
+        rewardScreenSeen = true;
+        leaveDutyAtUtc = AutoLeaveAfterDuty ? now.AddSeconds(ExitDelaySeconds) : DateTime.MinValue;
+        log.Information("Duty completion detected. Auto-leave: {Enabled}; delay: {Delay}s.", AutoLeaveAfterDuty, ExitDelaySeconds);
+    }
+
+    public unsafe void Update()
+    {
+        UpdateCharacterStatistics();
+        var now = DateTime.UtcNow;
+        if (!Enabled)
+        {
+            if (now >= nextCombatPluginCheckUtc)
+            {
+                combatPlugins.RefreshStatus();
+                nextCombatPluginCheckUtc = now.AddSeconds(3);
+            }
+            return;
+        }
+
+        if (now >= nextCombatPluginCheckUtc)
+        {
+            if (!combatPlugins.EnsureLoopModes(out var reason))
+            {
+                SetEnabled(false);
+                Status = "Stopped: a required combat plugin or AI mode could not be activated";
+                log.Warning("Guildhest Looper stopped because a required combat plugin or AI mode became unavailable: {Reason}", reason);
+                combatPlugins.ReportActivationFailure(reason);
+                return;
+            }
+            nextCombatPluginCheckUtc = now.AddSeconds(3);
+        }
+
+        var betweenAreas = condition[ConditionFlag.BetweenAreas];
+        var boundByDuty = condition[ConditionFlag.BoundByDuty];
+        var contentsFinder = ContentsFinder.Instance();
+        var queueState = contentsFinder == null ? ContentsFinderQueueState.None : contentsFinder->QueueInfo.QueueState;
+
+        if (betweenAreas)
+        {
+            Status = "Loading area...";
+            return;
+        }
+
+        var inDuty = boundByDuty || queueState == ContentsFinderQueueState.InContent;
+        if (inDuty)
+        {
+            if (!wasInDuty)
+            {
+                wasInDuty = true;
+                dutyEnteredAtUtc = now;
+                autoRunTriggered = false;
+                confirmClickedForCurrentPop = false;
+                lastQueueRequestUtc = DateTime.MinValue;
+                lastLeaveAttemptUtc = DateTime.MinValue;
+                rewardScreenSeen = false;
+                dutyCompletionReported = false;
+                leaveDutyRequested = false;
+                leaveDutyAtUtc = DateTime.MinValue;
+                commendation.ResetDuty();
+                Status = "Duty in progress";
+                log.Information("Entered duty; the {Delay}s Auto-run timer has started.", AutoRunDelaySeconds);
+            }
+
+            UpdateAutoRun(now);
+            UpdatePostDutyAutomation(now);
+            return;
+        }
+
+        if (wasInDuty)
+        {
+            wasInDuty = false;
+            if (currentCharacterStatistics != null)
+            {
+                currentCharacterStatistics.CompletedRuns++;
+                saveConfiguration();
+            }
+            dutyEnteredAtUtc = DateTime.MinValue;
+            autoRunTriggered = false;
+            rewardScreenSeen = false;
+            dutyCompletionReported = false;
+            leaveDutyRequested = false;
+            leaveDutyAtUtc = DateTime.MinValue;
+            commendation.ResetDuty();
+            requeueAtUtc = now.AddSeconds(RequeueDelaySeconds);
+            lastQueueRequestUtc = DateTime.MinValue;
+            confirmClickedForCurrentPop = false;
+            Status = $"Duty completed. Re-queueing in {RequeueDelaySeconds}s";
+            log.Information("Duty ended. Completed runs: {CompletedRuns}. Recorded commendations: {TotalCommendations}. Requeue delay: {Delay}s.", CompletedRuns, TotalCommendations, RequeueDelaySeconds);
+            return;
+        }
+
+        if (queueState == ContentsFinderQueueState.Ready || condition[ConditionFlag.WaitingForDutyFinder])
+        {
+            if (AutoAcceptDutyPop)
+            {
+                Status = "Duty matched; waiting to accept";
+                TryAcceptDutyPop(now);
+            }
+            else
+            {
+                Status = "Duty matched; please accept manually";
+            }
+            return;
+        }
+
+        if (queueState is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Accepted || condition[ConditionFlag.InDutyQueue])
+        {
+            confirmClickedForCurrentPop = false;
+            Status = queueState == ContentsFinderQueueState.Accepted ? "Accepted; waiting to enter duty" : "In queue...";
+            lastQueueRequestUtc = DateTime.MinValue;
+            return;
+        }
+
+        if (requeueAtUtc > now)
+        {
+            var remain = Math.Max(0, (int)Math.Ceiling((requeueAtUtc - now).TotalSeconds));
+            Status = $"Re-queueing in {remain}s";
+            return;
+        }
+
+        if (lastQueueRequestUtc != DateTime.MinValue && now - lastQueueRequestUtc < TimeSpan.FromSeconds(20))
+        {
+            Status = "Queue request sent; waiting for the game...";
+            return;
+        }
+
+        QueueUnderTheArmor(now);
+    }
+
+    private unsafe void UpdateCharacterStatistics()
+    {
+        var playerState = PlayerState.Instance();
+        if (playerState == null || !playerState->IsLoaded || playerState->ContentId == 0)
+            return;
+
+        var contentId = playerState->ContentId;
+        var key = contentId.ToString("X16");
+        var currentCount = Math.Max(0, (int)playerState->PlayerCommendations);
+
+        if (!configuration.Characters.TryGetValue(key, out var statistics))
+        {
+            statistics = new CharacterStatistics
+            {
+                LastKnownPlayerCommendations = currentCount,
+                HasCommendationBaseline = true,
+            };
+            configuration.Characters[key] = statistics;
+            currentCharacterStatistics = statistics;
+            currentContentId = contentId;
+            saveConfiguration();
+            log.Information("Initialized statistics for character {ContentId}; baseline: {Count}.", key, currentCount);
+            return;
+        }
+
+        currentCharacterStatistics = statistics;
+        if (currentContentId != contentId)
+            currentContentId = contentId;
+
+        if (!statistics.HasCommendationBaseline)
+        {
+            statistics.LastKnownPlayerCommendations = currentCount;
+            statistics.HasCommendationBaseline = true;
+            saveConfiguration();
+            return;
+        }
+
+        if (currentCount > statistics.LastKnownPlayerCommendations)
+        {
+            var gained = currentCount - statistics.LastKnownPlayerCommendations;
+            statistics.TotalCommendations += gained;
+            statistics.LastKnownPlayerCommendations = currentCount;
+            saveConfiguration();
+            log.Information("Recorded {Gained} player commendation(s). Total: {Total}.", gained, statistics.TotalCommendations);
+        }
+        else if (currentCount < statistics.LastKnownPlayerCommendations)
+        {
+            var previousCount = statistics.LastKnownPlayerCommendations;
+            statistics.LastKnownPlayerCommendations = currentCount;
+            saveConfiguration();
+            log.Warning("Player commendation baseline reset from {Previous} to {Current}.", previousCount, currentCount);
+        }
+    }
+
+    private unsafe void UpdateAutoRun(DateTime now)
+    {
+        if (!AutoRunEnabled || autoRunTriggered || dutyEnteredAtUtc == DateTime.MinValue)
+            return;
+
+        var delaySeconds = AutoRunDelaySeconds;
+        if (now - dutyEnteredAtUtc < TimeSpan.FromSeconds(delaySeconds))
+        {
+            var remaining = Math.Max(0, delaySeconds - (int)(now - dutyEnteredAtUtc).TotalSeconds);
+            Status = $"In duty: Auto-run starts in {remaining}s";
+            return;
+        }
+
+        autoRunTriggered = true;
+        if (objectTable.LocalPlayer == null)
+        {
+            Status = "Auto-run failed: player data is not ready";
+            log.Warning("Auto-run due, but local player was unavailable.");
+            return;
+        }
+
+        if (InputManager.IsAutoRunning())
+        {
+            Status = "Auto-run is already active; leaving it enabled";
+            return;
+        }
+
+        if (nativeAutoRun.TryEnable(delaySeconds, out var resultMessage))
+        {
+            Status = resultMessage;
+            log.Information("Native Auto-run activation: {Result}.", resultMessage);
+        }
+        else
+        {
+            Status = $"Auto-run failed: {resultMessage}";
+            log.Warning("Native Auto-run activation failed: {Result}.", resultMessage);
+        }
+    }
+
+    private unsafe void UpdatePostDutyAutomation(DateTime now)
+    {
+        var candidatesAvailable = commendation.HasCandidates;
+        if (!rewardScreenSeen && (dutyCompletionReported || candidatesAvailable))
+            StartPostDutyAutomation(now);
+
+        if (AutoCommendationEnabled && !commendation.VotedThisDuty && (rewardScreenSeen || candidatesAvailable))
+        {
+            if (commendation.TryVote(PreferredCommendationTarget, out var voteMessage))
+                log.Information("Auto-commendation confirmed: {Message}.", voteMessage);
+            else if (!string.IsNullOrEmpty(voteMessage))
+                Status = voteMessage;
+        }
+
+        if (!rewardScreenSeen)
+        {
+            Status = "Duty in progress; waiting for completion or commendation candidates";
+            return;
+        }
+
+        if (!AutoLeaveAfterDuty || leaveDutyRequested || leaveDutyAtUtc == DateTime.MinValue)
+        {
+            if (!AutoLeaveAfterDuty)
+                Status = commendation.VotedThisDuty ? "Commendation given; waiting for manual exit" : "Duty results: waiting for commendation or manual exit";
+            return;
+        }
+
+        if (now < leaveDutyAtUtc)
+        {
+            var remain = Math.Max(0, (int)Math.Ceiling((leaveDutyAtUtc - now).TotalSeconds));
+            Status = AutoCommendationEnabled && !commendation.VotedThisDuty
+                ? $"Duty results: waiting for commendation; leaving in {remain}s"
+                : $"Duty results: leaving in {remain}s";
+            return;
+        }
+
+        if (condition[ConditionFlag.InCombat])
+        {
+            Status = "Leave timer elapsed; waiting to leave combat";
+            return;
+        }
+
+        if (now - lastLeaveAttemptUtc < TimeSpan.FromSeconds(2))
+            return;
+
+        lastLeaveAttemptUtc = now;
+        if (nativeDutyExit.TryLeave(out var leaveMessage))
+        {
+            leaveDutyRequested = true;
+            Status = "Leave-duty command sent";
+            log.Information("Auto-leave command accepted after {Delay}s.", ExitDelaySeconds);
+        }
+        else
+        {
+            Status = $"Auto-leave failed: {leaveMessage}";
+            log.Warning("Auto-leave failed: {Message}.", leaveMessage);
+        }
+    }
+
+    private unsafe void QueueUnderTheArmor(DateTime now)
+    {
+        if (!combatPlugins.EnsureRsrActive(out var combatMessage))
+        {
+            log.Warning("Duty queue blocked because Rotation Solver Reborn could not be activated: {Reason}", combatMessage);
+            SetEnabled(false);
+            combatPlugins.ReportActivationFailure(combatMessage);
+            Status = "Stopped: Rotation Solver Reborn could not be activated";
+            return;
+        }
+
+        var contentsFinder = ContentsFinder.Instance();
+        if (contentsFinder == null)
+        {
+            Status = "Unable to queue: ContentsFinder is not ready";
+            lastQueueRequestUtc = now;
+            return;
+        }
+
+        contentsFinder->IsUnrestrictedParty = false;
+        contentsFinder->IsExplorerMode = false;
+        uint conditionId = UnderTheArmorConditionId;
+        contentsFinder->QueueInfo.QueueDuties(&conditionId, 1, 0);
+        lastQueueRequestUtc = now;
+        Status = "Duty Finder queue request sent for Under the Armor";
+        log.Information("Queued ContentFinderCondition {ConditionId} through Duty Finder.", UnderTheArmorConditionId);
+    }
+
+    private unsafe void TryAcceptDutyPop(DateTime now)
+    {
+        if (confirmClickedForCurrentPop || now - lastConfirmAttemptUtc < TimeSpan.FromMilliseconds(750))
+            return;
+
+        lastConfirmAttemptUtc = now;
+        var addon = gameGui.GetAddonByName<AddonContentsFinderConfirm>("ContentsFinderConfirm", 1);
+        if (addon == null || !addon->IsReady || !addon->IsVisible || addon->CommenceButton == null)
+            return;
+
+        var button = addon->CommenceButton;
+        if (!button->IsEnabled || button->AtkComponentBase.OwnerNode == null)
+            return;
+
+        if (!ClickCommenceButton(addon, button))
+            return;
+
+        confirmClickedForCurrentPop = true;
+        Status = "Commence button clicked";
+        log.Information("Clicked Duty Finder Commence once.");
+    }
+
+    private static unsafe bool ClickCommenceButton(AddonContentsFinderConfirm* addon, AtkComponentButton* button)
+    {
+        var ownerNode = button->AtkComponentBase.OwnerNode;
+        if (ownerNode == null)
+            return false;
+
+        var currentEvent = ownerNode->AtkResNode.AtkEventManager.Event;
+        while (currentEvent != null)
+        {
+            if (currentEvent->State.EventType == AtkEventType.ButtonClick)
+            {
+                ((AtkUnitBase*)addon)->ReceiveEvent(
+                    currentEvent->State.EventType,
+                    (int)currentEvent->Param,
+                    currentEvent,
+                    null);
+                return true;
+            }
+
+            currentEvent = currentEvent->NextEvent;
+        }
+
+        return false;
+    }
+}
+
+internal sealed unsafe class AutoCommendation
+{
+    private const int MaxCandidates = 7;
+    private const string VoteSignature = "48 89 5C 24 ?? 57 48 83 EC 20 48 8B F9 E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 48 8B D8 48 85 C0 74 ?? 48 8B C8";
+    private const string GetCandidatesSignature = "48 89 5C 24 ?? 57 48 83 EC 20 8B DA 48 8B F9 E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 48 85 C0 75";
+    private readonly IPartyList partyList;
+    private readonly IObjectTable objectTable;
+    private readonly IClientState clientState;
+    private readonly IPluginLog log;
+    private readonly Action<string> echoMessage;
+    private delegate* unmanaged<ulong, byte> vote;
+    private delegate* unmanaged<ulong*, uint, uint> getCandidates;
+    private DateTime nextAttemptUtc = DateTime.MinValue;
+
+    public bool VotedThisDuty { get; private set; }
+    public bool HasCandidates => !VotedThisDuty && getCandidates != null && GetCandidateIds().Count > 0;
+    public string Status { get; private set; } = "Waiting for duty results";
+
+    public AutoCommendation(ISigScanner sigScanner, IPartyList partyList, IObjectTable objectTable, IClientState clientState, IPluginLog log, Action<string> echoMessage)
+    {
+        this.partyList = partyList;
+        this.objectTable = objectTable;
+        this.clientState = clientState;
+        this.log = log;
+        this.echoMessage = echoMessage;
+
+        if (sigScanner.TryScanText(VoteSignature, out var voteAddress) &&
+            sigScanner.TryScanText(GetCandidatesSignature, out var candidatesAddress))
+        {
+            vote = (delegate* unmanaged<ulong, byte>)voteAddress;
+            getCandidates = (delegate* unmanaged<ulong*, uint, uint>)candidatesAddress;
+            Status = "Auto-commendation is ready";
+        }
+        else
+        {
+            vote = null;
+            getCandidates = null;
+            Status = "Could not locate game commendation functions; auto-commendation disabled";
+            log.Warning("Could not resolve commendation functions. Auto-commendation is disabled for safety.");
+        }
+    }
+
+    public void ResetDuty()
+    {
+        VotedThisDuty = false;
+        nextAttemptUtc = DateTime.MinValue;
+        Status = "Waiting for duty results";
+    }
+
+    public bool TryVote(string preferredTarget, out string message)
+    {
+        message = string.Empty;
+        if (VotedThisDuty)
+        {
+            message = Status;
+            return true;
+        }
+
+        if (clientState.IsPvP)
+        {
+            Status = "Auto-commendation is disabled in PvP";
+            message = Status;
+            return false;
+        }
+
+        if (vote == null || getCandidates == null)
+        {
+            Status = "Commendation functions are unavailable; skipping";
+            message = Status;
+            return false;
+        }
+
+        var now = DateTime.UtcNow;
+        if (now < nextAttemptUtc)
+            return false;
+        nextAttemptUtc = now.AddMilliseconds(500);
+
+        var candidates = GetCandidateIds();
+        if (candidates.Count == 0)
+        {
+            Status = "Waiting for eligible commendation candidates";
+            message = Status;
+            return false;
+        }
+
+        var playerState = PlayerState.Instance();
+        var localContentId = playerState != null && playerState->IsLoaded
+            ? playerState->ContentId
+            : 0UL;
+
+        var eligible = partyList.Where(member =>
+                member.ContentId != 0 &&
+                (localContentId == 0 || member.ContentId != localContentId) &&
+                candidates.Contains(member.ContentId))
+            .ToList();
+
+        if (eligible.Count == 0)
+        {
+            Status = "No eligible party members found";
+            message = Status;
+            return false;
+        }
+
+        var selected = SelectTarget(eligible, preferredTarget, out var selectionReason);
+        if (selected == null)
+        {
+            Status = "Could not find an eligible player";
+            message = Status;
+            return false;
+        }
+
+        vote(selected.ContentId);
+        var remaining = GetCandidateIds();
+        if (remaining.Count == 0)
+        {
+            VotedThisDuty = true;
+            Status = $"Commendation given to: {selected.Name.TextValue}";
+            message = $"{selected.Name.TextValue} ({selectionReason})";
+            log.Information("Player commendation vote succeeded for {Name}, ContentId {ContentId}.", selected.Name.TextValue, selected.ContentId);
+            try
+            {
+                echoMessage($"[Guildhest Looper] Commendation given to: {selected.Name.TextValue} | Content ID: {selected.ContentId}");
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Failed to print the commendation result to the Echo chat channel.");
+            }
+            return true;
+        }
+
+        Status = $"Tried to commend {selected.Name.TextValue}; waiting for game confirmation";
+        message = Status;
+        return false;
+    }
+
+    private List<ulong> GetCandidateIds()
+    {
+        var buffer = stackalloc ulong[MaxCandidates];
+        var count = Math.Min(getCandidates(buffer, MaxCandidates), (uint)MaxCandidates);
+        var result = new List<ulong>((int)count);
+        for (var i = 0; i < count; i++)
+        {
+            var contentId = buffer[i];
+            if (contentId != 0)
+                result.Add(contentId);
+        }
+        return result;
+    }
+
+    private IPartyMember? SelectTarget(List<IPartyMember> candidates, string preferredTarget, out string reason)
+    {
+        var targetText = preferredTarget.Trim();
+        if (targetText.Length > 0)
+        {
+            var exactTarget = FindPreferredTarget(candidates, targetText);
+            if (exactTarget != null)
+            {
+                reason = "Preferred target";
+                return exactTarget;
+            }
+        }
+
+        var ownRole = objectTable.LocalPlayer?.ClassJob.Value.Role ?? 0;
+        var desiredRole = ownRole switch
+        {
+            1 => 4,
+            4 => 1,
+            2 or 3 => 2,
+            _ => 0,
+        };
+
+        if (desiredRole != 0)
+        {
+            var roleCandidates = candidates.Where(member => desiredRole switch
+            {
+                1 => member.ClassJob.Value.Role == 1,
+                2 => member.ClassJob.Value.Role is 2 or 3,
+                4 => member.ClassJob.Value.Role == 4,
+                _ => false,
+            }).ToList();
+
+            if (roleCandidates.Count > 0)
+            {
+                reason = desiredRole switch
+                {
+                    1 => "Tank priority",
+                    2 => "DPS priority",
+                    4 => "Healer priority",
+                    _ => "Role preference",
+                };
+                return roleCandidates[Random.Shared.Next(roleCandidates.Count)];
+            }
+        }
+
+        reason = targetText.Length > 0 ? "Preferred target is not eligible; selecting another candidate" : "No preferred role is eligible; selecting another candidate";
+        return candidates[Random.Shared.Next(candidates.Count)];
+    }
+
+    private static IPartyMember? FindPreferredTarget(List<IPartyMember> candidates, string targetText)
+    {
+        if (TryParseId(targetText, out var id))
+        {
+            return candidates.FirstOrDefault(member =>
+                member.ContentId == id ||
+                member.EntityId == id ||
+                member.GameObject?.GameObjectId == id);
+        }
+
+        return candidates.FirstOrDefault(member =>
+            string.Equals(member.Name.TextValue, targetText, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static bool TryParseId(string value, out ulong id)
+    {
+        if (value.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            return ulong.TryParse(value.AsSpan(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out id);
+        if (ulong.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out id))
+            return true;
+        return ulong.TryParse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out id);
+    }
+}
+
+internal sealed unsafe class NativeAutoRun
+{
+    private const string ToggleCallSignature = "48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 5C 24 ?? 33 C0 48 83 C4 28 C3 83 E0 FE";
+    private readonly ISigScanner sigScanner;
+    private readonly IPluginLog log;
+    private bool resolveAttempted;
+    private nint moveController;
+    private delegate* unmanaged<nint, byte> toggleAutoMove;
+
+    public NativeAutoRun(ISigScanner sigScanner, IPluginLog log)
+    {
+        this.sigScanner = sigScanner;
+        this.log = log;
+    }
+
+    public bool TryEnable(int delaySeconds, out string message)
+    {
+        if (InputManager.IsAutoRunning())
+        {
+            message = "Auto-run is already active; leaving it enabled";
+            return true;
+        }
+
+        if (Control.GetLocalPlayer() == null)
+        {
+            message = "Player character is not ready";
+            return false;
+        }
+
+        if (!Resolve())
+        {
+            message = "Could not locate the native Auto-run function";
+            return false;
+        }
+
+        var nativeResult = toggleAutoMove(moveController);
+        var isRunning = InputManager.IsAutoRunning();
+        if (isRunning || nativeResult != 0)
+        {
+            message = isRunning ? $"Auto-run activated after {delaySeconds}s" : $"Native Auto-run function invoked (configured delay: {delaySeconds}s)";
+            return true;
+        }
+
+        message = "The native Auto-run function was called, but the game does not report Auto-run as active";
+        return false;
+    }
+
+    private bool Resolve()
+    {
+        if (resolveAttempted)
+            return toggleAutoMove != null;
+
+        resolveAttempted = true;
+        if (!sigScanner.TryScanText(ToggleCallSignature, out var callSite))
+        {
+            log.Warning("Could not locate native Auto-run toggle signature.");
+            return false;
+        }
+
+        moveController = callSite + 7 + Marshal.ReadInt32(callSite + 3);
+        toggleAutoMove = (delegate* unmanaged<nint, byte>)(callSite + 12 + Marshal.ReadInt32(callSite + 8));
+        if (moveController == 0 || toggleAutoMove == null)
+        {
+            moveController = 0;
+            toggleAutoMove = null;
+            return false;
+        }
+
+        log.Information("Native Auto-run function resolved.");
+        return true;
+    }
+}
+
+internal sealed unsafe class NativeDutyExit
+{
+    private const int LeaveDutyCommand = 819;
+    private readonly IPluginLog log;
+
+    public NativeDutyExit(IPluginLog log)
+    {
+        this.log = log;
+    }
+
+    public bool TryLeave(out string message)
+    {
+        if (GameMain.ExecuteCommand(LeaveDutyCommand))
+        {
+            message = "Leave-duty command sent";
+            return true;
+        }
+
+        message = "The game rejected the leave command; retrying in 2s";
+        log.Warning("GameMain.ExecuteCommand({Command}) returned false.", LeaveDutyCommand);
+        return false;
+    }
+}
+
+internal sealed class MainWindow : Window
+{
+    private readonly DutyLoopController controller;
+    private string preferredTarget;
+
+    public MainWindow(DutyLoopController controller) : base("Guildhest Looper")
+    {
+        this.controller = controller;
+        preferredTarget = controller.PreferredCommendationTarget;
+        Size = new Vector2(620, 660);
+        SizeCondition = ImGuiCond.FirstUseEver;
+    }
+
+    public override void Draw()
+    {
+        ImGui.Text("Duty: Under the Armor");
+        ImGui.Text("Queue: Standard Duty Finder matchmaking");
+        ImGui.Separator();
+
+        ImGui.Text("Required Combat Plugins");
+        var readyColor = new Vector4(0.25f, 0.85f, 0.35f, 1f);
+        var warningColor = new Vector4(1f, 0.2f, 0.2f, 1f);
+        ImGui.TextColored(controller.BossModReady ? readyColor : warningColor, $"BossMod: {controller.BossModStatus}");
+        ImGui.TextColored(controller.RsrReady ? readyColor : warningColor, $"Rotation Solver Reborn: {controller.RsrStatus}");
+        if (!string.IsNullOrWhiteSpace(controller.DependencyWarning))
+        {
+            ImGui.PushTextWrapPos();
+            ImGui.TextColored(new Vector4(1f, 0.15f, 0.15f, 1f), controller.DependencyWarning);
+            ImGui.PopTextWrapPos();
+            if (!controller.DependenciesReady)
+                ImGui.TextDisabled("Enable both plugins in the Dalamud Plugin Installer. The duty loop is blocked until both are available.");
+            else
+                ImGui.TextDisabled("The loop remains stopped. Resolve the warning, then enable it again.");
+        }
+        else
+        {
+            ImGui.TextDisabled("The loop enables BossMod AI, activates its default preset, and enables RSR AutoDuty mode when needed.");
+        }
+        ImGui.Separator();
+
+        var enabled = controller.Enabled;
+        if (ImGui.Checkbox("Enable duty loop", ref enabled))
+            controller.SetEnabled(enabled);
+
+        var autoRun = controller.AutoRunEnabled;
+        if (ImGui.Checkbox("Enable Auto-run after entering a duty", ref autoRun))
+            controller.AutoRunEnabled = autoRun;
+
+        var autoRunDelay = controller.AutoRunDelaySeconds;
+        if (ImGui.InputInt("Auto-run delay after entering duty (5-15 seconds)", ref autoRunDelay, 1, 1))
+            controller.AutoRunDelaySeconds = autoRunDelay;
+        ImGui.TextDisabled("Default: 10 seconds. Allowed range: 5 to 15 seconds.");
+
+        var autoAccept = controller.AutoAcceptDutyPop;
+        if (ImGui.Checkbox("Automatically accept duty", ref autoAccept))
+            controller.AutoAcceptDutyPop = autoAccept;
+
+        var requeueDelay = controller.RequeueDelaySeconds;
+        if (ImGui.InputInt("Re-queue delay after leaving duty (seconds)", ref requeueDelay))
+            controller.RequeueDelaySeconds = requeueDelay;
+
+        ImGui.Separator();
+        ImGui.Text("Player Commendation");
+        var autoCommendation = controller.AutoCommendationEnabled;
+        if (ImGui.Checkbox("Automatically commend a party member", ref autoCommendation))
+            controller.AutoCommendationEnabled = autoCommendation;
+
+        if (ImGui.InputText("Preferred player (character name or ID)", ref preferredTarget, 128))
+            controller.PreferredCommendationTarget = preferredTarget;
+        ImGui.SameLine();
+        if (ImGui.Button("Clear target"))
+        {
+            preferredTarget = string.Empty;
+            controller.PreferredCommendationTarget = string.Empty;
+        }
+        ImGui.TextWrapped("When no target is set or the target is not eligible: DPS prefers DPS, healers prefer tanks, and tanks prefer healers. If no preferred role is eligible, another eligible party member is selected.");
+        ImGui.TextWrapped($"Commendation status: {controller.CommendationStatus}");
+
+        ImGui.Separator();
+        var autoLeave = controller.AutoLeaveAfterDuty;
+        if (ImGui.Checkbox("Automatically leave after duty", ref autoLeave))
+            controller.AutoLeaveAfterDuty = autoLeave;
+
+        var exitDelay = controller.ExitDelaySeconds;
+        if (ImGui.InputInt("Leave delay after duty completion (seconds)", ref exitDelay))
+            controller.ExitDelaySeconds = exitDelay;
+        ImGui.TextDisabled("The countdown starts when duty completion is detected.");
+
+        ImGui.Separator();
+        ImGui.TextWrapped($"Status: {controller.Status}");
+        ImGui.Text($"Completed duties: {controller.CompletedRuns}");
+        ImGui.Text($"Total commendations received: {controller.TotalCommendations}");
+        ImGui.TextDisabled("Statistics are saved separately for each character. Command: /ghl");
+    }
+}
+
+internal sealed class PluginConfiguration : IPluginConfiguration
+{
+    public int Version { get; set; } = 2;
+    public bool AutoRunAfterTenSeconds { get; set; } = true;
+    public int AutoRunDelaySeconds { get; set; } = 10;
+    public bool AutoAcceptDutyPop { get; set; } = true;
+    public int RequeueDelaySeconds { get; set; } = 15;
+    public bool AutoCommendationEnabled { get; set; } = true;
+    public string PreferredCommendationTarget { get; set; } = string.Empty;
+    public bool AutoLeaveAfterDuty { get; set; } = true;
+    public int ExitDelaySeconds { get; set; } = 15;
+    public Dictionary<string, CharacterStatistics> Characters { get; set; } = new();
+}
+
+internal sealed class CharacterStatistics
+{
+    public int CompletedRuns { get; set; }
+    public int TotalCommendations { get; set; }
+    public int LastKnownPlayerCommendations { get; set; }
+    public bool HasCommendationBaseline { get; set; }
+}

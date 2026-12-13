@@ -8,19 +8,21 @@
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.0.2.0",
-    "TestingAssemblyVersion": null,
+    "TestingAssemblyVersion": "1.1.0.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
-    "DownloadLinkTesting": null,
-    "LastUpdate": 1797171120,
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.1.0/latest.zip",
+    "LastUpdate": 1797174178,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
-    ]
+    ],
+    "TestingDalamudApiLevel": 15,
+    "TestingChangelog": "v1.1.0 testing: Added independently configurable party-channel messages for duty entry and duty completion, with saved fixed text and Japanese defaults."
   }
 ]

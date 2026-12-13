@@ -1,0 +1,8 @@
+.vs/
+**/bin/
+**/obj/
+Build_Output/
+Build.log
+*.user
+*.suo
+*.cache

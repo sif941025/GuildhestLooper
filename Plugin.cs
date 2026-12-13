@@ -33,6 +33,15 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windowSystem = new("GuildhestLooper");
     private readonly DutyLoopController controller;
     private readonly MainWindow mainWindow;
+    private readonly PluginConfiguration configuration;
+    private readonly Mutex configurationSaveMutex;
+
+    private bool configurationDirty;
+    private DateTime configurationSaveNotBeforeUtc = DateTime.MinValue;
+    private DateTime nextConfigurationSaveAttemptUtc = DateTime.MinValue;
+    private int configurationSaveFailures;
+
+    private const int ConfigurationSaveDebounceMilliseconds = 400;
 
     public string Name => "Guildhest Looper";
 
@@ -55,6 +64,8 @@ public sealed class Plugin : IDalamudPlugin
         this.log = log;
 
         var configuration = pluginInterface.GetPluginConfig() as PluginConfiguration ?? new PluginConfiguration();
+        this.configuration = configuration;
+        configurationSaveMutex = new Mutex(false, @"Local\GuildhestLooper.ConfigurationSave");
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
         controller = new DutyLoopController(
             combatPlugins,
@@ -72,7 +83,7 @@ public sealed class Plugin : IDalamudPlugin
             }),
             message => NativeChatSender.TrySendPartyMessage(message, log),
             configuration,
-            () => pluginInterface.SavePluginConfig(configuration));
+            RequestConfigurationSave);
         mainWindow = new MainWindow(controller);
         windowSystem.AddWindow(mainWindow);
 
@@ -88,6 +99,83 @@ public sealed class Plugin : IDalamudPlugin
         log.Information("Guildhest Looper loaded.");
     }
 
+    private void RequestConfigurationSave()
+    {
+        configurationDirty = true;
+        configurationSaveNotBeforeUtc = DateTime.UtcNow.AddMilliseconds(ConfigurationSaveDebounceMilliseconds);
+    }
+
+    private void FlushConfigurationSave(bool force = false)
+    {
+        if (!configurationDirty)
+            return;
+
+        var now = DateTime.UtcNow;
+        if (!force && now < configurationSaveNotBeforeUtc)
+            return;
+        if (!force && now < nextConfigurationSaveAttemptUtc)
+            return;
+
+        var acquiredMutex = false;
+        try
+        {
+            try
+            {
+                acquiredMutex = configurationSaveMutex.WaitOne(force ? TimeSpan.FromSeconds(1) : TimeSpan.Zero);
+            }
+            catch (AbandonedMutexException)
+            {
+                // The other game client exited while holding the mutex. Ownership is granted to this client.
+                acquiredMutex = true;
+                log.Warning("Recovered the Guildhest Looper configuration-save mutex after an abandoned owner.");
+            }
+
+            if (!acquiredMutex)
+            {
+                // Another Guildhest Looper instance is saving the shared Dalamud config database.
+                nextConfigurationSaveAttemptUtc = now.AddMilliseconds(500);
+                return;
+            }
+
+            pluginInterface.SavePluginConfig(configuration);
+            configurationDirty = false;
+            configurationSaveFailures = 0;
+            nextConfigurationSaveAttemptUtc = DateTime.MinValue;
+        }
+        catch (Exception ex)
+        {
+            configurationSaveFailures++;
+            var retryDelaySeconds = Math.Min(8, 1 << Math.Min(configurationSaveFailures - 1, 3));
+            nextConfigurationSaveAttemptUtc = now.AddSeconds(retryDelaySeconds);
+
+            var exceptionText = ex.ToString();
+            var isDatabaseLock = exceptionText.Contains("database is locked", StringComparison.OrdinalIgnoreCase)
+                || exceptionText.Contains("database table is locked", StringComparison.OrdinalIgnoreCase)
+                || exceptionText.Contains("SQLITE_BUSY", StringComparison.OrdinalIgnoreCase);
+
+            if (isDatabaseLock)
+            {
+                if (configurationSaveFailures == 1 || configurationSaveFailures % 5 == 0)
+                {
+                    log.Warning(ex,
+                        "Dalamud's shared SQLite config database is busy (likely another game client). The latest Guildhest Looper config remains queued and will retry in {Delay}s.",
+                        retryDelaySeconds);
+                }
+            }
+            else
+            {
+                log.Error(ex,
+                    "Failed to save Guildhest Looper configuration. The latest config remains queued and will retry in {Delay}s.",
+                    retryDelaySeconds);
+            }
+        }
+        finally
+        {
+            if (acquiredMutex)
+                configurationSaveMutex.ReleaseMutex();
+        }
+    }
+
     private void OnCommand(string command, string args) => mainWindow.IsOpen = !mainWindow.IsOpen;
     private void OpenMainUi() => mainWindow.IsOpen = true;
     private void OnDutyCompleted(IDutyStateEventArgs args) => controller.OnDutyCompleted();
@@ -95,12 +183,15 @@ public sealed class Plugin : IDalamudPlugin
     private void DrawUI()
     {
         controller.Update();
+        FlushConfigurationSave();
         windowSystem.Draw();
     }
 
     public void Dispose()
     {
         controller.SetEnabled(false);
+        FlushConfigurationSave(force: true);
+        configurationSaveMutex.Dispose();
         dutyState.DutyCompleted -= OnDutyCompleted;
         pluginInterface.UiBuilder.Draw -= DrawUI;
         pluginInterface.UiBuilder.OpenMainUi -= OpenMainUi;

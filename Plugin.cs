@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Text;
+using Dalamud.Memory;
 using Dalamud.Configuration;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Party;
@@ -15,6 +17,7 @@ using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
+using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -67,6 +70,7 @@ public sealed class Plugin : IDalamudPlugin
                 Type = XivChatType.Echo,
                 Message = message
             }),
+            message => NativeChatSender.TrySendPartyMessage(message, log),
             configuration,
             () => pluginInterface.SavePluginConfig(configuration));
         mainWindow = new MainWindow(controller);
@@ -117,6 +121,7 @@ internal sealed class DutyLoopController
     private readonly NativeAutoRun nativeAutoRun;
     private readonly NativeDutyExit nativeDutyExit;
     private readonly AutoCommendation commendation;
+    private readonly Func<string, bool> sendPartyMessage;
     private readonly PluginConfiguration configuration;
     private readonly Action saveConfiguration;
 
@@ -185,6 +190,26 @@ internal sealed class DutyLoopController
         get => configuration.ExitDelaySeconds;
         set { configuration.ExitDelaySeconds = Math.Clamp(value, 0, 300); saveConfiguration(); }
     }
+    public bool EntryMessageEnabled
+    {
+        get => configuration.EntryMessageEnabled;
+        set { configuration.EntryMessageEnabled = value; saveConfiguration(); }
+    }
+    public string EntryMessage
+    {
+        get => configuration.EntryMessage;
+        set { configuration.EntryMessage = NormalizeChatText(value); saveConfiguration(); }
+    }
+    public bool CompletionMessageEnabled
+    {
+        get => configuration.CompletionMessageEnabled;
+        set { configuration.CompletionMessageEnabled = value; saveConfiguration(); }
+    }
+    public string CompletionMessage
+    {
+        get => configuration.CompletionMessage;
+        set { configuration.CompletionMessage = NormalizeChatText(value); saveConfiguration(); }
+    }
     public string CommendationStatus => commendation.Status;
     public string BossModStatus => combatPlugins.BossModStatus;
     public string RsrStatus => combatPlugins.RsrStatus;
@@ -206,6 +231,7 @@ internal sealed class DutyLoopController
         IPluginLog log,
         ISigScanner sigScanner,
         Action<string> echoMessage,
+        Func<string, bool> sendPartyMessage,
         PluginConfiguration configuration,
         Action saveConfiguration)
     {
@@ -214,6 +240,7 @@ internal sealed class DutyLoopController
         this.objectTable = objectTable;
         this.gameGui = gameGui;
         this.log = log;
+        this.sendPartyMessage = sendPartyMessage;
         this.configuration = configuration;
         this.saveConfiguration = saveConfiguration;
         nativeAutoRun = new NativeAutoRun(sigScanner, log);
@@ -279,12 +306,38 @@ internal sealed class DutyLoopController
         log.Information("Dalamud reported that the duty was completed.");
     }
 
+    private static string NormalizeChatText(string value)
+    {
+        return (value ?? string.Empty).Replace('\r', ' ').Replace('\n', ' ').Trim();
+    }
+
+    private void SendConfiguredPartyMessage(bool enabled, string message, string eventName)
+    {
+        if (!enabled)
+            return;
+
+        var normalized = NormalizeChatText(message);
+        if (string.IsNullOrWhiteSpace(normalized))
+            return;
+
+        try
+        {
+            if (sendPartyMessage(normalized))
+                log.Information("Sent configured party message for {EventName}.", eventName);
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to send configured party message for {EventName}.", eventName);
+        }
+    }
+
     private void StartPostDutyAutomation(DateTime now)
     {
         if (rewardScreenSeen)
             return;
 
         rewardScreenSeen = true;
+        SendConfiguredPartyMessage(CompletionMessageEnabled, CompletionMessage, "duty-completion");
         leaveDutyAtUtc = AutoLeaveAfterDuty ? now.AddSeconds(ExitDelaySeconds) : DateTime.MinValue;
         log.Information("Duty completion detected. Auto-leave: {Enabled}; delay: {Delay}s.", AutoLeaveAfterDuty, ExitDelaySeconds);
     }
@@ -344,6 +397,7 @@ internal sealed class DutyLoopController
                 leaveDutyAtUtc = DateTime.MinValue;
                 commendation.ResetDuty();
                 Status = "Duty in progress";
+                SendConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
                 log.Information("Entered duty; the {Delay}s Auto-run timer has started.", AutoRunDelaySeconds);
             }
 
@@ -969,7 +1023,7 @@ internal sealed class MainWindow : Window
     {
         this.controller = controller;
         preferredTarget = controller.PreferredCommendationTarget;
-        Size = new Vector2(620, 660);
+        Size = new Vector2(620, 820);
         SizeCondition = ImGuiCond.FirstUseEver;
     }
 
@@ -1049,6 +1103,23 @@ internal sealed class MainWindow : Window
         ImGui.TextDisabled("The countdown starts when duty completion is detected.");
 
         ImGui.Separator();
+        ImGui.Text("Party Greetings");
+        ImGui.TextDisabled("Messages are sent once in the party channel (/p) for each duty.");
+        var entryEnabled = controller.EntryMessageEnabled;
+        if (ImGui.Checkbox("Send a greeting when entering a duty", ref entryEnabled))
+            controller.EntryMessageEnabled = entryEnabled;
+        var entryMessage = controller.EntryMessage;
+        if (ImGui.InputText("Duty entry message", ref entryMessage, 256))
+            controller.EntryMessage = entryMessage;
+        var completionEnabled = controller.CompletionMessageEnabled;
+        if (ImGui.Checkbox("Send a thank-you message when the duty completes", ref completionEnabled))
+            controller.CompletionMessageEnabled = completionEnabled;
+        var completionMessage = controller.CompletionMessage;
+        if (ImGui.InputText("Duty completion message", ref completionMessage, 256))
+            controller.CompletionMessage = completionMessage;
+        ImGui.TextDisabled("Default Japanese templates: よろしくお願いします！ / ありがとうございました！お疲れ様でした！");
+
+        ImGui.Separator();
         ImGui.TextWrapped($"Status: {controller.Status}");
         ImGui.Text($"Completed duties: {controller.CompletedRuns}");
         ImGui.Text($"Total commendations received: {controller.TotalCommendations}");
@@ -1058,7 +1129,7 @@ internal sealed class MainWindow : Window
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 2;
+    public int Version { get; set; } = 3;
     public bool AutoRunAfterTenSeconds { get; set; } = true;
     public int AutoRunDelaySeconds { get; set; } = 10;
     public bool AutoAcceptDutyPop { get; set; } = true;
@@ -1067,7 +1138,54 @@ internal sealed class PluginConfiguration : IPluginConfiguration
     public string PreferredCommendationTarget { get; set; } = string.Empty;
     public bool AutoLeaveAfterDuty { get; set; } = true;
     public int ExitDelaySeconds { get; set; } = 15;
+    public bool EntryMessageEnabled { get; set; } = true;
+    public string EntryMessage { get; set; } = "よろしくお願いします！";
+    public bool CompletionMessageEnabled { get; set; } = true;
+    public string CompletionMessage { get; set; } = "ありがとうございました！お疲れ様でした！";
     public Dictionary<string, CharacterStatistics> Characters { get; set; } = new();
+}
+
+internal static unsafe class NativeChatSender
+{
+    public static bool TrySendPartyMessage(string message, IPluginLog log)
+    {
+        var normalized = (message ?? string.Empty).Replace('\r', ' ').Replace('\n', ' ').Trim();
+        if (string.IsNullOrWhiteSpace(normalized))
+            return false;
+
+        var command = $"/p {normalized}";
+        var bytes = Encoding.UTF8.GetBytes(command);
+        if (bytes.Length > 500)
+        {
+            log.Warning("Party greeting was not sent because it exceeds the game's 500-byte chat limit.");
+            return false;
+        }
+
+        Utf8String* nativeMessage = null;
+        try
+        {
+            nativeMessage = Utf8String.FromSequence(bytes.NullTerminate());
+            var uiModule = UIModule.Instance();
+            if (uiModule == null || nativeMessage == null)
+            {
+                log.Warning("Party greeting was not sent because the game chat interface is unavailable.");
+                return false;
+            }
+
+            uiModule->ProcessChatBoxEntry(nativeMessage);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to submit party greeting to the game chat input.");
+            return false;
+        }
+        finally
+        {
+            if (nativeMessage != null)
+                nativeMessage->Dtor(true);
+        }
+    }
 }
 
 internal sealed class CharacterStatistics

@@ -14,6 +14,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Automatically gives a commendation, with preferred-target and role-based fallback.
 - Tracks completed runs and commendations per character.
 - Optionally leaves the duty after a configurable delay.
+- Sends optional, user-configurable party-channel greetings on duty entry and duty completion.
 - Requires BossMod and Rotation Solver Reborn (RSR) to be loaded and responding.
 - Activates BossMod's `VBM Default` preset, enables BossMod AI when needed, and switches RSR to `AutoDuty` / `Nearest` when needed.
 - Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
@@ -62,7 +63,7 @@ Project SDK: `Dalamud.NET.Sdk/15.0.0`; target: `net10.0-windows`.
 
 ## Usage
 
-Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, and duty-exit behavior. Verify BossMod and RSR show as available before enabling the loop.
+Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, duty-exit behavior, and the two optional party greeting messages. Verify BossMod and RSR show as available before enabling the loop.
 
 ## Version history
 

@@ -3,26 +3,27 @@
     "Author": "SIF Shifts",
     "Name": "Guildhest Looper",
     "Punchline": "Under the Armor queue loop with BossMod and RSR integration.",
-    "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates the BossMod VBM Default preset and BossMod AI when needed, switches RSR to AutoDuty mode when needed, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, and can leave the duty after a configurable delay. Use at your own discretion and comply with the game's rules.",
-    "Changelog": "v1.0.2: Added BossMod and RSR integration checks, automatic BossMod AI activation, default preset activation, RSR AutoDuty mode activation, and safe blocking when dependencies are unavailable. Commendation Echo now shows player name and Content ID only.",
+    "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates BossMod's VBM Default preset and AI when needed, switches RSR to AutoDuty mode, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, can leave after a configurable delay, and supports configurable party greetings on duty entry and completion. Use at your own discretion and comply with the game's rules.",
+    "Changelog": "v1.1.0: Added optional configurable party greetings for duty entry and completion, each with an independent enable switch and saved fixed text. Promoted the tested release to stable.",
     "IsHide": false,
     "InternalName": "GuildhestLooper",
-    "AssemblyVersion": "1.0.2.0",
-    "TestingAssemblyVersion": "1.1.0.0",
+    "AssemblyVersion": "1.1.0.0",
+    "TestingAssemblyVersion": null,
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.1.0/latest.zip",
-    "LastUpdate": 1797174178,
+    "DownloadLinkTesting": null,
+    "LastUpdate": 1797175266,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
-    "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.1.0 testing: Added independently configurable party-channel messages for duty entry and duty completion, with saved fixed text and Japanese defaults."
+    "TestingDalamudApiLevel": null,
+    "TestingChangelog": null,
+    "IconUrl": "https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/images/icon.png"
   }
 ]

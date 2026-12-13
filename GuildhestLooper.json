@@ -1,0 +1,16 @@
+{
+  "Author": "SIF Shifts",
+  "Name": "Guildhest Looper",
+  "InternalName": "GuildhestLooper",
+  "AssemblyVersion": "1.0.2.0",
+  "Description": "Queues Under the Armor through Duty Finder, requires and activates BossMod and Rotation Solver Reborn, activates native Auto-run after a configurable delay, tracks runs and commendations, automatically commends a selected party member, and can leave after a configurable delay.",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
+  "Punchline": "Under the Armor queue loop with combat plugin checks.",
+  "Tags": [
+    "utility",
+    "duty",
+    "guildhest"
+  ]
+}

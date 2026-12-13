@@ -1,0 +1,26 @@
+[
+  {
+    "Author": "SIF Shifts",
+    "Name": "Guildhest Looper",
+    "Punchline": "Under the Armor queue loop with BossMod and RSR integration.",
+    "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates the BossMod VBM Default preset and BossMod AI when needed, switches RSR to AutoDuty mode when needed, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, and can leave the duty after a configurable delay. Use at your own discretion and comply with the game's rules.",
+    "Changelog": "v1.0.2: Added BossMod and RSR integration checks, automatic BossMod AI activation, default preset activation, RSR AutoDuty mode activation, and safe blocking when dependencies are unavailable. Commendation Echo now shows player name and Content ID only.",
+    "IsHide": false,
+    "InternalName": "GuildhestLooper",
+    "AssemblyVersion": "1.0.2.0",
+    "TestingAssemblyVersion": null,
+    "IsTestingExclusive": false,
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
+    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
+    "DownloadLinkTesting": null,
+    "LastUpdate": 1797171120,
+    "Tags": [
+      "utility",
+      "duty",
+      "guildhest"
+    ]
+  }
+]

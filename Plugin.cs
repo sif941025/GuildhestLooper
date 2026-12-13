@@ -121,7 +121,7 @@ internal sealed class DutyLoopController
     private readonly NativeAutoRun nativeAutoRun;
     private readonly NativeDutyExit nativeDutyExit;
     private readonly AutoCommendation commendation;
-    private readonly Action<string> sendPartyMessage;
+    private readonly Func<string, bool> sendPartyMessage;
     private readonly PluginConfiguration configuration;
     private readonly Action saveConfiguration;
 
@@ -231,7 +231,7 @@ internal sealed class DutyLoopController
         IPluginLog log,
         ISigScanner sigScanner,
         Action<string> echoMessage,
-        Action<string> sendPartyMessage,
+        Func<string, bool> sendPartyMessage,
         PluginConfiguration configuration,
         Action saveConfiguration)
     {
@@ -308,7 +308,7 @@ internal sealed class DutyLoopController
 
     private static string NormalizeChatText(string value)
     {
-        return (value ?? string.Empty).Replace('\\r', ' ').Replace('\\n', ' ').Trim();
+        return (value ?? string.Empty).Replace('\r', ' ').Replace('\n', ' ').Trim();
     }
 
     private void SendConfiguredPartyMessage(bool enabled, string message, string eventName)
@@ -1023,7 +1023,7 @@ internal sealed class MainWindow : Window
     {
         this.controller = controller;
         preferredTarget = controller.PreferredCommendationTarget;
-        Size = new Vector2(620, 660);
+        Size = new Vector2(620, 820);
         SizeCondition = ImGuiCond.FirstUseEver;
     }
 
@@ -1149,7 +1149,7 @@ internal static unsafe class NativeChatSender
 {
     public static bool TrySendPartyMessage(string message, IPluginLog log)
     {
-        var normalized = (message ?? string.Empty).Replace('\\r', ' ').Replace('\\n', ' ').Trim();
+        var normalized = (message ?? string.Empty).Replace('\r', ' ').Replace('\n', ' ').Trim();
         if (string.IsNullOrWhiteSpace(normalized))
             return false;
 

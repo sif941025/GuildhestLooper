@@ -1,3 +1,10 @@
+## [1.1.1] - 2026-12-13
+
+- Debounced configuration writes to avoid repeated writes during rapid settings/stat updates.
+- Serialized Guildhest Looper configuration writes across multiple game clients on the same Windows session using a named mutex.
+- Added retry with exponential backoff when Dalamud's shared SQLite database is busy or locked.
+- Prevented transient configuration-storage exceptions from escaping the UI update loop; unsaved changes remain queued for retry.
+
 ## [1.1.0] - 2026-12-13 (Testing)
 
 - Added optional, configurable party-channel greeting on duty entry.

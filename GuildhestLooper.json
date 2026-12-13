@@ -2,7 +2,7 @@
   "Author": "SIF Shifts",
   "Name": "Guildhest Looper",
   "InternalName": "GuildhestLooper",
-  "AssemblyVersion": "1.1.0.0",
+  "AssemblyVersion": "1.1.1.0",
   "Description": "Queues Under the Armor through Duty Finder, requires and activates BossMod and Rotation Solver Reborn, activates native Auto-run after a configurable delay, tracks runs and commendations, automatically commends a selected party member, can leave after a configurable delay, and sends configurable party greetings on duty entry and completion.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,

@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Stable version:** `v1.1.0` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Stable version:** `v1.1.1` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -21,6 +21,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Activates BossMod's `VBM Default` preset, enables BossMod AI when needed, and switches RSR to `AutoDuty` / `Nearest` when needed.
 - Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
 - Uses Dalamud Echo chat notifications for commendation results.
+- Defers and retries configuration saves when the shared Dalamud SQLite database is temporarily locked by another client.
 
 ## Requirements
 

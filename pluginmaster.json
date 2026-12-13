@@ -4,7 +4,7 @@
     "Name": "Guildhest Looper",
     "Punchline": "Under the Armor queue loop with BossMod and RSR integration.",
     "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates BossMod's VBM Default preset and AI when needed, switches RSR to AutoDuty mode, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, can leave after a configurable delay, and supports configurable party greetings on duty entry and completion. Use at your own discretion and comply with the game's rules.",
-    "Changelog": "v1.1.0: Added optional configurable party greetings for duty entry and completion, each with an independent enable switch and saved fixed text. Promoted the tested release to stable.",
+    "Changelog": "v1.1.0: Stable release with configurable duty-entry and duty-completion party greetings. Plugin icon metadata refreshed.",
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.1.0.0",
@@ -16,7 +16,7 @@
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkTesting": null,
-    "LastUpdate": 1797175266,
+    "LastUpdate": 1797176009,
     "Tags": [
       "utility",
       "duty",
@@ -24,6 +24,6 @@
     ],
     "TestingDalamudApiLevel": null,
     "TestingChangelog": null,
-    "IconUrl": "https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/images/icon.png"
+    "IconUrl": "https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/images/icon-v1.1.0.png"
   }
 ]

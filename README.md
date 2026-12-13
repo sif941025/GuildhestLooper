@@ -1,0 +1,81 @@
+# Guildhest Looper
+
+A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
+
+**Current release:** `v1.0.2` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+
+> Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
+
+## Features
+
+- Repeatedly queues Under the Armor through Duty Finder.
+- Automatically accepts the Duty Finder confirmation popup.
+- Uses native Auto-run after a configurable 5–15 second delay.
+- Automatically gives a commendation, with preferred-target and role-based fallback.
+- Tracks completed runs and commendations per character.
+- Optionally leaves the duty after a configurable delay.
+- Requires BossMod and Rotation Solver Reborn (RSR) to be loaded and responding.
+- Activates BossMod's `VBM Default` preset, enables BossMod AI when needed, and switches RSR to `AutoDuty` / `Nearest` when needed.
+- Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
+- Uses Dalamud Echo chat notifications for commendation results.
+
+## Requirements
+
+- Final Fantasy XIV with Dalamud enabled.
+- Dalamud API 15 compatible environment.
+- BossMod (or compatible BossMod Reborn IPC provider).
+- Rotation Solver Reborn.
+- .NET 10 SDK and Dalamud SDK to build from source.
+
+Plugins must be enabled and loaded; merely installed is not sufficient.
+
+## Build from source
+
+1. Clone or download this repository.
+2. On Windows, run `Build.bat` from the project folder.
+3. The script restores dependencies, builds Release, and copies the plugin DLL and manifest to `Build_Output/`.
+4. Inspect `Build.log` if the build fails.
+
+Project SDK: `Dalamud.NET.Sdk/15.0.0`; target: `net10.0-windows`.
+
+## Usage
+
+Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, and duty-exit behavior. Verify BossMod and RSR show as available before enabling the loop.
+
+## Version history
+
+See [CHANGELOG.md](CHANGELOG.md) and [v1.0.2 release notes](RELEASE_NOTES_v1.0.2.md).
+
+## License
+
+[MIT License](LICENSE)
+
+---
+
+## 繁體中文
+
+Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排入 **Under the Armor（裝甲之下）** 行會令。
+
+### 功能
+
+- 自動重複排入 Under the Armor，並接受進本確認。
+- 依設定延遲啟動遊戲內建自動奔跑（5–15 秒）。
+- 自動推薦隊員，可設定優先目標及職能後備選擇。
+- 依角色記錄完成次數與推薦次數。
+- 可設定延遲後自動離開任務。
+- 檢查 BossMod 與 RSR 是否載入且 IPC 正常。
+- 啟動循環時啟用 BossMod `VBM Default` 預設，必要時打開 BossMod AI，並在 RSR 未啟用時切換至 `AutoDuty` / `Nearest`。
+- 必要整合不可用時阻止循環啟動；停止時嘗試還原由插件變更的狀態。
+- 透過遊戲 Echo 頻道回報推薦結果。
+
+### 編譯
+
+在 Windows 安裝 .NET 10 SDK，於專案資料夾執行 `Build.bat`。編譯產物會輸出至 `Build_Output/`，錯誤請查看 `Build.log`。
+
+### 使用
+
+輸入 `/ghl` 開啟插件視窗，設定排本間隔、自動奔跑延遲、推薦目標及離開任務行為。啟動循環前，確認 BossMod 與 RSR 顯示可用。
+
+### 授權
+
+本專案採用 [MIT License](LICENSE)。

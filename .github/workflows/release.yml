@@ -28,6 +28,20 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Download Dalamud development libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dalamudZip = "dalamud-latest.zip"
+          $dalamudUrl = "https://goatcorp.github.io/dalamud-distrib/latest.zip"
+          $dalamudPath = Join-Path $env:AppData "XIVLauncher/addon/Hooks/dev"
+          Invoke-WebRequest -Uri $dalamudUrl -OutFile $dalamudZip
+          New-Item -ItemType Directory -Path $dalamudPath -Force | Out-Null
+          Expand-Archive -Path $dalamudZip -DestinationPath $dalamudPath -Force
+          if (!(Test-Path (Join-Path $dalamudPath "Dalamud.dll"))) {
+            throw "Dalamud development libraries were not extracted correctly."
+          }
+
       - name: Read plugin version
         id: version
         shell: pwsh

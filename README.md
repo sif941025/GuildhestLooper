@@ -2,7 +2,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Current release:** `v1.0.2` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Current version:** `v1.0.2` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 

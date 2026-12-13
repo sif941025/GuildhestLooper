@@ -4,10 +4,10 @@
     "Name": "Guildhest Looper",
     "Punchline": "Under the Armor queue loop with BossMod and RSR integration.",
     "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates BossMod's VBM Default preset and AI when needed, switches RSR to AutoDuty mode, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, can leave after a configurable delay, and supports configurable party greetings on duty entry and completion. Use at your own discretion and comply with the game's rules.",
-    "Changelog": "v1.1.1: Improved reliability when multiple FFXIV/Dalamud clients are running on the same PC. Configuration saves are debounced, serialized between Guildhest Looper instances, and retried after temporary SQLite database locks. Failed saves no longer escape into the UI update loop.",
+    "Changelog": "v1.1.2: Fixed the missing plugin icon by including IconUrl in the packaged plugin manifest, project metadata, and custom repository entry. No gameplay changes.",
     "IsHide": false,
     "InternalName": "GuildhestLooper",
-    "AssemblyVersion": "1.1.1.0",
+    "AssemblyVersion": "1.1.2.0",
     "TestingAssemblyVersion": null,
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
@@ -16,7 +16,7 @@
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkTesting": null,
-    "LastUpdate": 1797176376,
+    "LastUpdate": 1797176844,
     "Tags": [
       "utility",
       "duty",
@@ -24,6 +24,6 @@
     ],
     "TestingDalamudApiLevel": null,
     "TestingChangelog": null,
-    "IconUrl": "https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/images/icon-v1.1.0.png"
+    "IconUrl": "https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/images/icon-v1.1.2.png"
   }
 ]

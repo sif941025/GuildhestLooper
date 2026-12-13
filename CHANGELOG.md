@@ -1,3 +1,9 @@
+## [1.1.2] - 2026-12-13
+
+- Fixed the missing Dalamud installer icon by including `IconUrl` in the packaged plugin manifest, project metadata, and custom repository entry.
+- Reused the verified 512×512 PNG icon and changed its URL to a versioned path to avoid stale image cache entries.
+- No gameplay or automation behavior changed.
+
 ## [1.1.1] - 2026-12-13
 
 - Debounced configuration writes to avoid repeated writes during rapid settings/stat updates.

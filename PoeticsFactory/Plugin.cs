@@ -1,4 +1,5 @@
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.Command;
 using Dalamud.Game.DutyState;
 using Dalamud.Game.Text;
@@ -35,7 +36,10 @@ public sealed class Plugin : IDalamudPlugin
         ICondition condition,
         IGameGui gameGui,
         IClientState clientState,
-        IDutyState dutyState)
+        IDutyState dutyState,
+        ISigScanner sigScanner,
+        IObjectTable objectTable,
+        IPartyList partyList)
     {
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
@@ -62,6 +66,7 @@ public sealed class Plugin : IDalamudPlugin
         dependencies = new DependencyMonitor(pluginInterface, commandManager, log);
         dependencies.Refresh();
         poeticsBalance = new PoeticsBalanceReader(log);
+        var commendation = new AutoCommendation(sigScanner, partyList, objectTable, clientState, log, Print);
         automation = new DutyAutomationController(
             dependencies,
             configuration,
@@ -69,6 +74,7 @@ public sealed class Plugin : IDalamudPlugin
             gameGui,
             clientState,
             log,
+            commendation,
             SaveConfiguration);
 
         mainWindow = new MainWindow(configuration, dependencies, automation, poeticsBalance, SaveConfiguration);
@@ -83,7 +89,7 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw += DrawUI;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
-        log.Information("Poetics Factory v0.0.2 loaded. Party Duty Finder automation and live Poetics balance are available.");
+        log.Information("Poetics Factory v0.0.3 loaded. Party Duty Finder automation and live Poetics balance are available.");
     }
 
     private void DrawUI()

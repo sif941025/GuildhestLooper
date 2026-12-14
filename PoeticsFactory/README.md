@@ -1,6 +1,13 @@
 # Poetics Factory
 
-A Dalamud plugin project for tomestone farming, gear progression, NPC exchange routes, and configurable workflow hand-offs.
+A Dalamud plugin for tomestone farming, gear progression, NPC exchange routes, and configurable workflow hand-offs.
+
+## v0.0.3 — role-based commendation
+
+- Includes the live Poetics balance and The Porta Decumana Party Duty Finder loop from v0.0.2.
+- Adds optional automatic commendation selection based on party roles.
+- No preferred-player list, player-name targeting, or commendation statistics are included.
+- Waits for the game's commendation candidate list and confirms the selected candidate is consumed.
 
 ## v0.0.2 — Party Duty Finder loop
 
@@ -38,7 +45,7 @@ AutoDuty is not a dependency. User-defined command hooks remain separate from th
 
 This is an unofficial third-party plugin. Automated gameplay may violate the game's rules or policies and may result in account penalties. Use is at the user's own risk.
 
-v0.0.2 implements the Party Duty Finder queue cycle only. The controller pauses if the duty ends without a completion signal, and will not attempt to re-queue after an unexpected exit. Cutscene synchronization across other party members is not yet implemented. NPC Duty Support navigation, equipment purchasing/equipping, and NPC exchange profiles remain in development.
+v0.0.3 implements the Party Duty Finder queue cycle and role-based commendation. The controller pauses if the duty ends without a completion signal, and will not attempt to re-queue after an unexpected exit. Party-wide cutscene synchronization is not yet implemented. NPC Duty Support navigation, equipment purchasing/equipping, and NPC exchange profiles remain in development.
 
 ## Build from source
 

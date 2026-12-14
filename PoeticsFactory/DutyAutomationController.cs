@@ -17,6 +17,7 @@ internal sealed unsafe class DutyAutomationController
     private readonly IGameGui gameGui;
     private readonly IClientState clientState;
     private readonly IPluginLog log;
+    private readonly AutoCommendation commendation;
 
     private bool enabled;
     private bool wasInDuty;
@@ -56,6 +57,14 @@ internal sealed unsafe class DutyAutomationController
         set { configuration.ExitDelaySeconds = Math.Clamp(value, 0, 300); saveConfiguration(); }
     }
 
+    public bool AutoCommendationEnabled
+    {
+        get => configuration.AutoCommendationEnabled;
+        set { configuration.AutoCommendationEnabled = value; saveConfiguration(); }
+    }
+
+    public string CommendationStatus => commendation.Status;
+
     private readonly Action saveConfiguration;
 
     public DutyAutomationController(
@@ -65,6 +74,7 @@ internal sealed unsafe class DutyAutomationController
         IGameGui gameGui,
         IClientState clientState,
         IPluginLog log,
+        AutoCommendation commendation,
         Action saveConfiguration)
     {
         this.dependencies = dependencies;
@@ -73,6 +83,7 @@ internal sealed unsafe class DutyAutomationController
         this.gameGui = gameGui;
         this.clientState = clientState;
         this.log = log;
+        this.commendation = commendation;
         this.saveConfiguration = saveConfiguration;
     }
 
@@ -133,6 +144,7 @@ internal sealed unsafe class DutyAutomationController
         leaveAtUtc = DateTime.MinValue;
         lastLeaveAttemptUtc = DateTime.MinValue;
         nextCombatCheckUtc = DateTime.UtcNow.AddSeconds(3);
+        commendation.ResetDuty();
         Status = "Ready — queueing The Porta Decumana through Duty Finder.";
         log.Information("Party Duty Finder loop started. BossMod: {Message}", message);
         return true;
@@ -208,9 +220,13 @@ internal sealed unsafe class DutyAutomationController
                 dutyCompleted = false;
                 commenceClicked = false;
                 leaveAtUtc = DateTime.MinValue;
+                commendation.ResetDuty();
                 Status = "The Porta Decumana is in progress.";
                 log.Information("Entered The Porta Decumana.");
             }
+
+            if (!dutyCompleted && commendation.HasCandidates)
+                MarkDutyCompleted("Commendation candidates became available");
 
             if (dutyCompleted)
                 UpdatePostDuty(now);
@@ -220,6 +236,7 @@ internal sealed unsafe class DutyAutomationController
         if (wasInDuty)
         {
             wasInDuty = false;
+            commendation.ResetDuty();
             if (!dutyCompleted)
             {
                 Stop("Duty ended without a completion signal. Loop paused to avoid re-queueing after an unexpected exit.");
@@ -292,6 +309,14 @@ internal sealed unsafe class DutyAutomationController
 
     private void UpdatePostDuty(DateTime now)
     {
+        if (AutoCommendationEnabled && !commendation.VotedThisDuty && commendation.HasCandidates)
+        {
+            if (commendation.TryVote(out var voteMessage))
+                log.Information("Automatic commendation confirmed: {Message}.", voteMessage);
+            else if (!string.IsNullOrWhiteSpace(voteMessage))
+                log.Debug("Automatic commendation status: {Message}.", voteMessage);
+        }
+
         if (!AutoLeaveAfterDuty)
         {
             Status = "Duty complete — waiting for manual exit.";

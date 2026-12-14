@@ -60,7 +60,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "POETICS FACTORY");
         ImGui.SameLine();
-        ImGui.TextDisabled("v0.0.2  |  TESTING");
+        ImGui.TextDisabled("v0.0.3  |  TESTING");
         ImGui.Text("Tomestone farming and exchange manager");
         ImGui.Separator();
     }
@@ -183,6 +183,11 @@ internal sealed class MainWindow : Window
         var autoAccept = automation.AutoAcceptDutyPop;
         if (ImGui.Checkbox("Automatically accept the Duty Finder confirmation", ref autoAccept))
             automation.AutoAcceptDutyPop = autoAccept;
+
+        var autoCommendation = automation.AutoCommendationEnabled;
+        if (ImGui.Checkbox("Automatically commend a party member by role", ref autoCommendation))
+            automation.AutoCommendationEnabled = autoCommendation;
+        ImGui.TextDisabled(automation.CommendationStatus);
 
         var autoLeave = automation.AutoLeaveAfterDuty;
         if (ImGui.Checkbox("Automatically leave after duty completion", ref autoLeave))

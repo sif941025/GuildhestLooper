@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.3] - 2026-12-15 (Testing)
+
+- Added automatic commendation selection based on party roles.
+- Removed player-name targeting, priority lists, and commendation statistics.
+- Added an enable/disable setting and live commendation status.
+- Waits for the game's commendation candidate list and checks the selected candidate is consumed before confirming the vote.
+
 ## [0.0.2] - 2026-12-15 (Testing)
 
 - Removed the remaining Chinese text from the plugin UI and installer metadata.

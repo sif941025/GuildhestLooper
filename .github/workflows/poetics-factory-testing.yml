@@ -37,7 +37,7 @@ jobs:
           [xml]$project = Get-Content "PoeticsFactory/PoeticsFactory.csproj" -Raw
           $manifest = Get-Content "PoeticsFactory/PoeticsFactory.json" -Raw | ConvertFrom-Json
           $master = Get-Content "pluginmaster.json" -Raw | ConvertFrom-Json | Where-Object { $_.InternalName -eq "PoeticsFactory" }
-          if ($project.Project.PropertyGroup.Version -ne "0.0.13") { throw "Expected embedded mirror v0.0.13." }
+          if ($project.Project.PropertyGroup.Version -ne "0.0.14") { throw "Expected embedded mirror v0.0.14." }
           if ($manifest.AssemblyVersion -ne $project.Project.PropertyGroup.AssemblyVersion) { throw "Project and manifest versions differ." }
           if ($master.AssemblyVersion -ne $manifest.AssemblyVersion) { throw "pluginmaster and manifest versions differ." }
           dotnet restore PoeticsFactory/PoeticsFactory.csproj

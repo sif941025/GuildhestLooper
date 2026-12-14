@@ -115,7 +115,7 @@ internal sealed class CombatPluginIntegration
             var rsrWasActive = rsrIsActive!.InvokeFunc();
             if (!rsrWasActive)
             {
-                rsrAutoDutyMode!.InvokeAction(RsrStateCommandType.AutoDuty, RsrTargetingType.Nearest);
+                rsrAutoDutyMode!.InvokeAction(RsrStateCommandType.AutoDuty, RsrTargetingType.HighMaxHP);
                 if (!rsrIsActive.InvokeFunc())
                 {
                     message = "Rotation Solver Reborn did not switch to AutoDuty mode.";
@@ -219,7 +219,7 @@ internal sealed class CombatPluginIntegration
         {
             if (!rsrIsActive!.InvokeFunc())
             {
-                rsrAutoDutyMode!.InvokeAction(RsrStateCommandType.AutoDuty, RsrTargetingType.Nearest);
+                rsrAutoDutyMode!.InvokeAction(RsrStateCommandType.AutoDuty, RsrTargetingType.HighMaxHP);
                 if (!rsrIsActive.InvokeFunc())
                 {
                     message = "Rotation Solver Reborn could not be re-enabled in AutoDuty mode.";

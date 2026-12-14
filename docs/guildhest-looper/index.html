@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f1">
+  <meta name="description" content="Guildhest Looper — FFXIV Dalamud plugin by SIF Shifts.">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script defer src="../assets/site.js"></script>
+  <title>Guildhest Looper — SIF Shifts</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="../" aria-label="SIF Shifts home"><span class="wordmark-mark">S</span><span>SIF SHIFTS</span></a>
+    <nav class="nav-links" aria-label="Main navigation"><a href="../#plugins"><span class="en">All plugins</span><span class="zh">全部插件</span></a><a href="../#installation"><span class="en">Installation</span><span class="zh">安裝</span></a><a href="https://github.com/sif941025/GuildhestLooper">GitHub</a></nav>
+    <button class="language-button" type="button" data-language-toggle>繁中</button>
+  </header>
+  <main class="content-width detail-main">
+    <a class="back-link" href="../">← <span class="en">All plugins</span><span class="zh">返回全部插件</span></a>
+    <section class="detail-header">
+      <div class="eyebrow"><span class="en">SIF SHIFTS · FFXIV PLUGIN</span><span class="zh">SIF SHIFTS · FFXIV 插件</span></div>
+      <div class="detail-title-row">
+        <div><img class="detail-icon" src="https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png" alt="Guildhest Looper icon"></div>
+        <div><h1>Guildhest Looper</h1><div class="detail-meta"><span class="version-label">VERSION 1.2.12</span><span class="plugin-status stable"><span class="status-dot"></span><span class="en">STABLE</span><span class="zh">穩定版</span></span><span class="version-date">DECEMBER 14, 2026</span></div></div>
+      </div>
+      <p class="detail-summary"><span class="en">Repeats the <strong>Under the Armor</strong> guildhest through Duty Finder. Handles queue prompts, boss approach, combat-plugin coordination and optional duty exit.</span><span class="zh">透過 Duty Finder 重複排入<strong>裝甲之下（Under the Armor）</strong>行會令，並處理排本確認、Boss 接近、戰鬥插件協調與選用的自動離本。</span></p>
+      <div class="detail-actions"><a class="button button-dark" href="https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.12/latest.zip"><span class="en">Download 1.2.12</span><span class="zh">下載 1.2.12</span> ↓</a><a class="button button-outline" href="https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.12"><span class="en">Release notes</span><span class="zh">版本資訊</span> ↗</a></div>
+    </section>
+    <section class="detail-section">
+      <div class="eyebrow"><span class="en">FEATURES</span><span class="zh">功能</span></div><h2><span class="en">What it does</span><span class="zh">功能說明</span></h2>
+      <div class="detail-feature-grid"><article class="detail-feature"><span class="feature-index">01</span><h3><span class="en">Automatic duty loop</span><span class="zh">自動副本循環</span></h3><p><span class="en">Repeatedly queues Under the Armor and accepts the Duty Finder confirmation popup.</span><span class="zh">重複排入 Under the Armor，並自動接受 Duty Finder 進本確認。</span></p></article><article class="detail-feature"><span class="feature-index">02</span><h3><span class="en">Boss approach</span><span class="zh">接近 Boss</span></h3><p><span class="en">Uses vnavmesh to approach the locked Boss at a hitbox-safe distance, then returns movement to BossMod AI.</span><span class="zh">使用 vnavmesh 接近鎖定的 Boss，停在安全 hitbox 距離後交由 BossMod AI 接手移動。</span></p></article><article class="detail-feature"><span class="feature-index">03</span><h3><span class="en">Commendations and statistics</span><span class="zh">推薦與統計</span></h3><p><span class="en">Supports preferred commendation targets with role-based fallback, plus per-character run and commendation statistics.</span><span class="zh">支援推薦優先對象與職能後備選擇，並記錄角色場次及推薦統計。</span></p></article><article class="detail-feature"><span class="feature-index">04</span><h3><span class="en">Session controls</span><span class="zh">循環控制</span></h3><p><span class="en">Configure re-queue delay, duty exit, entry/completion messages and reconnect behavior.</span><span class="zh">可設定重新排本間隔、自動離本、進本／完成訊息與斷線重連行為。</span></p></article></div>
+    </section>
+    <section class="detail-section detail-lower">
+      <div><div class="eyebrow"><span class="en">REQUIREMENTS & NOTES</span><span class="zh">相依插件與注意事項</span></div><h2><span class="en">Before you start</span><span class="zh">開始使用前</span></h2><div class="detail-note"><strong><span class="en">Requirements</span><span class="zh">必要條件</span></strong><p><span class="en">Requires Dalamud and the original BossMod/VBM plugin with the VBM Default and VBM AI presets. vnavmesh is required when VNAV boss approach is enabled. Rotation Solver Reborn is not required.</span><span class="zh">需要 Dalamud，以及具備 VBM Default 和 VBM AI 預設的原版 BossMod/VBM。啟用 VNAV Boss 接近功能時需要 vnavmesh。不需要 Rotation Solver Reborn。</span></p></div></div>
+      <aside class="command-panel"><div class="eyebrow"><span class="en">IN-GAME COMMAND</span><span class="zh">遊戲內指令</span></div><code>/ghl</code><p><span class="en">Open the plugin window in FFXIV chat.</span><span class="zh">在 FFXIV 聊天欄輸入即可開啟插件視窗。</span></p><a href="../#installation" class="plain-link"><span class="en">Installation guide</span><span class="zh">安裝教學</span> ↗</a></aside>
+    </section>
+    <section class="shared-source"><div><div class="eyebrow"><span class="en">SHARED REPOSITORY</span><span class="zh">共用插件來源</span></div><strong><span class="en">One custom repository for both plugins.</span><span class="zh">兩個插件共用同一個自訂來源。</span></strong></div><a class="button button-dark" href="../#installation"><span class="en">How to install</span><span class="zh">查看安裝方式</span> ↗</a></section>
+  </main>
+  <footer class="footer content-width"><span>© SIF SHIFTS</span><a href="../"><span class="en">All plugins</span><span class="zh">全部插件</span></a><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>
+</body>
+</html>

@@ -3,24 +3,122 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d18">
-  <meta http-equiv="refresh" content="0; url=./poetics-factory/">
-  <title>Poetics Factory — Dalamud Plugin</title>
-  <link rel="canonical" href="https://sif941025.github.io/GuildhestLooper/poetics-factory/">
-  <style>
-    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#080d18;color:#eff4ff}
-    body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#17315b 0,transparent 55%),#080d18}
-    main{text-align:center;max-width:560px;padding:42px;border:1px solid #263855;border-radius:24px;background:#0d1728}
-    a{color:#9dc5ff}
-    .mark{width:64px;height:64px;margin:0 auto 20px}
-  </style>
+  <meta name="theme-color" content="#f5f5f1">
+  <meta name="description" content="FFXIV Dalamud plugins by SIF Shifts: Guildhest Looper and Poetics Factory.">
+  <meta property="og:title" content="SIF Shifts — FFXIV Plugins">
+  <meta property="og:description" content="Two Dalamud plugins for repeatable FFXIV workflows.">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script defer src="./assets/site.js"></script>
+  <title>SIF Shifts — FFXIV Plugins</title>
 </head>
 <body>
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="SIF Shifts home"><span class="wordmark-mark">S</span><span>SIF SHIFTS</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#plugins"><span class="en">Plugins</span><span class="zh">插件</span></a>
+      <a href="#installation"><span class="en">Installation</span><span class="zh">安裝</span></a>
+      <a href="https://github.com/sif941025/GuildhestLooper"><span class="en">Source</span><span class="zh">原始碼</span></a>
+    </nav>
+    <button class="language-button" type="button" data-language-toggle>繁中</button>
+  </header>
+
   <main>
-    <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="Poetics Factory mark"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#70ddff"/><stop offset="1" stop-color="#8d83ff"/></linearGradient></defs><path d="M32 3 57 17v30L32 61 7 47V17z" fill="#142844" stroke="url(#g)" stroke-width="2"/><path d="m19 39 13-22 13 22M24 31h16" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h1>Poetics Factory</h1>
-    <p>Opening the product page…</p>
-    <p><a href="./poetics-factory/">Continue to Poetics Factory</a></p>
+    <section class="intro content-width">
+      <div class="eyebrow"><span class="en">FINAL FANTASY XIV · DALAMUD PROJECTS</span><span class="zh">FINAL FANTASY XIV · DALAMUD 插件</span></div>
+      <h1><span class="en">Tools for the way<br>you play FFXIV.</span><span class="zh">為 FFXIV 日常流程<br>打造的實用工具。</span></h1>
+      <p class="intro-text"><span class="en">A small collection of plugins maintained by SIF Shifts. Each plugin has a specific job, its own release channel, and a shared installation source.</span><span class="zh">這裡整理了 SIF Shifts 維護的 FFXIV 插件。每個插件都有自己的用途與發佈版本，並共用同一個安裝來源。</span></p>
+      <div class="intro-meta"><span>DALAMUD API 15</span><span>·</span><span>.NET 10</span><span>·</span><span>WINDOWS</span></div>
+    </section>
+
+    <section class="content-width plugins-section" id="plugins">
+      <div class="section-title">
+        <div><div class="eyebrow"><span class="en">PLUGIN COLLECTION</span><span class="zh">插件一覽</span></div><h2><span class="en">Two plugins, different purposes.</span><span class="zh">兩個插件，各自負責不同工作。</span></h2></div>
+        <span class="section-count">02 PROJECTS</span>
+      </div>
+
+      <div class="plugin-grid">
+        <article class="plugin-card">
+          <div class="plugin-card-head">
+            <img class="plugin-icon" src="https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png" alt="Guildhest Looper icon" width="56" height="56">
+            <div class="plugin-status stable"><span class="status-dot"></span><span class="en">STABLE</span><span class="zh">穩定版</span></div>
+          </div>
+          <div class="plugin-version">VERSION 1.2.12</div>
+          <h3>Guildhest Looper</h3>
+          <p class="plugin-summary"><span class="en">Automates repeated Duty Finder runs of <strong>Under the Armor</strong>, with configurable queue handling and combat-plugin coordination.</span><span class="zh">透過 Duty Finder 重複排入<strong>裝甲之下（Under the Armor）</strong>，並整合排本流程與戰鬥插件控制。</span></p>
+          <ul class="feature-list">
+            <li><span class="en">Automatic queue and commence handling</span><span class="zh">自動排本與接受進本確認</span></li>
+            <li><span class="en">VNAV boss approach and BossMod AI hand-off</span><span class="zh">VNAV 接近 Boss，再交由 BossMod AI 接手</span></li>
+            <li><span class="en">Commendation priorities and per-character statistics</span><span class="zh">推薦優先順序與角色統計</span></li>
+            <li><span class="en">Optional party messages and duty exit</span><span class="zh">可選擇隊伍訊息與自動離開副本</span></li>
+          </ul>
+          <div class="plugin-command"><span class="command-label"><span class="en">IN-GAME COMMAND</span><span class="zh">遊戲內指令</span></span><code>/ghl</code></div>
+          <div class="plugin-card-actions">
+            <a class="button button-dark" href="./guildhest-looper/"><span class="en">Plugin details</span><span class="zh">插件介紹</span><span aria-hidden="true">↗</span></a>
+            <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.12"><span class="en">Release notes</span><span class="zh">版本資訊</span></a>
+          </div>
+        </article>
+
+        <article class="plugin-card">
+          <div class="plugin-card-head">
+            <div class="plugin-icon plugin-monogram" aria-hidden="true">PF</div>
+            <div class="plugin-status testing"><span class="status-dot"></span><span class="en">TESTING</span><span class="zh">測試版</span></div>
+          </div>
+          <div class="plugin-version">VERSION 0.0.7</div>
+          <h3>Poetics Factory</h3>
+          <p class="plugin-summary"><span class="en">A Poetics farming workflow for <strong>The Porta Decumana</strong>, supporting both player-party Duty Finder and NPC Duty Support.</span><span class="zh">專注於<strong>終末神殿（The Porta Decumana）</strong>的詩學農場流程，支援玩家隊伍 Duty Finder 與 NPC Duty Support。</span></p>
+          <ul class="feature-list">
+            <li><span class="en">Live Poetics balance and farming controls</span><span class="zh">即時詩學點數與農場控制</span></li>
+            <li><span class="en">Party Finder and NPC Duty Support modes</span><span class="zh">玩家隊伍與 NPC 支援模式</span></li>
+            <li><span class="en">Cutscene-aware VNAV and BossMod hand-off</span><span class="zh">過場判斷、VNAV 尋路與 BossMod 交接</span></li>
+            <li><span class="en">Optional role commendation and Stylist link</span><span class="zh">可選擇職能推薦與 Stylist 整合</span></li>
+          </ul>
+          <div class="plugin-command"><span class="command-label"><span class="en">IN-GAME COMMAND</span><span class="zh">遊戲內指令</span></span><code>/pf</code></div>
+          <div class="plugin-card-actions">
+            <a class="button button-dark" href="./poetics-factory/"><span class="en">Plugin details</span><span class="zh">插件介紹</span><span aria-hidden="true">↗</span></a>
+            <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper/releases/tag/poetics-v0.0.7"><span class="en">Release notes</span><span class="zh">版本資訊</span></a>
+          </div>
+          <p class="card-note"><span class="en">Vendor purchases and automatic gear exchange are not implemented yet.</span><span class="zh">目前尚未實作商人購買與自動裝備兌換。</span></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-width install-section" id="installation">
+      <div class="section-title">
+        <div><div class="eyebrow"><span class="en">ONE INSTALL SOURCE</span><span class="zh">共用安裝來源</span></div><h2><span class="en">Add the repository once.</span><span class="zh">只需要加入一次插件來源。</span></h2></div>
+        <p class="section-description"><span class="en">Both plugins are distributed through the same Dalamud custom repository. No second URL is needed.</span><span class="zh">兩個插件共用同一個 Dalamud 自訂插件來源，不需要另外加入第二個網址。</span></p>
+      </div>
+      <div class="install-panel">
+        <div class="install-copy">
+          <ol class="steps">
+            <li><span class="step-number">01</span><span><strong><span class="en">Open Dalamud settings</span><span class="zh">開啟 Dalamud 設定</span></strong><small><span class="en">Enter <code>/xlsettings</code> and select Experimental.</span><span class="zh">輸入 <code>/xlsettings</code>，進入 Experimental 分頁。</span></small></span></li>
+            <li><span class="step-number">02</span><span><strong><span class="en">Add the custom repository</span><span class="zh">加入自訂插件來源</span></strong><small><span class="en">Paste the URL into Custom Plugin Repositories and save.</span><span class="zh">將下方網址貼到 Custom Plugin Repositories 並儲存。</span></small></span></li>
+            <li><span class="step-number">03</span><span><strong><span class="en">Find either plugin</span><span class="zh">搜尋想安裝的插件</span></strong><small><span class="en">Open <code>/xlplugins</code> and search Guildhest Looper or Poetics Factory.</span><span class="zh">開啟 <code>/xlplugins</code>，搜尋 Guildhest Looper 或 Poetics Factory。</span></small></span></li>
+          </ol>
+        </div>
+        <aside class="repository-box">
+          <div class="repository-label"><span class="en">CUSTOM REPOSITORY URL</span><span class="zh">自訂插件來源網址</span></div>
+          <code id="repository-url">https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/pluginmaster.json</code>
+          <button type="button" class="button button-dark copy-button" id="copy-repository"><span class="en">Copy URL</span><span class="zh">複製網址</span></button>
+          <p id="copy-status" class="copy-status" aria-live="polite"></p>
+          <a class="plain-link" href="https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/pluginmaster.json"><span class="en">View plugin manifest</span><span class="zh">查看插件清單</span> ↗</a>
+        </aside>
+      </div>
+
+      <div class="dependency-table-wrap">
+        <div class="eyebrow"><span class="en">DEPENDENCIES</span><span class="zh">相依插件</span></div>
+        <div class="dependency-row dependency-heading"><span><span class="en">PLUGIN</span><span class="zh">插件</span></span><span><span class="en">REQUIRED</span><span class="zh">必要項目</span></span><span><span class="en">OPTIONAL</span><span class="zh">選用項目</span></span></div>
+        <div class="dependency-row"><strong>Guildhest Looper</strong><span>BossMod / VBM</span><span>vnavmesh (when VNAV approach is enabled)</span></div>
+        <div class="dependency-row"><strong>Poetics Factory</strong><span>BossMod / VBM · vnavmesh · TextAdvance</span><span>NightmareXIV Stylist</span></div>
+        <p class="table-note"><span class="en">Install, enable and load the required plugins before starting automation. Rotation Solver Reborn and AutoDuty are not required by these projects.</span><span class="zh">啟動自動化前，請先安裝、啟用並載入必要插件。這兩個專案都不需要 Rotation Solver Reborn 或 AutoDuty。</span></p>
+      </div>
+    </section>
+
+    <section class="content-width about-section">
+      <div class="about-copy"><div class="eyebrow"><span class="en">PROJECT NOTES</span><span class="zh">專案資訊</span></div><h2><span class="en">Maintained independently.</span><span class="zh">獨立維護的社群專案。</span></h2><p><span class="en">These are unofficial third-party Dalamud plugins for Final Fantasy XIV. Features and release status are documented per project. Automation may be subject to the game's rules and policies; use at your own discretion.</span><span class="zh">這些是 Final Fantasy XIV 的非官方第三方 Dalamud 插件。各項功能與發佈狀態依專案分別記錄。自動化功能可能涉及遊戲規範或政策，請自行評估使用風險。</span></p></div>
+      <div class="about-links"><a href="https://github.com/sif941025/GuildhestLooper"><span>GitHub Repository</span><span>↗</span></a><a href="https://github.com/sif941025/GuildhestLooper/releases"><span><span class="en">All releases</span><span class="zh">所有版本</span></span><span>↗</span></a><a href="https://github.com/sif941025/GuildhestLooper/blob/main/LICENSE"><span>MIT License</span><span>↗</span></a></div>
+    </section>
   </main>
+
+  <footer class="footer content-width"><span>© SIF SHIFTS</span><span>FINAL FANTASY XIV · DALAMUD</span><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>
 </body>
 </html>

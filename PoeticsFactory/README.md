@@ -1,5 +1,12 @@
 # Poetics Factory
 
+## v0.0.5 — package metadata consistency fix
+
+- The bundled plugin manifest AssemblyVersion now matches the DLL AssemblyVersion.
+- The build workflow rejects mismatched project, DLL, bundled manifest, or pluginmaster versions.
+- Fixed settings migration so configuration remains at schema version 3.
+
+
 A Dalamud plugin for Poetics farming, gear progression, NPC exchange routes, and configurable workflow hand-offs.
 
 ## v0.0.4 — NPC Duty Support and Stylist integration

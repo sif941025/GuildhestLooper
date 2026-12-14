@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.5] - 2026-12-15 (Testing)
+
+- Fixed the bundled PoeticsFactory.json AssemblyVersion so it matches the compiled plugin DLL.
+- Added CI checks that compare project, DLL, bundled manifest, and pluginmaster versions before publishing.
+- Fixed configuration version migration so settings are saved as configuration schema v3.
+
+
 ## [0.0.4] - 2026-12-15 (Testing)
 
 - Implemented a dedicated Duty Support registration loop for The Porta Decumana using the game's Dawn Story agent.

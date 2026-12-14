@@ -42,11 +42,22 @@ jobs:
         run: |
           [xml]$project = Get-Content "PoeticsFactory/PoeticsFactory.csproj" -Raw
           $version = $project.Project.PropertyGroup.Version
-          if ([string]::IsNullOrWhiteSpace($version)) {
-            throw "Could not read Version from PoeticsFactory.csproj."
+          $assemblyVersion = $project.Project.PropertyGroup.AssemblyVersion
+          $pluginMetadata = Get-Content "PoeticsFactory/PoeticsFactory.json" -Raw | ConvertFrom-Json
+          $pluginMaster = Get-Content "pluginmaster.json" -Raw | ConvertFrom-Json
+          $pluginMasterEntry = $pluginMaster | Where-Object { $_.InternalName -eq "PoeticsFactory" }
+          if ([string]::IsNullOrWhiteSpace($version) -or [string]::IsNullOrWhiteSpace($assemblyVersion)) {
+            throw "Could not read Version and AssemblyVersion from PoeticsFactory.csproj."
+          }
+          if ($pluginMetadata.AssemblyVersion -ne $assemblyVersion) {
+            throw "PoeticsFactory.json AssemblyVersion ($($pluginMetadata.AssemblyVersion)) does not match project AssemblyVersion ($assemblyVersion)."
+          }
+          if ($null -eq $pluginMasterEntry -or $pluginMasterEntry.AssemblyVersion -ne $assemblyVersion -or $pluginMasterEntry.TestingAssemblyVersion -ne $assemblyVersion) {
+            throw "pluginmaster.json AssemblyVersion fields do not match project AssemblyVersion ($assemblyVersion)."
           }
           "value=$version" >> $env:GITHUB_OUTPUT
-          Write-Host "Testing release version: $version"
+          "assembly_version=$assemblyVersion" >> $env:GITHUB_OUTPUT
+          Write-Host "Testing release version: $version (assembly $assemblyVersion)"
       - name: Restore dependencies
         run: dotnet restore PoeticsFactory/PoeticsFactory.csproj
       - name: Build Release
@@ -73,6 +84,16 @@ jobs:
           if (!(Test-Path "$verifyDir/PoeticsFactory.dll") -or !(Test-Path "$verifyDir/PoeticsFactory.json")) {
             throw "Poetics Factory package verification failed."
           }
+          $dllAssemblyVersion = [Reflection.AssemblyName]::GetAssemblyName("$verifyDir/PoeticsFactory.dll").Version.ToString()
+          $packagedMetadata = Get-Content "$verifyDir/PoeticsFactory.json" -Raw | ConvertFrom-Json
+          $expectedAssemblyVersion = "\${{ steps.version.outputs.assembly_version }}"
+          if ($dllAssemblyVersion -ne $expectedAssemblyVersion) {
+            throw "DLL AssemblyVersion ($dllAssemblyVersion) does not match project AssemblyVersion ($expectedAssemblyVersion)."
+          }
+          if ($packagedMetadata.AssemblyVersion -ne $expectedAssemblyVersion) {
+            throw "Packaged metadata AssemblyVersion ($($packagedMetadata.AssemblyVersion)) does not match project AssemblyVersion ($expectedAssemblyVersion)."
+          }
+          Write-Host "Verified DLL and plugin metadata AssemblyVersion: $expectedAssemblyVersion"
           Get-FileHash "poetics-factory-latest.zip" -Algorithm SHA256
       - name: Create GitHub testing release and upload package
         uses: softprops/action-gh-release@v2

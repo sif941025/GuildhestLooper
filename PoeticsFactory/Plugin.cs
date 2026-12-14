@@ -60,6 +60,10 @@ public sealed class Plugin : IDalamudPlugin
         {
             configuration.AutoLeaveAfterDuty = true;
             configuration.ExitDelaySeconds = 15;
+        }
+
+        if (configuration.Version < 3)
+        {
             configuration.Version = 3;
             SaveConfiguration();
         }
@@ -93,7 +97,7 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw += DrawUI;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
-        log.Information("Poetics Factory v0.0.4 loaded. NPC Duty Support, Party Duty Finder, Stylist integration, and live Poetics balance are available.");
+        log.Information("Poetics Factory v0.0.5 loaded. NPC Duty Support, Party Duty Finder, Stylist integration, and live Poetics balance are available.");
     }
 
     private void DrawUI()
@@ -118,7 +122,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         try
         {
-            configuration.Version = 2;
+            configuration.Version = 3;
             pluginInterface.SavePluginConfig(configuration);
         }
         catch (Exception ex)

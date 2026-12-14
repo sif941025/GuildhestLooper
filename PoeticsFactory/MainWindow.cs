@@ -63,7 +63,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "POETICS FACTORY");
         ImGui.SameLine();
-        ImGui.TextDisabled("v0.0.4  |  TESTING");
+        ImGui.TextDisabled("v0.0.5  |  TESTING");
         ImGui.Text("Tomestone farming and exchange manager");
         ImGui.Separator();
     }
@@ -280,7 +280,7 @@ internal sealed class MainWindow : Window
         ImGui.BulletText("Inventory-aware purchase quantities and duplicate prevention.");
         ImGui.BulletText("Bounded navigation, NPC interaction and exchange-state verification.");
         ImGui.Spacing();
-        ImGui.TextColored(WarningColor, "Not implemented in v0.0.2");
+        ImGui.TextColored(WarningColor, "Not implemented in v0.0.5");
         ImGui.TextWrapped("This build does not navigate to vendors, interact with NPCs, open exchange windows or purchase items.");
     }
 

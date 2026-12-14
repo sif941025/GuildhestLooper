@@ -1,16 +1,16 @@
-<p align="center"><img src="https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png" width="160" alt="Guildhest Looper icon"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/docs/assets/sif-shifts-logo.webp" width="120" alt="SIF Shifts logo"></p>\n\n<p align="center"><strong>SIF SHIFTS · FFXIV DALAMUD PLUGINS</strong></p>
 
 # Guildhest Looper
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Also in this repository:** [Poetics Factory product site](https://sif941025.github.io/GuildhestLooper/poetics-factory/) · [Latest Poetics Factory testing release](https://github.com/sif941025/GuildhestLooper/releases/tag/poetics-v0.0.7)
+**Plugin collection:** [SIF Shifts website](https://sif941025.github.io/GuildhestLooper/) · [Poetics Factory source](https://github.com/sif941025/PoeticsFactory) · [Poetics Factory product page](https://sif941025.github.io/GuildhestLooper/poetics-factory/)
 
 **Latest stable version:** `v1.2.12` · **Testing channel:** no newer testing build; currently uses the stable release · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
-## Features
+## Plugin overview\n\n| Plugin | Purpose | Current channel |\n|---|---|---|\n| **Guildhest Looper** | Repeated Under the Armor guildhest runs | Stable `v1.2.12` |\n| [**Poetics Factory**](https://github.com/sif941025/PoeticsFactory) | The Porta Decumana Poetics farming workflow | Testing `v0.0.12` |\n\n## Features
 
 - Repeatedly queues Under the Armor through Duty Finder.
 - Automatically accepts the Duty Finder confirmation popup.

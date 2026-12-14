@@ -70,7 +70,7 @@ public sealed class Plugin : IDalamudPlugin
             SaveConfiguration();
         }
 
-        dependencies = new DependencyMonitor(pluginInterface, commandManager, log);
+        dependencies = new DependencyMonitor(pluginInterface, log);
         dependencies.Refresh();
         stylist = new StylistIntegration(pluginInterface, commandManager, log);
         poeticsBalance = new PoeticsBalanceReader(log);

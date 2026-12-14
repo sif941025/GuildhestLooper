@@ -69,9 +69,27 @@ public sealed class Plugin : IDalamudPlugin
         this.configuration = configuration;
         configurationSaveMutex = new Mutex(false, @"Local\GuildhestLooper.ConfigurationSave");
 
-        // Upgrade older saved settings. The previous default was 15 seconds; migrate that
-        // untouched default to the new 3-second default while preserving other custom values.
+        // Apply configuration migrations in ascending order so older settings receive
+        // every intermediate migration before the current schema is recorded.
         configuration.PreferredCommendationTargets ??= new();
+        if (configuration.Version < 4)
+        {
+            // The untouched legacy default was 15 seconds; preserve custom values.
+            if (configuration.RequeueDelaySeconds == 15)
+                configuration.RequeueDelaySeconds = 3;
+            configuration.Version = 4;
+            RequestConfigurationSave();
+        }
+
+        if (configuration.Version < 5)
+        {
+            if (configuration.PreferredCommendationTargets.Count == 0 &&
+                !string.IsNullOrWhiteSpace(configuration.PreferredCommendationTarget))
+                configuration.PreferredCommendationTargets.Add(configuration.PreferredCommendationTarget.Trim());
+            configuration.Version = 5;
+            RequestConfigurationSave();
+        }
+
         if (configuration.Version < 6)
         {
             // Previous totals included commendations gained outside Guildhest Looper.
@@ -83,17 +101,6 @@ public sealed class Plugin : IDalamudPlugin
                 statistics.HasCommendationBaseline = false;
             }
             configuration.Version = 6;
-            RequestConfigurationSave();
-        }
-
-        if (configuration.Version < 5)
-        {
-            if (configuration.Version < 4 && configuration.RequeueDelaySeconds == 15)
-                configuration.RequeueDelaySeconds = 3;
-            if (configuration.PreferredCommendationTargets.Count == 0 &&
-                !string.IsNullOrWhiteSpace(configuration.PreferredCommendationTarget))
-                configuration.PreferredCommendationTargets.Add(configuration.PreferredCommendationTarget.Trim());
-            configuration.Version = 5;
             RequestConfigurationSave();
         }
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
@@ -1432,7 +1439,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.2  |  TESTING");
+        ImGui.TextDisabled("v1.2.3  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }

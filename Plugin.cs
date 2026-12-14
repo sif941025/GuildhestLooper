@@ -29,6 +29,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly ICommandManager commandManager;
     private readonly IDutyState dutyState;
+    private readonly IClientState clientState;
     private readonly IPluginLog log;
     private readonly WindowSystem windowSystem = new("GuildhestLooper");
     private readonly DutyLoopController controller;
@@ -61,6 +62,7 @@ public sealed class Plugin : IDalamudPlugin
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
         this.dutyState = dutyState;
+        this.clientState = clientState;
         this.log = log;
 
         var configuration = pluginInterface.GetPluginConfig() as PluginConfiguration ?? new PluginConfiguration();
@@ -197,7 +199,8 @@ public sealed class Plugin : IDalamudPlugin
         FlushConfigurationSave(force: true);
         configurationSaveMutex.Dispose();
         dutyState.DutyCompleted -= OnDutyCompleted;
-        // Keep the client lifecycle hooks paired with the plugin lifetime.
+        clientState.Login -= OnClientLogin;
+        clientState.Logout -= OnClientLogout;
         pluginInterface.UiBuilder.Draw -= DrawUI;
         pluginInterface.UiBuilder.OpenMainUi -= OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi -= OpenMainUi;
@@ -617,10 +620,6 @@ internal sealed class DutyLoopController
                 OnClientLogout(0, 0);
             return;
         }
-
-        // The explicit Login event is preferred; this state check also covers missed lifecycle notifications.
-        if (waitingForLogin)
-            OnClientLogin();
 
         if (resumeAfterLoginPending && !TryResumeAfterLogin(now))
             return;

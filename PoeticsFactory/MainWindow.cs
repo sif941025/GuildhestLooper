@@ -16,6 +16,7 @@ internal sealed class MainWindow : Window
     private readonly DependencyMonitor dependencies;
     private readonly DutyAutomationController automation;
     private readonly PoeticsBalanceReader poeticsBalance;
+    private readonly StylistIntegration stylist;
     private readonly Action saveConfiguration;
 
     public MainWindow(
@@ -23,6 +24,7 @@ internal sealed class MainWindow : Window
         DependencyMonitor dependencies,
         DutyAutomationController automation,
         PoeticsBalanceReader poeticsBalance,
+        StylistIntegration stylist,
         Action saveConfiguration)
         : base("Poetics Factory")
     {
@@ -30,6 +32,7 @@ internal sealed class MainWindow : Window
         this.dependencies = dependencies;
         this.automation = automation;
         this.poeticsBalance = poeticsBalance;
+        this.stylist = stylist;
         this.saveConfiguration = saveConfiguration;
         Size = new Vector2(760, 760);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -60,7 +63,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "POETICS FACTORY");
         ImGui.SameLine();
-        ImGui.TextDisabled("v0.0.3  |  TESTING");
+        ImGui.TextDisabled("v0.0.4  |  TESTING");
         ImGui.Text("Tomestone farming and exchange manager");
         ImGui.Separator();
     }
@@ -179,7 +182,7 @@ internal sealed class MainWindow : Window
         }
 
         ImGui.Spacing();
-        DrawSection("Party Duty Finder cycle", "Available in v0.0.2. The selected duty is The Porta Decumana.");
+        DrawSection("Shared farming settings", "These options apply to both NPC Duty Support and Party Duty Finder.");
         var autoAccept = automation.AutoAcceptDutyPop;
         if (ImGui.Checkbox("Automatically accept the Duty Finder confirmation", ref autoAccept))
             automation.AutoAcceptDutyPop = autoAccept;
@@ -206,7 +209,9 @@ internal sealed class MainWindow : Window
         ImGui.TextDisabled("Minimum 1 second · Maximum 120 seconds.");
 
         ImGui.Spacing();
-        DrawSection("NPC Duty Support", "Not available yet. NPC menu registration and commencement automation are planned for a later test build.");
+        DrawSection("NPC Duty Support", "Uses the in-game Duty Support menu to register The Porta Decumana with its fixed NPC party.");
+        ImGui.TextWrapped("You must be outside a duty and not grouped with other players. The plugin opens the Duty Support list, selects The Porta Decumana, registers for duty, and handles the Commence prompt.");
+        ImGui.TextDisabled("Automatic commendation is only applicable to Party Duty Finder runs.");
     }
 
     private void DrawGearTab()
@@ -244,7 +249,25 @@ internal sealed class MainWindow : Window
             saveConfiguration();
         }
         ImGui.Spacing();
-        ImGui.TextDisabled("Collection tables, inventory/Armoury Chest duplicate checks, ring quantity rules and equipment comparison will be added in later test builds.");
+        ImGui.TextDisabled("Poetics vendor purchases and NPC exchange routes are not implemented yet. Stylist can refresh existing gearsets from items already available in your inventory.");
+
+        ImGui.Spacing();
+        DrawSection("Stylist integration", "Optional gear manager integration with NightmareXIV Stylist.");
+        var autoStylist = configuration.AutoRefreshGearsetsWithStylist;
+        if (ImGui.Checkbox("Update all gearsets with Stylist before starting a farming loop", ref autoStylist))
+        {
+            configuration.AutoRefreshGearsetsWithStylist = autoStylist;
+            saveConfiguration();
+        }
+        ImGui.TextWrapped(stylist.Status);
+        ImGui.BeginDisabled(!stylist.IsAvailable || stylist.IsUpdatePending || automation.IsRunning);
+        if (ImGui.Button("Update all gearsets now", new Vector2(220, 28)))
+        {
+            if (!stylist.TryBeginUpdateAll(out var message))
+                ImGui.SetTooltip(message);
+        }
+        ImGui.EndDisabled();
+        ImGui.TextDisabled("Stylist controls its own item selection and re-equipping preferences. This integration only requests /stylist all and waits for its IsBusy IPC.");
     }
 
     private void DrawExchangeTab()

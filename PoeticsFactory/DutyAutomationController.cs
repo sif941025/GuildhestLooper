@@ -1,9 +1,11 @@
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Party;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace PoeticsFactory;
@@ -18,8 +20,18 @@ internal sealed unsafe class DutyAutomationController
     private readonly IClientState clientState;
     private readonly IPluginLog log;
     private readonly AutoCommendation commendation;
+    private readonly StylistIntegration stylist;
+    private readonly IPartyList partyList;
 
     private bool enabled;
+    private FarmingMode activeMode;
+    private bool waitingForStylist;
+    private bool npcRegisterSubmitted;
+    private DateTime npcFlowStartedUtc = DateTime.MinValue;
+    private DateTime lastNpcMenuRequestUtc = DateTime.MinValue;
+    private DateTime lastNpcRegisterAttemptUtc = DateTime.MinValue;
+    private DateTime npcCommenceClickedAtUtc = DateTime.MinValue;
+    private DateTime nextNpcSupportAttemptUtc = DateTime.MinValue;
     private bool wasInDuty;
     private bool dutyCompleted;
     private bool commenceClicked;
@@ -63,7 +75,7 @@ internal sealed unsafe class DutyAutomationController
         set { configuration.AutoCommendationEnabled = value; saveConfiguration(); }
     }
 
-    public string CommendationStatus => commendation.Status;
+    public string CommendationStatus => activeMode == FarmingMode.NpcSupport ? "Not applicable to NPC Duty Support." : commendation.Status;
 
     private readonly Action saveConfiguration;
 
@@ -75,6 +87,8 @@ internal sealed unsafe class DutyAutomationController
         IClientState clientState,
         IPluginLog log,
         AutoCommendation commendation,
+        StylistIntegration stylist,
+        IPartyList partyList,
         Action saveConfiguration)
     {
         this.dependencies = dependencies;
@@ -84,6 +98,8 @@ internal sealed unsafe class DutyAutomationController
         this.clientState = clientState;
         this.log = log;
         this.commendation = commendation;
+        this.stylist = stylist;
+        this.partyList = partyList;
         this.saveConfiguration = saveConfiguration;
     }
 
@@ -101,12 +117,6 @@ internal sealed unsafe class DutyAutomationController
             return false;
         }
 
-        if (mode == FarmingMode.NpcSupport)
-        {
-            Status = "NPC Duty Support automation is not implemented in this build. Select Party Duty Finder.";
-            return false;
-        }
-
         if (!clientState.IsLoggedIn)
         {
             Status = "Cannot start while logged out.";
@@ -119,6 +129,12 @@ internal sealed unsafe class DutyAutomationController
             return false;
         }
 
+        if (mode == FarmingMode.NpcSupport && partyList.Count() > 1)
+        {
+            Status = "Duty Support requires you to leave your current player party first.";
+            return false;
+        }
+
         dependencies.Refresh();
         if (!dependencies.AutomationDependenciesReady)
         {
@@ -128,16 +144,24 @@ internal sealed unsafe class DutyAutomationController
             return false;
         }
 
-        if (!dependencies.TryEnableCombat(out var message))
+        if (!dependencies.TryEnableCombat(out var combatMessage))
         {
-            Status = $"Cannot start: {message}";
+            Status = $"Cannot start: {combatMessage}";
             return false;
         }
 
+        activeMode = mode;
         enabled = true;
         wasInDuty = false;
         dutyCompleted = false;
         commenceClicked = false;
+        waitingForStylist = false;
+        npcRegisterSubmitted = false;
+        npcFlowStartedUtc = DateTime.UtcNow;
+        lastNpcMenuRequestUtc = DateTime.MinValue;
+        lastNpcRegisterAttemptUtc = DateTime.MinValue;
+        npcCommenceClickedAtUtc = DateTime.MinValue;
+        nextNpcSupportAttemptUtc = DateTime.MinValue;
         lastQueueRequestUtc = DateTime.MinValue;
         requeueAtUtc = DateTime.MinValue;
         lastConfirmAttemptUtc = DateTime.MinValue;
@@ -145,8 +169,29 @@ internal sealed unsafe class DutyAutomationController
         lastLeaveAttemptUtc = DateTime.MinValue;
         nextCombatCheckUtc = DateTime.UtcNow.AddSeconds(3);
         commendation.ResetDuty();
-        Status = "Ready — queueing The Porta Decumana through Duty Finder.";
-        log.Information("Party Duty Finder loop started. BossMod: {Message}", message);
+
+        if (configuration.AutoRefreshGearsetsWithStylist)
+        {
+            if (!stylist.TryBeginUpdateAll(out var stylistMessage))
+            {
+                enabled = false;
+                dependencies.RestoreCombat();
+                Status = $"Cannot start: {stylistMessage}";
+                return false;
+            }
+
+            waitingForStylist = true;
+            Status = "Waiting for Stylist to finish its gearset update before farming.";
+        }
+        else
+        {
+            Status = mode == FarmingMode.NpcSupport
+                ? "Ready — opening Duty Support for The Porta Decumana."
+                : "Ready — queueing The Porta Decumana through Duty Finder.";
+        }
+
+        log.Information("{Mode} farming loop started. BossMod: {Message}",
+            mode == FarmingMode.NpcSupport ? "NPC Duty Support" : "Party Duty Finder", combatMessage);
         return true;
     }
 
@@ -162,6 +207,8 @@ internal sealed unsafe class DutyAutomationController
         wasInDuty = false;
         dutyCompleted = false;
         commenceClicked = false;
+        waitingForStylist = false;
+        npcRegisterSubmitted = false;
         lastQueueRequestUtc = DateTime.MinValue;
         requeueAtUtc = DateTime.MinValue;
         lastConfirmAttemptUtc = DateTime.MinValue;
@@ -192,6 +239,28 @@ internal sealed unsafe class DutyAutomationController
         }
 
         var now = DateTime.UtcNow;
+
+        if (waitingForStylist)
+        {
+            if (stylist.IsUpdatePending)
+            {
+                Status = stylist.Status;
+                return;
+            }
+
+            waitingForStylist = false;
+            if (stylist.Status.Contains("timed out", StringComparison.OrdinalIgnoreCase) ||
+                stylist.Status.Contains("IPC failed", StringComparison.OrdinalIgnoreCase))
+            {
+                Stop($"Stopped: Stylist update could not be verified. {stylist.Status}");
+                return;
+            }
+
+            Status = activeMode == FarmingMode.NpcSupport
+                ? "Stylist update finished — preparing Duty Support."
+                : "Stylist update finished — preparing Duty Finder.";
+        }
+
         if (now >= nextCombatCheckUtc)
         {
             if (!dependencies.EnsureCombat(out var reason))
@@ -219,13 +288,17 @@ internal sealed unsafe class DutyAutomationController
                 wasInDuty = true;
                 dutyCompleted = false;
                 commenceClicked = false;
+                npcRegisterSubmitted = false;
                 leaveAtUtc = DateTime.MinValue;
                 commendation.ResetDuty();
-                Status = "The Porta Decumana is in progress.";
-                log.Information("Entered The Porta Decumana.");
+                Status = activeMode == FarmingMode.NpcSupport
+                    ? "Duty Support run is in progress."
+                    : "The Porta Decumana is in progress.";
+                log.Information("Entered The Porta Decumana through {Mode}.",
+                    activeMode == FarmingMode.NpcSupport ? "Duty Support" : "Duty Finder");
             }
 
-            if (!dutyCompleted && commendation.HasCandidates)
+            if (activeMode == FarmingMode.PartyFinder && !dutyCompleted && commendation.HasCandidates)
                 MarkDutyCompleted("Commendation candidates became available");
 
             if (dutyCompleted)
@@ -244,12 +317,74 @@ internal sealed unsafe class DutyAutomationController
             }
 
             dutyCompleted = false;
+            commenceClicked = false;
+            npcRegisterSubmitted = false;
+            npcFlowStartedUtc = now;
+            lastNpcMenuRequestUtc = DateTime.MinValue;
+            lastNpcRegisterAttemptUtc = DateTime.MinValue;
+            npcCommenceClickedAtUtc = DateTime.MinValue;
+            nextNpcSupportAttemptUtc = DateTime.MinValue;
             leaveAtUtc = DateTime.MinValue;
             lastLeaveAttemptUtc = DateTime.MinValue;
             lastQueueRequestUtc = DateTime.MinValue;
             requeueAtUtc = now.AddSeconds(RequeueDelaySeconds);
             Status = $"Duty completed. Re-queueing in {RequeueDelaySeconds}s.";
-            log.Information("The Porta Decumana completed. Next queue attempt in {Delay}s.", RequeueDelaySeconds);
+            log.Information("The Porta Decumana completed. Next registration attempt in {Delay}s.", RequeueDelaySeconds);
+            return;
+        }
+
+        if (activeMode == FarmingMode.NpcSupport)
+        {
+            if (npcRegisterSubmitted)
+            {
+                if (commenceClicked)
+                {
+                    if (now - npcCommenceClickedAtUtc > TimeSpan.FromSeconds(75))
+                    {
+                        Stop("Duty Support commencement was accepted but the duty did not start within 75 seconds.");
+                        return;
+                    }
+
+                    Status = "Commence accepted — waiting to enter The Porta Decumana.";
+                    return;
+                }
+
+                if (IsCommenceConfirmationVisible())
+                {
+                    if (AutoAcceptDutyPop)
+                    {
+                        Status = "Duty Support registered — accepting the Commence prompt.";
+                        TryAcceptDutyPop(now);
+                    }
+                    else
+                    {
+                        Status = "Duty Support registered — accept the Commence prompt manually.";
+                    }
+                    return;
+                }
+
+                if (now - lastNpcRegisterAttemptUtc < TimeSpan.FromSeconds(45))
+                {
+                    Status = "Waiting for Duty Support to open the Commence confirmation.";
+                    return;
+                }
+
+                npcRegisterSubmitted = false;
+                commenceClicked = false;
+                npcFlowStartedUtc = now;
+                lastNpcMenuRequestUtc = DateTime.MinValue;
+                Status = "Duty Support did not open a confirmation. Retrying registration.";
+                log.Warning("Duty Support registration confirmation did not appear within 45 seconds; retrying.");
+            }
+
+            if (requeueAtUtc > now)
+            {
+                var remaining = Math.Max(0, (int)Math.Ceiling((requeueAtUtc - now).TotalSeconds));
+                Status = $"Re-queueing in {remaining}s.";
+                return;
+            }
+
+            QueueNpcSupport(now);
             return;
         }
 
@@ -294,6 +429,88 @@ internal sealed unsafe class DutyAutomationController
         QueuePortaDecumana(now);
     }
 
+    private void QueueNpcSupport(DateTime now)
+    {
+        if (now < nextNpcSupportAttemptUtc)
+            return;
+
+        nextNpcSupportAttemptUtc = now.AddMilliseconds(500);
+
+        if (now - npcFlowStartedUtc > TimeSpan.FromSeconds(75))
+        {
+            Stop("Duty Support did not become ready within 75 seconds. Check that The Porta Decumana is unlocked and available in the Duty Support menu.");
+            return;
+        }
+
+        var agent = AgentDawnStory.Instance();
+        if (agent == null)
+        {
+            Status = "Duty Support agent is not available yet.";
+            return;
+        }
+
+        if (!agent->IsAddonReady() || agent->Data == null)
+        {
+            if (now - lastNpcMenuRequestUtc >= TimeSpan.FromSeconds(5))
+            {
+                var rapture = RaptureAtkModule.Instance();
+                if (rapture == null)
+                {
+                    Status = "Cannot open Duty Support: game UI module is unavailable.";
+                    return;
+                }
+
+                rapture->OpenDawnStory(PortaDecumanaContentId);
+                lastNpcMenuRequestUtc = now;
+                Status = "Opening the Duty Support selection menu...";
+                log.Information("Requested the Duty Support menu for ContentFinderCondition {Id}.", PortaDecumanaContentId);
+            }
+            return;
+        }
+
+        var selectedIndex = agent->Data->ContentData.SelectedContentEntry;
+        var entryCount = agent->Data->ContentData.ContentEntryCount;
+        if (selectedIndex >= entryCount || selectedIndex >= 80)
+        {
+            Status = "Duty Support menu is loading its duty list...";
+            return;
+        }
+
+        var selectedDutyId = agent->Data->ContentData.ContentEntries[selectedIndex].ContentFinderConditionId;
+        if (selectedDutyId != PortaDecumanaContentId)
+        {
+            if (now - lastNpcMenuRequestUtc >= TimeSpan.FromSeconds(2))
+            {
+                var rapture = RaptureAtkModule.Instance();
+                if (rapture == null)
+                {
+                    Status = "Cannot select The Porta Decumana: game UI module is unavailable.";
+                    return;
+                }
+
+                rapture->OpenDawnStory(PortaDecumanaContentId);
+                lastNpcMenuRequestUtc = now;
+                Status = "Selecting The Porta Decumana in Duty Support...";
+            }
+            return;
+        }
+
+        if (now - lastNpcRegisterAttemptUtc < TimeSpan.FromSeconds(10))
+            return;
+
+        agent->RegisterForDuty();
+        npcRegisterSubmitted = true;
+        lastNpcRegisterAttemptUtc = now;
+        Status = "Registered for The Porta Decumana — waiting for the Commence prompt.";
+        log.Information("Submitted Duty Support registration for The Porta Decumana.");
+    }
+
+    private bool IsCommenceConfirmationVisible()
+    {
+        var addon = gameGui.GetAddonByName<AddonContentsFinderConfirm>("ContentsFinderConfirm", 1);
+        return addon != null && addon->IsReady && addon->IsVisible && addon->CommenceButton != null;
+    }
+
     private void MarkDutyCompleted(string source)
     {
         if (dutyCompleted)
@@ -309,7 +526,7 @@ internal sealed unsafe class DutyAutomationController
 
     private void UpdatePostDuty(DateTime now)
     {
-        if (AutoCommendationEnabled && !commendation.VotedThisDuty && commendation.HasCandidates)
+        if (activeMode == FarmingMode.PartyFinder && AutoCommendationEnabled && !commendation.VotedThisDuty && commendation.HasCandidates)
         {
             if (commendation.TryVote(out var voteMessage))
                 log.Information("Automatic commendation confirmed: {Message}.", voteMessage);
@@ -390,6 +607,8 @@ internal sealed unsafe class DutyAutomationController
             return;
 
         commenceClicked = true;
+        if (activeMode == FarmingMode.NpcSupport)
+            npcCommenceClickedAtUtc = now;
         Status = "Commence clicked — waiting to enter The Porta Decumana.";
         log.Information("Clicked the Duty Finder Commence button.");
     }

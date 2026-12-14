@@ -1,6 +1,16 @@
 # Poetics Factory
 
-A Dalamud plugin for tomestone farming, gear progression, NPC exchange routes, and configurable workflow hand-offs.
+A Dalamud plugin for Poetics farming, gear progression, NPC exchange routes, and configurable workflow hand-offs.
+
+## v0.0.4 — NPC Duty Support and Stylist integration
+
+- Adds a separate Duty Support registration flow for The Porta Decumana.
+- Opens the game's Duty Support menu, selects the requested duty, registers, and handles the Commence confirmation.
+- Reuses completion detection, configurable delayed exit, and re-registration timing.
+- Adds optional NightmareXIV Stylist integration through /stylist all and Stylist.IsBusy IPC.
+- Allows a Stylist gearset refresh to be requested manually or automatically before starting a farming loop.
+- Stylist is optional. The integration respects Stylist's own item selection and re-equipping preferences.
+- Keeps Party Duty Finder and NPC Duty Support as separate operating modes.
 
 ## v0.0.3 — role-based commendation
 
@@ -8,14 +18,6 @@ A Dalamud plugin for tomestone farming, gear progression, NPC exchange routes, a
 - Adds optional automatic commendation selection based on party roles.
 - No preferred-player list, player-name targeting, or commendation statistics are included.
 - Waits for the game's commendation candidate list and confirms the selected candidate is consumed.
-
-## v0.0.2 — Party Duty Finder loop
-
-- Live Allagan Tomestones of Poetics balance display.
-- Party Duty Finder automation for The Porta Decumana (ContentFinderCondition ID 830).
-- Duty Finder queueing, commence confirmation, completion detection, delayed exit, and automatic re-queue.
-- English-only plugin UI.
-- NPC Duty Support menu automation is not included in this version.
 
 ## Install
 
@@ -29,23 +31,28 @@ In Dalamud, open /xlsettings → Experimental → Custom Plugin Repositories, th
 
 - /pf — open the UI.
 - /pf status — print current Poetics and automation/dependency status.
+- /pf start npc — start The Porta Decumana Duty Support loop.
 - /pf start party — start The Porta Decumana Duty Finder loop.
-- /pf start npc — reserved for future Duty Support automation; not active yet.
 - /pf stop — stop the active loop.
 
-## Required runtime plugins
+## Runtime plugins
 
 - BossMod/VBM — combat autorotation and AI.
 - vnavmesh — navigation service required by the project.
 - TextAdvance — the plugin sends /at y when the command is available. It deliberately does not disable TextAdvance on stop or unload.
+- Stylist — optional. Required only when the Stylist integration option is enabled or when using the manual gearset update button.
 
-AutoDuty is not a dependency. User-defined command hooks remain separate from third-party integrations.
+AutoDuty is not a dependency.
 
 ## Safety and limitations
 
 This is an unofficial third-party plugin. Automated gameplay may violate the game's rules or policies and may result in account penalties. Use is at the user's own risk.
 
-v0.0.3 implements the Party Duty Finder queue cycle and role-based commendation. The controller pauses if the duty ends without a completion signal, and will not attempt to re-queue after an unexpected exit. Party-wide cutscene synchronization is not yet implemented. NPC Duty Support navigation, equipment purchasing/equipping, and NPC exchange profiles remain in development.
+The NPC mode uses the game's Duty Support registration UI for The Porta Decumana and requires the duty to be unlocked and available for the current character. You must not be in a player party when starting NPC mode. The Party mode continues to use Duty Finder. Both modes share the existing duty completion, delayed exit, and repeat-loop safeguards.
+
+This build does not yet buy Poetics gear, navigate to exchange vendors, or record custom NPC exchange profiles. Stylist only refreshes existing gearsets using items already available to the character; it does not purchase missing gear.
+
+The code is intended as a testing prerelease. CI build/package success is not the same as live-client validation; the NPC registration and Stylist hand-off still need in-game testing.
 
 ## Build from source
 

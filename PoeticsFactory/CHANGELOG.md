@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.4] - 2026-12-15 (Testing)
+
+- Implemented a dedicated Duty Support registration loop for The Porta Decumana using the game's Dawn Story agent.
+- Added automatic Commence prompt handling, completion, delayed exit, and re-registration for NPC mode.
+- Kept NPC Duty Support and Party Duty Finder queue paths separate.
+- Added optional NightmareXIV Stylist integration via /stylist all and Stylist.IsBusy IPC.
+- Added manual Stylist refresh and optional pre-farming automatic gearset refresh.
+- Added timeout handling to avoid endless NPC menu and registration retry loops.
+
+
 ## [0.0.3] - 2026-12-15 (Testing)
 
 - Added automatic commendation selection based on party roles.

@@ -21,6 +21,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windowSystem = new("PoeticsFactory");
     private readonly PluginConfiguration configuration;
     private readonly DependencyMonitor dependencies;
+    private readonly StylistIntegration stylist;
     private readonly PoeticsBalanceReader poeticsBalance;
     private readonly DutyAutomationController automation;
     private readonly MainWindow mainWindow;
@@ -59,12 +60,13 @@ public sealed class Plugin : IDalamudPlugin
         {
             configuration.AutoLeaveAfterDuty = true;
             configuration.ExitDelaySeconds = 15;
-            configuration.Version = 2;
+            configuration.Version = 3;
             SaveConfiguration();
         }
 
         dependencies = new DependencyMonitor(pluginInterface, commandManager, log);
         dependencies.Refresh();
+        stylist = new StylistIntegration(pluginInterface, commandManager, log);
         poeticsBalance = new PoeticsBalanceReader(log);
         var commendation = new AutoCommendation(sigScanner, partyList, objectTable, clientState, log, Print);
         automation = new DutyAutomationController(
@@ -75,9 +77,11 @@ public sealed class Plugin : IDalamudPlugin
             clientState,
             log,
             commendation,
+            stylist,
+            partyList,
             SaveConfiguration);
 
-        mainWindow = new MainWindow(configuration, dependencies, automation, poeticsBalance, SaveConfiguration);
+        mainWindow = new MainWindow(configuration, dependencies, automation, poeticsBalance, stylist, SaveConfiguration);
         windowSystem.AddWindow(mainWindow);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -89,7 +93,7 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw += DrawUI;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
-        log.Information("Poetics Factory v0.0.3 loaded. Party Duty Finder automation and live Poetics balance are available.");
+        log.Information("Poetics Factory v0.0.4 loaded. NPC Duty Support, Party Duty Finder, Stylist integration, and live Poetics balance are available.");
     }
 
     private void DrawUI()
@@ -98,10 +102,12 @@ public sealed class Plugin : IDalamudPlugin
         if (now >= nextDependencyRefreshUtc)
         {
             dependencies.Refresh();
+            stylist.RefreshStatus();
             nextDependencyRefreshUtc = now.AddSeconds(3);
         }
 
         poeticsBalance.Update(clientState.IsLoggedIn);
+        stylist.Update();
         automation.Update();
         windowSystem.Draw();
     }
@@ -139,7 +145,7 @@ public sealed class Plugin : IDalamudPlugin
             case "status":
                 dependencies.Refresh();
                 poeticsBalance.Update(clientState.IsLoggedIn, force: true);
-                Print($"Poetics: {poeticsBalance.Display}; Automation: {automation.Status}; BossMod: {dependencies.BossModStatus}; vnavmesh: {dependencies.VnavStatus}; TextAdvance: {dependencies.TextAdvanceStatus}");
+                Print($"Poetics: {poeticsBalance.Display}; Automation: {automation.Status}; BossMod: {dependencies.BossModStatus}; vnavmesh: {dependencies.VnavStatus}; TextAdvance: {dependencies.TextAdvanceStatus}; Stylist: {stylist.Status}");
                 break;
             case "start":
                 if (parts.Length < 2 ||

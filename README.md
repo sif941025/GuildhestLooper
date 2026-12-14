@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Stable version:** `v1.1.3` · **Testing version:** `v1.2.0` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Stable version:** `v1.1.3` · **Testing version:** `v1.2.1` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -14,7 +14,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Automatically accepts the Duty Finder confirmation popup.
 - Uses native Auto-run after a configurable 5–15 second delay.
 - Automatically gives a commendation, with preferred-target and role-based fallback.
-- Tracks completed runs and commendations per character.
+- Tracks completed runs, received/given commendations, and average commendations given per duty per character.
 - Optionally leaves the duty after a configurable delay.
 - Sends optional, user-configurable party-channel greetings on duty entry and duty completion.
 - Requires BossMod and Rotation Solver Reborn (RSR) to be loaded and responding.
@@ -53,7 +53,7 @@ Maintainers: run the **Build and publish Dalamud plugin** workflow from the repo
 
 ### Testing builds
 
-The `testing` branch publishes prerelease builds separately from the stable `main` branch. v1.2.0 introduces the redesigned interface and 3-second default re-queue delay. To receive v1.2.0 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
+The `testing` branch publishes prerelease builds separately from the stable `main` branch. v1.2.1 adds multi-player commendation priorities, English/Japanese message presets, improved statistics, and UI fixes. To receive v1.2.0 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
 
 ## Build from source
 
@@ -86,8 +86,8 @@ Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排�
 
 - 自動重複排入 Under the Armor，並接受進本確認。
 - 依設定延遲啟動遊戲內建自動奔跑（5–15 秒）。
-- 自動推薦隊員，可設定優先目標及職能後備選擇。
-- 依角色記錄完成次數與推薦次數。
+- 自動推薦隊員，可設定多名優先目標及順序；若名單無人符合，則依職能後備選擇。
+- 依角色記錄完成場數、收到／送出的推薦數，以及平均每場送出推薦數。
 - 可設定延遲後自動離開任務。
 - 檢查 BossMod 與 RSR 是否載入且 IPC 正常。
 - 啟動循環時啟用 BossMod `VBM Default` 預設，必要時打開 BossMod AI，並在 RSR 未啟用時切換至 `AutoDuty` / `Nearest`。
@@ -100,7 +100,7 @@ Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排�
 
 ### 使用
 
-輸入 `/ghl` 開啟插件視窗，設定排本間隔、自動奔跑延遲、推薦目標及離開任務行為。啟動循環前，確認 BossMod 與 RSR 顯示可用。
+輸入 `/ghl` 開啟插件視窗，設定排本間隔、自動奔跑延遲、多名推薦優先目標、英文／日文訊息預設及離開任務行為。啟動循環前，確認 BossMod 與 RSR 顯示可用。
 
 ### 授權
 

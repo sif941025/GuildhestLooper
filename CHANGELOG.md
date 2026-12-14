@@ -1,3 +1,13 @@
+## [1.2.1] - 2026-12-14 (Testing)
+
+- Fixed the BossMod/RSR status cards so their text is fully visible without unnecessary scrollbars.
+- Fixed Overview label/value alignment to prevent text overlap.
+- Replaced the single preferred commendation target with an editable, ordered list of up to seven players; the first eligible listed player is selected.
+- Preserved role-based fallback when no priority-list player is eligible: DPS → DPS, tanks → healers, healers → tanks; selects another eligible player if that role is unavailable.
+- Added one-click English and Japanese presets for both entry and completion party messages; both fields remain fully editable.
+- Added per-character total commendations given by the plugin and average commendations given per completed duty.
+- Migrated the previous single preferred target into the new priority list.
+
 ## [1.2.0] - 2026-12-14 (Testing)
 
 - Redesigned the plugin window with Overview, Automation, Commendation, Messages, and Statistics tabs.

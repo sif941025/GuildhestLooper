@@ -4,26 +4,26 @@
     "Name": "Guildhest Looper",
     "Punchline": "Under the Armor queue loop with BossMod and RSR integration.",
     "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates BossMod's VBM Default preset and AI when needed, switches RSR to AutoDuty mode, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, can leave after a configurable delay, and supports configurable party greetings on duty entry and completion. Use at your own discretion and comply with the game's rules.",
-    "Changelog": "v1.1.2: Installer icon URL refreshed to the jsDelivr CDN with a versioned path. No gameplay changes.",
+    "Changelog": "v1.1.3 stable: reconnect recovery and timer preservation. Testing v1.2.1: UI fixes, ordered multi-player commendation priorities, English/Japanese message presets, and average commendations-per-duty statistics.",
     "IsHide": false,
     "InternalName": "GuildhestLooper",
-    "AssemblyVersion": "1.1.2.0",
-    "TestingAssemblyVersion": null,
+    "AssemblyVersion": "1.1.3.0",
+    "TestingAssemblyVersion": "1.2.1.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
-    "DownloadLinkTesting": null,
-    "LastUpdate": 1797212543,
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.1/latest.zip",
+    "LastUpdate": 1797219113,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
-    "TestingDalamudApiLevel": null,
-    "TestingChangelog": null,
+    "TestingDalamudApiLevel": 15,
+    "TestingChangelog": "v1.2.1 testing: UI fixes; ordered commendation priority list; English/Japanese party-message presets; average commendations given per completed duty.",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   }
 ]

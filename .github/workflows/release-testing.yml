@@ -11,7 +11,7 @@ on:
       - "GuildhestLooper.json"
       - "README.md"
       - "CHANGELOG.md"
-      - "RELEASE_NOTES_v1.2.0.md"
+      - "RELEASE_NOTES_v1.2.1.md"
       - ".github/workflows/release-testing.yml"
 
 permissions:
@@ -103,7 +103,7 @@ jobs:
           tag_name: testing-v${{ steps.version.outputs.value }}
           name: Guildhest Looper v${{ steps.version.outputs.value }} (Testing)
           target_commitish: testing
-          body_path: RELEASE_NOTES_v1.1.3.md
+          body_path: RELEASE_NOTES_v1.2.1.md
           files: latest.zip
           prerelease: true
           make_latest: false

@@ -1,5 +1,13 @@
 # Poetics Factory
 
+## v0.0.7 — Duty Support cutscene fallback
+
+- Fixes a permanent VNAV wait when Duty Support has no normal player-party roster in GroupManager.
+- Uses the local player's complete cutscene-related ConditionFlags in NPC Duty Support.
+- Uses GroupManager.GetGroup(false) for player-party data and accounts for the local player slot if it is not yet populated.
+- Keeps the full party-member flag gate for Party Duty Finder runs.
+
+
 ## v0.0.6 — phase-aware VNAV approach and party messages
 
 - Waits for party-member cutscene flags to clear before every Boss approach phase.
@@ -68,7 +76,7 @@ The NPC mode uses the game's Duty Support registration UI for The Porta Decumana
 
 This build does not yet buy Poetics gear, navigate to exchange vendors, or record custom NPC exchange profiles. Stylist only refreshes existing gearsets using items already available to the character; it does not purchase missing gear.
 
-The code is intended as a testing prerelease. CI build/package success is not the same as live-client validation; the party cutscene flags, phase transition detection, VNAV-to-BossMod hand-off, NPC registration and Stylist hand-off still need in-game testing.
+The code is intended as a testing prerelease. CI build/package success is not the same as live-client validation; the Duty Support fallback, party cutscene flags, phase transition detection, VNAV-to-BossMod hand-off, NPC registration and Stylist hand-off still need in-game testing.
 
 ## Build from source
 

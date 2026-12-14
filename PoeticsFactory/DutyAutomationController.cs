@@ -744,17 +744,41 @@ internal sealed unsafe class DutyAutomationController
 
     private PartyCutsceneState ReadPartyCutsceneState()
     {
+        var localInCutscene = IsLocalPlayerInCutscene();
         var manager = GroupManager.Instance();
-        if (manager == null)
-            return default;
 
-        var group = &manager->MainGroup;
+        // Duty Support is not represented as a normal player party in GroupManager.
+        // BossMod uses PlayerState/ConditionFlags for the local player in this mode because
+        // GetPartyMemberByEntityId returns null even for the local player.
+        if (manager == null)
+            return activeMode == FarmingMode.NpcSupport
+                ? new PartyCutsceneState(true, 1, localInCutscene ? 1 : 0)
+                : default;
+
+        var group = manager->GetGroup(false);
+        if (group == null)
+            return activeMode == FarmingMode.NpcSupport
+                ? new PartyCutsceneState(true, 1, localInCutscene ? 1 : 0)
+                : default;
+
         var memberCount = Math.Clamp((int)group->MemberCount, 0, 8);
         if (memberCount == 0)
-            return default;
+        {
+            // NPC Duty Support contains one human player and NPC companions, not a player
+            // group. Falling back to the local player's event flags prevents a permanent gate.
+            return activeMode == FarmingMode.NpcSupport
+                ? new PartyCutsceneState(true, 1, localInCutscene ? 1 : 0)
+                : default;
+        }
 
         var playerCount = 0;
         var inCutsceneCount = 0;
+        var localMemberFound = false;
+        var localContentId = 0UL;
+        var playerState = PlayerState.Instance();
+        if (playerState != null && playerState->IsLoaded)
+            localContentId = playerState->ContentId;
+
         for (var i = 0; i < memberCount; i++)
         {
             var member = group->GetPartyMemberByIndex(i);
@@ -762,16 +786,34 @@ internal sealed unsafe class DutyAutomationController
                 continue;
 
             playerCount++;
-            if ((member->Flags & PartyMemberInCutsceneFlag) != 0)
+            var isLocalPlayer = localContentId != 0 && member->ContentId == localContentId;
+            if (isLocalPlayer)
+                localMemberFound = true;
+
+            if ((member->Flags & PartyMemberInCutsceneFlag) != 0 ||
+                (isLocalPlayer && localInCutscene))
                 inCutsceneCount++;
         }
 
-        // The local condition is a fallback for the rare frame where the local player has
-        // entered a cutscene but the GroupManager party flag has not updated yet.
-        if (condition[ConditionFlag.WatchingCutscene] && inCutsceneCount == 0)
-            inCutsceneCount = 1;
+        // The local character may not yet have a GroupManager slot while the instance is
+        // initializing. Account for it separately so the local cutscene state is never lost.
+        if (!localMemberFound)
+        {
+            playerCount++;
+            if (localInCutscene)
+                inCutsceneCount++;
+        }
 
         return new PartyCutsceneState(playerCount > 0, playerCount, inCutsceneCount);
+    }
+
+    private bool IsLocalPlayerInCutscene()
+    {
+        return condition[ConditionFlag.OccupiedInCutSceneEvent] ||
+               condition[ConditionFlag.WatchingCutscene] ||
+               condition[ConditionFlag.WatchingCutscene78] ||
+               condition[ConditionFlag.Occupied33] ||
+               condition[ConditionFlag.OccupiedInQuestEvent];
     }
 
     private IBattleNpc? FindBossCandidate()

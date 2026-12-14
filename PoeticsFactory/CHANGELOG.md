@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.7] - 2026-12-15 (Testing)
+
+- Fixed Duty Support getting stuck before VNAV because it has no normal player-party roster in GroupManager.
+- Uses the local player's cutscene-related ConditionFlags in Duty Support, matching BossMod's handling of NPC support parties.
+- Reads player-party data through GroupManager.GetGroup(false) and accounts for the local player if its group slot is not ready yet.
+- Retains per-member cutscene flags for Party Duty Finder.
+
+
 ## [0.0.6] - 2026-12-15 (Testing)
 
 - Added party-wide cutscene detection using the game's party-member cutscene flag.

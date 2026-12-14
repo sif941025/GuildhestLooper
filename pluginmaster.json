@@ -30,25 +30,25 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "Tomestone farming and gear exchange manager.",
-    "Description": "Live Poetics balance, NPC Duty Support and Party Duty Finder farming for The Porta Decumana, cutscene-aware multi-phase VNAV boss approach with BossMod hand-off, role-based commendation, and optional Stylist gearset updates.",
-    "Changelog": "v0.0.6: Added party cutscene-aware multi-phase VNAV boss approach, BossMod hand-off, and English/Japanese party messages.",
+    "Description": "Live Poetics balance, NPC Duty Support and Party Duty Finder farming for The Porta Decumana, phase-aware VNAV boss approach with correct Duty Support cutscene fallback, BossMod hand-off, role-based commendation, and optional Stylist gearset updates.",
+    "Changelog": "v0.0.7: Fixes Duty Support waiting forever on unavailable GroupManager party data.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.6.0",
-    "TestingAssemblyVersion": "0.0.6.0",
+    "AssemblyVersion": "0.0.7.0",
+    "TestingAssemblyVersion": "0.0.7.0",
     "IsTestingExclusive": true,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
-    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.6/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.6/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.6/poetics-factory-latest.zip",
-    "LastUpdate": 1797284922,
+    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.7/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.7/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.7/poetics-factory-latest.zip",
+    "LastUpdate": 1797285773,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.6: Party cutscene gate, phase-aware VNAV approach, delayed BossMod combat hand-off, and Guildhest Looper greeting presets."
+    "TestingChangelog": "v0.0.7: Fixes Duty Support waiting forever on unavailable GroupManager party data."
   }
 ]

@@ -1,3 +1,9 @@
+## [1.2.6] - 2026-12-14
+
+- Added a confirmation dialog before resetting the current character's statistics.
+- Added an independent per-character statistics backup, restored on plugin startup and updated immediately when statistics change.
+- Statistics are saved immediately to the backup and Dalamud configuration after each change to reduce loss on shutdown or database contention.
+
 ## [1.2.5] - 2026-12-14
 
 - Entry greetings and duty-completion messages are now scheduled 1–3 seconds after their existing detection points, using an independently randomized delay for each event.

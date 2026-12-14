@@ -2,7 +2,7 @@
   "Author": "SIF Shifts",
   "Name": "Guildhest Looper",
   "InternalName": "GuildhestLooper",
-  "AssemblyVersion": "1.2.5.0",
+  "AssemblyVersion": "1.2.6.0",
   "Description": "Queues Under the Armor through Duty Finder, requires BossMod and Rotation Solver Reborn, supports ordered multi-player commendation priorities with role fallback, English and Japanese party-message presets, per-character statistics including average commendations received per duty, UI layout fixes, and reconnect recovery.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,

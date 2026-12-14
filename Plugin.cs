@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using Dalamud.Memory;
 using Dalamud.Configuration;
 using Dalamud.Game.ClientState.Conditions;
@@ -103,6 +104,9 @@ public sealed class Plugin : IDalamudPlugin
             configuration.Version = 6;
             RequestConfigurationSave();
         }
+
+        RestoreStatisticsBackup(configuration, pluginInterface, log);
+        SaveStatisticsBackup(configuration, pluginInterface, log);
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
         controller = new DutyLoopController(
             combatPlugins,
@@ -120,7 +124,8 @@ public sealed class Plugin : IDalamudPlugin
             }),
             message => NativeChatSender.TrySendPartyMessage(message, log),
             configuration,
-            RequestConfigurationSave);
+            RequestConfigurationSave,
+            PersistStatistics);
         mainWindow = new MainWindow(controller);
         windowSystem.AddWindow(mainWindow);
 
@@ -215,6 +220,56 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
+    private void PersistStatistics()
+    {
+        SaveStatisticsBackup(configuration, pluginInterface, log);
+        RequestConfigurationSave();
+        FlushConfigurationSave(force: true);
+    }
+
+    private static string GetStatisticsBackupPath(IDalamudPluginInterface pluginInterface)
+        => Path.Combine(pluginInterface.GetPluginConfigDirectory(), "statistics-backup.json");
+
+    private static void RestoreStatisticsBackup(PluginConfiguration configuration, IDalamudPluginInterface pluginInterface, IPluginLog log)
+    {
+        try
+        {
+            var path = GetStatisticsBackupPath(pluginInterface);
+            if (!File.Exists(path))
+                return;
+
+            var json = File.ReadAllText(path);
+            var backup = JsonSerializer.Deserialize<Dictionary<string, CharacterStatistics>>(json);
+            if (backup is { Count: > 0 })
+            {
+                configuration.Characters = backup;
+                log.Information("Restored per-character statistics from the independent backup ({Count} characters).", backup.Count);
+            }
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to restore the Guildhest Looper statistics backup; keeping Dalamud's saved configuration.");
+        }
+    }
+
+    private static void SaveStatisticsBackup(PluginConfiguration configuration, IDalamudPluginInterface pluginInterface, IPluginLog log)
+    {
+        try
+        {
+            var path = GetStatisticsBackupPath(pluginInterface);
+            var directory = Path.GetDirectoryName(path)!;
+            Directory.CreateDirectory(directory);
+            var temporaryPath = path + ".tmp";
+            var json = JsonSerializer.Serialize(configuration.Characters);
+            File.WriteAllText(temporaryPath, json);
+            File.Move(temporaryPath, path, true);
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to write the independent Guildhest Looper statistics backup.");
+        }
+    }
+
     private void OnCommand(string command, string args) => mainWindow.IsOpen = !mainWindow.IsOpen;
     private void OpenMainUi() => mainWindow.IsOpen = true;
     private void OnDutyCompleted(IDutyStateEventArgs args) => controller.OnDutyCompleted();
@@ -258,6 +313,7 @@ internal sealed class DutyLoopController
     private readonly Func<string, bool> sendPartyMessage;
     private readonly PluginConfiguration configuration;
     private readonly Action saveConfiguration;
+    private readonly Action saveStatistics;
     private readonly IClientState clientState;
 
     private CharacterStatistics? currentCharacterStatistics;
@@ -370,6 +426,18 @@ internal sealed class DutyLoopController
     public bool DependenciesReady => combatPlugins.DependenciesReady;
     public string Status { get; private set; } = "Stopped";
     public int CompletedRuns => currentCharacterStatistics?.CompletedRuns ?? 0;
+
+    public void ResetCurrentCharacterStatistics()
+    {
+        if (currentCharacterStatistics == null)
+            return;
+
+        currentCharacterStatistics.CompletedRuns = 0;
+        currentCharacterStatistics.TotalCommendations = 0;
+        // Keep the game-wide commendation baseline so resetting does not count old commendations again.
+        saveStatistics();
+        log.Information("Reset statistics for the current character.");
+    }
     public int TotalCommendations => currentCharacterStatistics?.TotalCommendations ?? 0;
     public double AverageCommendationsReceivedPerDuty => CompletedRuns > 0
         ? (double)TotalCommendations / CompletedRuns
@@ -387,7 +455,8 @@ internal sealed class DutyLoopController
         Action<string> echoMessage,
         Func<string, bool> sendPartyMessage,
         PluginConfiguration configuration,
-        Action saveConfiguration)
+        Action saveConfiguration,
+        Action saveStatistics)
     {
         this.combatPlugins = combatPlugins;
         this.condition = condition;
@@ -398,6 +467,7 @@ internal sealed class DutyLoopController
         this.sendPartyMessage = sendPartyMessage;
         this.configuration = configuration;
         this.saveConfiguration = saveConfiguration;
+        this.saveStatistics = saveStatistics;
         nativeAutoRun = new NativeAutoRun(sigScanner, log);
         nativeDutyExit = new NativeDutyExit(log);
         commendation = new AutoCommendation(sigScanner, partyList, objectTable, clientState, log, echoMessage);
@@ -795,7 +865,7 @@ internal sealed class DutyLoopController
             if (currentCharacterStatistics != null)
             {
                 currentCharacterStatistics.CompletedRuns++;
-                saveConfiguration();
+                saveStatistics();
             }
             dutyEnteredAtUtc = DateTime.MinValue;
             autoRunTriggered = false;
@@ -870,7 +940,7 @@ internal sealed class DutyLoopController
             configuration.Characters[key] = statistics;
             currentCharacterStatistics = statistics;
             currentContentId = contentId;
-            saveConfiguration();
+            saveStatistics();
             log.Information("Initialized statistics for character {ContentId}; baseline: {Count}.", key, currentCount);
             return;
         }
@@ -883,7 +953,7 @@ internal sealed class DutyLoopController
         {
             statistics.LastKnownPlayerCommendations = currentCount;
             statistics.HasCommendationBaseline = true;
-            saveConfiguration();
+            saveStatistics();
             return;
         }
 
@@ -897,13 +967,13 @@ internal sealed class DutyLoopController
             }
 
             statistics.LastKnownPlayerCommendations = currentCount;
-            saveConfiguration();
+            saveStatistics();
         }
         else if (currentCount < statistics.LastKnownPlayerCommendations)
         {
             var previousCount = statistics.LastKnownPlayerCommendations;
             statistics.LastKnownPlayerCommendations = currentCount;
-            saveConfiguration();
+            saveStatistics();
             log.Warning("Player commendation baseline reset from {Previous} to {Current}.", previousCount, currentCount);
         }
     }
@@ -1477,7 +1547,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.5  |  STABLE");
+        ImGui.TextDisabled("v1.2.6  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }
@@ -1735,6 +1805,25 @@ internal sealed class MainWindow : Window
         ImGui.TextColored(AccentColor, controller.AverageCommendationsReceivedPerDuty.ToString("F2", CultureInfo.InvariantCulture));
         ImGui.TextDisabled($"{controller.TotalCommendations} received ÷ {controller.CompletedRuns} completed duties");
         ImGui.EndChild();
+
+        ImGui.Spacing();
+        if (ImGui.Button("Reset current character statistics"))
+            ImGui.OpenPopup("Confirm statistics reset");
+
+        if (ImGui.BeginPopupModal("Confirm statistics reset", ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            ImGui.TextWrapped("Are you sure you want to reset this character's completed duties and commendations? This action cannot be undone.");
+            ImGui.Spacing();
+            if (ImGui.Button("Confirm reset", new Vector2(130, 0)))
+            {
+                controller.ResetCurrentCharacterStatistics();
+                ImGui.CloseCurrentPopup();
+            }
+            ImGui.SameLine();
+            if (ImGui.Button("Cancel", new Vector2(100, 0)))
+                ImGui.CloseCurrentPopup();
+            ImGui.EndPopup();
+        }
     }
 }
 

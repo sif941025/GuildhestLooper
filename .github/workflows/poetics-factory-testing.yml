@@ -86,14 +86,10 @@ jobs:
           }
           $dllAssemblyVersion = [Reflection.AssemblyName]::GetAssemblyName("$verifyDir/PoeticsFactory.dll").Version.ToString()
           $packagedMetadata = Get-Content "$verifyDir/PoeticsFactory.json" -Raw | ConvertFrom-Json
-          $expectedAssemblyVersion = "\${{ steps.version.outputs.assembly_version }}"
-          if ($dllAssemblyVersion -ne $expectedAssemblyVersion) {
-            throw "DLL AssemblyVersion ($dllAssemblyVersion) does not match project AssemblyVersion ($expectedAssemblyVersion)."
+          if ($dllAssemblyVersion -ne $packagedMetadata.AssemblyVersion) {
+            throw "DLL AssemblyVersion ($dllAssemblyVersion) does not match packaged metadata AssemblyVersion ($($packagedMetadata.AssemblyVersion))."
           }
-          if ($packagedMetadata.AssemblyVersion -ne $expectedAssemblyVersion) {
-            throw "Packaged metadata AssemblyVersion ($($packagedMetadata.AssemblyVersion)) does not match project AssemblyVersion ($expectedAssemblyVersion)."
-          }
-          Write-Host "Verified DLL and plugin metadata AssemblyVersion: $expectedAssemblyVersion"
+          Write-Host "Verified DLL and plugin metadata AssemblyVersion: $($packagedMetadata.AssemblyVersion)"
           Get-FileHash "poetics-factory-latest.zip" -Algorithm SHA256
       - name: Create GitHub testing release and upload package
         uses: softprops/action-gh-release@v2

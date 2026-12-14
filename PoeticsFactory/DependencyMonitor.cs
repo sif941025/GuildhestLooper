@@ -1,4 +1,3 @@
-using Dalamud.Game.Command;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 
@@ -8,9 +7,7 @@ internal sealed class DependencyMonitor : IDisposable
 {
     private readonly CombatPluginIntegration combat;
     private readonly VnavIntegration vnav;
-    private readonly ICommandManager commandManager;
     private readonly IPluginLog log;
-    private bool textAdvanceEnableRequested;
 
     public string BossModStatus => combat.BossModStatus;
     public bool BossModReady => combat.BossModReady;
@@ -20,9 +17,8 @@ internal sealed class DependencyMonitor : IDisposable
     public string TextAdvanceStatus { get; private set; } = "Checking /at command...";
     public bool AutomationDependenciesReady => BossModReady && VnavReady && TextAdvanceReady;
 
-    public DependencyMonitor(IDalamudPluginInterface pluginInterface, ICommandManager commandManager, IPluginLog log)
+    public DependencyMonitor(IDalamudPluginInterface pluginInterface, IPluginLog log)
     {
-        this.commandManager = commandManager;
         this.log = log;
         combat = new CombatPluginIntegration(pluginInterface, log);
         vnav = new VnavIntegration(pluginInterface, log);

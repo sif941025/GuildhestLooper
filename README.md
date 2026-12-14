@@ -13,6 +13,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Repeatedly queues Under the Armor through Duty Finder.
 - Automatically accepts the Duty Finder confirmation popup.
 - On entering a duty, uses vnavmesh pathfinding to approach the Boss; native forward Auto-run is no longer used.
+- User-confirmed in-game check: VNAV boss approach, Boss target lock, and handoff to BossMod AI are working normally in the user's setup.
 - Automatically gives a commendation, with preferred-target and role-based fallback.
 - Tracks completed runs, plugin-session commendations received and average commendations received per duty per character.
 - Optionally leaves the duty after a configurable delay.
@@ -25,7 +26,6 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod VBM autorotation/AI are ready.
 
 - Sets inter-duty re-queue delay to a default and minimum of 1 second (maximum 120 seconds).
-- Does not use native forward Auto-run; VNAV performs the initial approach to the Boss.
 
 ## Requirements
 
@@ -69,7 +69,7 @@ Project SDK: `Dalamud.NET.Sdk/15.0.0`; target: `net10.0-windows`.
 
 ## Usage
 
-Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, duty-exit behavior, and the two optional party greeting messages. Verify BossMod VBM autorotation and AI show as available before enabling the loop. VNAV Boss approach is enabled by default; native forward Auto-run is no longer used.
+Open the plugin window with `/ghl`. Configure queue delay, VNAV Boss approach, commendation targets, duty-exit behavior, and the two optional party greeting messages. Verify BossMod VBM and vnavmesh show as available before enabling the loop. VNAV Boss approach is enabled by default; native forward Auto-run is no longer used.
 
 ## Version history
 
@@ -88,12 +88,13 @@ Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排�
 ### 功能
 
 - 自動重複排入 Under the Armor，並接受進本確認。
-- 依設定延遲啟動遊戲內建自動奔跑（5–15 秒）。
+- 進入副本後使用 VNAV 尋路接近 Boss，抵達攻擊距離後交由 BossMod AI 接手移動，不再使用遊戲內建自動奔跑。
 - 自動推薦隊員，可設定多名優先目標及順序；若名單無人符合，則依職能後備選擇。
 - 依角色記錄完成場數、收到／送出的推薦數，以及平均每場送出推薦數。
 - 可設定延遲後自動離開任務。
 - 檢查原版 BossMod/VBM 是否載入，並透過 IPC 啟用 `VBM Default` 職業循環與 `VBM AI` 自動選怪／移動預設，不再需要 RSR。
 - 啟動循環時同時啟用 BossMod `VBM Default` 職業自動循環與 `VBM AI` 預設；進本後以 VNAV 尋路靠近最大生命值最高的 Boss，抵達攻擊距離後交回 BossMod AI 移動；副本內持續強制鎖定 Boss。
+- 遊戲內測試已確認：VNAV 靠近 Boss、目標鎖定與 BossMod AI 移動交接在使用者環境中運作正常。
 - BossMod 必要預設或 IPC 不可用時阻止循環啟動；停止時嘗試還原先前的 BossMod 預設。
 - 透過遊戲 Echo 頻道回報推薦結果。
 
@@ -103,7 +104,7 @@ Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排�
 
 ### 使用
 
-輸入 `/ghl` 開啟插件視窗，設定排本間隔、自動奔跑延遲、多名推薦優先目標、英文／日文訊息預設及離開任務行為。啟動循環前，確認 BossMod VBM 與 vnavmesh 顯示可用，並具備 `VBM Default` 與 `VBM AI` 預設。
+輸入 `/ghl` 開啟插件視窗，設定排本間隔、VNAV Boss 尋路、多名推薦優先目標、訊息內容及離開任務行為。啟動循環前，確認 BossMod VBM 與 vnavmesh 顯示可用，並具備 `VBM Default` 與 `VBM AI` 預設。
 
 ### 授權
 

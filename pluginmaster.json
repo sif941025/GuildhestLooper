@@ -8,22 +8,22 @@
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.1.3.0",
-    "TestingAssemblyVersion": "1.2.0.0",
+    "TestingAssemblyVersion": "1.2.1.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.0/latest.zip",
-    "LastUpdate": 1797218520,
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.1/latest.zip",
+    "LastUpdate": 1797219217,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.0 testing: redesigned plugin UI, with the default re-queue delay reduced to 3 seconds (minimum 3 seconds).",
+    "TestingChangelog": "v1.2.1 testing: fixes BossMod/RSR status-card layout and Overview alignment; adds ordered multi-player commendation priorities with role fallback, English/Japanese party-message presets, and average commendations given per completed duty.",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   }
 ]

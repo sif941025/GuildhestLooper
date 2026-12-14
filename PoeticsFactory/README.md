@@ -2,6 +2,9 @@
 
 **Current testing build:** `v0.0.8` — fixed live Poetics currency reading through InventoryManager.
 
+**Source code:** [Browse the Poetics Factory project on GitHub](https://github.com/sif941025/GuildhestLooper/tree/main/PoeticsFactory).
+
+
 
 **Product site:** [https://sif941025.github.io/GuildhestLooper/poetics-factory/](https://sif941025.github.io/GuildhestLooper/poetics-factory/)
 

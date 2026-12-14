@@ -8,6 +8,7 @@ Boss approach (v1.2.12)
 - Once the player reaches the approach range, Guildhest Looper stops its VNAV route and hands movement control back to BossMod AI.
 - If the duty's navmesh is still loading, Guildhest Looper waits and retries. If VNAV is missing and the approach option is enabled, loop startup is blocked with a dependency status.
 - The Automation tab includes "Use VNAV to approach the Boss after entering a duty"; it is enabled by default. Native forward Auto-run is no longer used.
+- User-confirmed in-game validation: VNAV boss approach, forced Boss target lock, and movement handoff to BossMod AI all worked normally in the user's environment.
 - Previous BossMod AI movement setting is restored when the loop stops; if the user changes the setting while the loop runs, Guildhest Looper leaves that external change alone.
 
 Combat integration

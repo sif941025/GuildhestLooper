@@ -546,7 +546,7 @@ internal sealed class DutyLoopController
         {
             // The character reappeared inside a duty. Adopt the state without sending a duplicate entry greeting.
             wasInDuty = true;
-            dutyEnteredAtUtc = now;
+            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
             autoRunTriggered = false;
             rewardScreenSeen = false;
             dutyCompletionReported = false;
@@ -569,6 +569,10 @@ internal sealed class DutyLoopController
         }
         else
         {
+            // Auto-run can stop when the game reconnects even though we were already inside the duty.
+            // Re-check it immediately; UpdateAutoRun will leave it alone if it is still active.
+            autoRunTriggered = false;
+            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
             Status = "Reconnected — resumed the active duty";
         }
 
@@ -624,6 +628,17 @@ internal sealed class DutyLoopController
             if (Enabled && !waitingForLogin)
                 OnClientLogout(0, 0);
             return;
+        }
+
+        // Fallback for a missed Login notification: only resume after the actual character data is ready.
+        if (waitingForLogin)
+        {
+            var loginPlayerState = PlayerState.Instance();
+            if (objectTable.LocalPlayer != null && loginPlayerState != null &&
+                loginPlayerState->IsLoaded && loginPlayerState->ContentId != 0)
+            {
+                OnClientLogin();
+            }
         }
 
         if (resumeAfterLoginPending && !TryResumeAfterLogin(now))

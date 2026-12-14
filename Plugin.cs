@@ -6,6 +6,8 @@ using System.Text.Json;
 using Dalamud.Memory;
 using Dalamud.Configuration;
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.Command;
 using Dalamud.Game.Text;
@@ -54,6 +56,7 @@ public sealed class Plugin : IDalamudPlugin
         IPluginLog log,
         ICondition condition,
         IObjectTable objectTable,
+        ITargetManager targetManager,
         IPartyList partyList,
         IClientState clientState,
         IGameGui gameGui,
@@ -112,6 +115,7 @@ public sealed class Plugin : IDalamudPlugin
             combatPlugins,
             condition,
             objectTable,
+            targetManager,
             partyList,
             clientState,
             gameGui,
@@ -305,7 +309,9 @@ internal sealed class DutyLoopController
     private readonly CombatPluginIntegration combatPlugins;
     private readonly ICondition condition;
     private readonly IObjectTable objectTable;
+    private readonly ITargetManager targetManager;
     private readonly IGameGui gameGui;
+    private ulong lastForcedBossTargetId;
     private readonly IPluginLog log;
     private readonly NativeAutoRun nativeAutoRun;
     private readonly NativeDutyExit nativeDutyExit;
@@ -447,6 +453,7 @@ internal sealed class DutyLoopController
         CombatPluginIntegration combatPlugins,
         ICondition condition,
         IObjectTable objectTable,
+        ITargetManager targetManager,
         IPartyList partyList,
         IClientState clientState,
         IGameGui gameGui,
@@ -461,6 +468,7 @@ internal sealed class DutyLoopController
         this.combatPlugins = combatPlugins;
         this.condition = condition;
         this.objectTable = objectTable;
+        this.targetManager = targetManager;
         this.gameGui = gameGui;
         this.log = log;
         this.clientState = clientState;
@@ -487,6 +495,7 @@ internal sealed class DutyLoopController
             confirmClickedForCurrentPop = false;
             entryMessageSendAtUtc = DateTime.MinValue;
             completionMessageSendAtUtc = DateTime.MinValue;
+            lastForcedBossTargetId = 0;
             waitingForLogin = false;
             resumeAfterLoginPending = false;
             logoutStartedAtUtc = DateTime.MinValue;
@@ -854,6 +863,7 @@ internal sealed class DutyLoopController
                 log.Information("Entered duty; the {Delay}s Auto-run timer has started.", AutoRunDelaySeconds);
             }
 
+            UpdateBossTargetLock();
             UpdateAutoRun(now);
             UpdatePostDutyAutomation(now);
             return;
@@ -862,6 +872,7 @@ internal sealed class DutyLoopController
         if (wasInDuty)
         {
             wasInDuty = false;
+            lastForcedBossTargetId = 0;
             if (currentCharacterStatistics != null)
             {
                 currentCharacterStatistics.CompletedRuns++;
@@ -976,6 +987,47 @@ internal sealed class DutyLoopController
             saveStatistics();
             log.Warning("Player commendation baseline reset from {Previous} to {Current}.", previousCount, currentCount);
         }
+    }
+
+    private void UpdateBossTargetLock()
+    {
+        var boss = objectTable
+            .OfType<IBattleNpc>()
+            .Where(npc =>
+                npc.IsTargetable &&
+                !npc.IsDead &&
+                npc.MaxHp > 0 &&
+                npc.BattleNpcKind is not (
+                    BattleNpcSubKind.BNpcPart or
+                    BattleNpcSubKind.Pet or
+                    BattleNpcSubKind.Buddy or
+                    BattleNpcSubKind.Player or
+                    BattleNpcSubKind.RaceChocobo or
+                    BattleNpcSubKind.LovmMinion or
+                    BattleNpcSubKind.NpcPartyMember))
+            .OrderByDescending(npc => npc.MaxHp)
+            .ThenBy(npc => npc.CurrentDistance)
+            .FirstOrDefault();
+
+        if (boss == null)
+        {
+            lastForcedBossTargetId = 0;
+            return;
+        }
+
+        var bossId = boss.GameObjectId;
+        if (targetManager.Target?.GameObjectId == bossId)
+        {
+            lastForcedBossTargetId = bossId;
+            return;
+        }
+
+        targetManager.Target = boss;
+        if (lastForcedBossTargetId != bossId)
+            log.Information("Boss target lock acquired: {Name} (max HP: {MaxHp}, object ID: {ObjectId}).",
+                boss.Name.TextValue, boss.MaxHp, bossId);
+
+        lastForcedBossTargetId = bossId;
     }
 
     private unsafe void UpdateAutoRun(DateTime now)
@@ -1547,7 +1599,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.7  |  STABLE");
+        ImGui.TextDisabled("v1.2.8  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }

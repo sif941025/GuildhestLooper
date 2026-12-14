@@ -1,3 +1,9 @@
+## [1.2.8] - 2026-12-14
+
+- Added an active boss target lock while the loop is running inside a duty.
+- Continuously forces the highest-maximum-HP targetable, living battle NPC, excluding player-like NPCs, pets, and multipart pieces, as the player's hard target.
+- Reapplies the target every UI update tick to override manual target changes or competing target selection; target lock stops outside duties or when the loop is stopped.
+
 ## [1.2.7] - 2026-12-14
 
 - Changed Rotation Solver Reborn AutoDuty target selection from Nearest to HighMaxHP (highest maximum HP), both when initially enabling RSR and when re-enabling it during the loop.

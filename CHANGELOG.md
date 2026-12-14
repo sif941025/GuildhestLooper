@@ -1,3 +1,7 @@
+## [1.2.7] - 2026-12-14
+
+- Changed Rotation Solver Reborn AutoDuty target selection from Nearest to HighMaxHP (highest maximum HP), both when initially enabling RSR and when re-enabling it during the loop.
+
 ## [1.2.6] - 2026-12-14
 
 - Added a confirmation dialog before resetting the current character's statistics.

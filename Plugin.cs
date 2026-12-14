@@ -71,11 +71,15 @@ public sealed class Plugin : IDalamudPlugin
 
         // Upgrade older saved settings. The previous default was 15 seconds; migrate that
         // untouched default to the new 3-second default while preserving other custom values.
-        if (configuration.Version < 4)
+        configuration.PreferredCommendationTargets ??= new();
+        if (configuration.Version < 5)
         {
-            if (configuration.RequeueDelaySeconds == 15)
+            if (configuration.Version < 4 && configuration.RequeueDelaySeconds == 15)
                 configuration.RequeueDelaySeconds = 3;
-            configuration.Version = 4;
+            if (configuration.PreferredCommendationTargets.Count == 0 &&
+                !string.IsNullOrWhiteSpace(configuration.PreferredCommendationTarget))
+                configuration.PreferredCommendationTargets.Add(configuration.PreferredCommendationTarget.Trim());
+            configuration.Version = 5;
             RequestConfigurationSave();
         }
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
@@ -283,10 +287,18 @@ internal sealed class DutyLoopController
         get => configuration.AutoCommendationEnabled;
         set { configuration.AutoCommendationEnabled = value; saveConfiguration(); }
     }
-    public string PreferredCommendationTarget
+    public List<string> PreferredCommendationTargets => configuration.PreferredCommendationTargets;
+
+    public void SetPreferredCommendationTargets(IEnumerable<string> targets)
     {
-        get => configuration.PreferredCommendationTarget;
-        set { configuration.PreferredCommendationTarget = value.Trim(); saveConfiguration(); }
+        configuration.PreferredCommendationTargets = targets
+            .Select(target => (target ?? string.Empty).Trim())
+            .Where(target => !string.IsNullOrWhiteSpace(target))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(7)
+            .ToList();
+        configuration.PreferredCommendationTarget = configuration.PreferredCommendationTargets.FirstOrDefault() ?? string.Empty;
+        saveConfiguration();
     }
     public bool AutoLeaveAfterDuty
     {
@@ -336,6 +348,18 @@ internal sealed class DutyLoopController
     public string Status { get; private set; } = "Stopped";
     public int CompletedRuns => currentCharacterStatistics?.CompletedRuns ?? 0;
     public int TotalCommendations => currentCharacterStatistics?.TotalCommendations ?? 0;
+    public int TotalCommendationsGiven => currentCharacterStatistics?.TotalCommendationsGiven ?? 0;
+    public double AverageCommendationsGivenPerDuty => CompletedRuns > 0
+        ? (double)TotalCommendationsGiven / CompletedRuns
+        : 0;
+
+    public void RecordCommendationGiven()
+    {
+        if (currentCharacterStatistics == null)
+            return;
+        currentCharacterStatistics.TotalCommendationsGiven++;
+        saveConfiguration();
+    }
 
     public DutyLoopController(
         CombatPluginIntegration combatPlugins,
@@ -877,8 +901,13 @@ internal sealed class DutyLoopController
 
         if (AutoCommendationEnabled && !commendation.VotedThisDuty && (rewardScreenSeen || candidatesAvailable))
         {
-            if (commendation.TryVote(PreferredCommendationTarget, out var voteMessage))
+            var alreadyVoted = commendation.VotedThisDuty;
+            if (commendation.TryVote(PreferredCommendationTargets, out var voteMessage))
+            {
+                if (!alreadyVoted && commendation.VotedThisDuty)
+                    RecordCommendationGiven();
                 log.Information("Auto-commendation confirmed: {Message}.", voteMessage);
+            }
             else if (!string.IsNullOrEmpty(voteMessage))
                 Status = voteMessage;
         }
@@ -1053,7 +1082,7 @@ internal sealed unsafe class AutoCommendation
         Status = "Waiting for duty results";
     }
 
-    public bool TryVote(string preferredTarget, out string message)
+    public bool TryVote(IReadOnlyList<string> preferredTargets, out string message)
     {
         message = string.Empty;
         if (VotedThisDuty)
@@ -1107,7 +1136,7 @@ internal sealed unsafe class AutoCommendation
             return false;
         }
 
-        var selected = SelectTarget(eligible, preferredTarget, out var selectionReason);
+        var selected = SelectTarget(eligible, preferredTargets, out var selectionReason);
         if (selected == null)
         {
             Status = "Could not find an eligible player";
@@ -1153,15 +1182,17 @@ internal sealed unsafe class AutoCommendation
         return result;
     }
 
-    private IPartyMember? SelectTarget(List<IPartyMember> candidates, string preferredTarget, out string reason)
+    private IPartyMember? SelectTarget(List<IPartyMember> candidates, IReadOnlyList<string> preferredTargets, out string reason)
     {
-        var targetText = preferredTarget.Trim();
-        if (targetText.Length > 0)
+        for (var index = 0; index < preferredTargets.Count; index++)
         {
+            var targetText = preferredTargets[index].Trim();
+            if (targetText.Length == 0)
+                continue;
             var exactTarget = FindPreferredTarget(candidates, targetText);
             if (exactTarget != null)
             {
-                reason = "Preferred target";
+                reason = $"Priority #{index + 1}";
                 return exactTarget;
             }
         }
@@ -1198,7 +1229,9 @@ internal sealed unsafe class AutoCommendation
             }
         }
 
-        reason = targetText.Length > 0 ? "Preferred target is not eligible; selecting another candidate" : "No preferred role is eligible; selecting another candidate";
+        reason = preferredTargets.Count > 0
+            ? "No priority target eligible; using role fallback"
+            : "No preferred role eligible; selecting another candidate";
         return candidates[Random.Shared.Next(candidates.Count)];
     }
 
@@ -1331,14 +1364,15 @@ internal sealed class MainWindow : Window
     private static readonly Vector4 MutedColor = new(0.62f, 0.66f, 0.73f, 1f);
 
     private readonly DutyLoopController controller;
-    private string preferredTarget;
+    private List<string> preferredTargets;
+    private string newPreferredTarget = string.Empty;
     private string entryMessage;
     private string completionMessage;
 
     public MainWindow(DutyLoopController controller) : base("Guildhest Looper")
     {
         this.controller = controller;
-        preferredTarget = controller.PreferredCommendationTarget;
+        preferredTargets = controller.PreferredCommendationTargets.ToList();
         entryMessage = controller.EntryMessage;
         completionMessage = controller.CompletionMessage;
         Size = new Vector2(760, 760);
@@ -1394,7 +1428,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.0  |  TESTING");
+        ImGui.TextDisabled("v1.2.2  |  TESTING");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }
@@ -1418,7 +1452,7 @@ internal sealed class MainWindow : Window
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
 
-        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 76), true);
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         ImGui.TextDisabled("BOSSMOD");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
             controller.BossModReady ? "READY" : "UNAVAILABLE");
@@ -1427,7 +1461,7 @@ internal sealed class MainWindow : Window
 
         ImGui.SameLine();
 
-        ImGui.BeginChild("##RsrCard", new Vector2(0, 76), true);
+        ImGui.BeginChild("##RsrCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         ImGui.TextDisabled("ROTATION SOLVER REBORN");
         ImGui.TextColored(controller.RsrReady ? GoodColor : WarningColor,
             controller.RsrReady ? "READY" : "UNAVAILABLE");
@@ -1459,17 +1493,9 @@ internal sealed class MainWindow : Window
         ImGui.Spacing();
         DrawSection("At a glance", "Current automation state and the next queue cycle.");
 
-        ImGui.Text("Duty");
-        ImGui.SameLine(120);
-        ImGui.Text("Under the Armor");
-
-        ImGui.Text("Queue method");
-        ImGui.SameLine(120);
-        ImGui.Text("Standard Duty Finder");
-
-        ImGui.Text("Re-queue delay");
-        ImGui.SameLine(120);
-        ImGui.Text($"{controller.RequeueDelaySeconds} seconds");
+        DrawInfoRow("Duty", "Under the Armor");
+        DrawInfoRow("Queue method", "Standard Duty Finder");
+        DrawInfoRow("Re-queue delay", $"{controller.RequeueDelaySeconds} seconds");
 
         ImGui.Spacing();
         DrawSection("Quick status", "The loop requires both combat integrations to be ready.");
@@ -1479,6 +1505,13 @@ internal sealed class MainWindow : Window
             ImGui.TextColored(WarningColor, "Combat dependencies are not ready.");
         else
             ImGui.TextColored(GoodColor, "Combat dependencies ready.");
+    }
+
+    private static void DrawInfoRow(string label, string value)
+    {
+        ImGui.TextDisabled(label);
+        ImGui.SameLine(190);
+        ImGui.Text(value);
     }
 
     private void DrawAutomationTab()
@@ -1534,19 +1567,55 @@ internal sealed class MainWindow : Window
             controller.AutoCommendationEnabled = autoCommendation;
 
         ImGui.Spacing();
-        ImGui.Text("Preferred player");
-        ImGui.SetNextItemWidth(-1);
-        if (ImGui.InputText("##PreferredPlayer", ref preferredTarget, 128))
-            controller.PreferredCommendationTarget = preferredTarget;
+        ImGui.Text("Priority list (top to bottom)");
+        ImGui.TextDisabled("The first eligible player in this list receives the commendation.");
 
-        if (ImGui.Button("Clear preferred player"))
+        for (var i = 0; i < preferredTargets.Count; i++)
         {
-            preferredTarget = string.Empty;
-            controller.PreferredCommendationTarget = string.Empty;
+            ImGui.PushID(i);
+            var target = preferredTargets[i];
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.InputText($"##PriorityTarget{i}", ref target, 128))
+            {
+                preferredTargets[i] = target;
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+
+            if (ImGui.SmallButton("Up") && i > 0)
+            {
+                (preferredTargets[i - 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i - 1]);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+            ImGui.SameLine();
+            if (ImGui.SmallButton("Down") && i < preferredTargets.Count - 1)
+            {
+                (preferredTargets[i + 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i + 1]);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+            ImGui.SameLine();
+            if (ImGui.SmallButton("Remove"))
+            {
+                preferredTargets.RemoveAt(i);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+                ImGui.PopID();
+                break;
+            }
+            ImGui.PopID();
+        }
+
+        ImGui.SetNextItemWidth(-110);
+        ImGui.InputText("##NewPriorityTarget", ref newPreferredTarget, 128);
+        ImGui.SameLine();
+        if (ImGui.Button("Add player") && !string.IsNullOrWhiteSpace(newPreferredTarget) && preferredTargets.Count < 7)
+        {
+            if (!preferredTargets.Contains(newPreferredTarget.Trim(), StringComparer.OrdinalIgnoreCase))
+                preferredTargets.Add(newPreferredTarget.Trim());
+            newPreferredTarget = string.Empty;
+            controller.SetPreferredCommendationTargets(preferredTargets);
         }
 
         ImGui.Spacing();
-        ImGui.TextWrapped("Enter a character name or Content ID. If the target is unavailable or ineligible, the plugin uses role-based fallback: DPS prefers DPS, healers prefer tanks, and tanks prefer healers. If that role is unavailable, another eligible party member is selected.");
+        ImGui.TextWrapped("Enter character names or Content IDs. If none of the listed players is eligible, the original role fallback is used: DPS → DPS, tanks → healers, healers → tanks. If no matching role is available, another eligible party member is selected.");
 
         ImGui.Spacing();
         ImGui.TextColored(AccentColor, "Current status");
@@ -1578,7 +1647,23 @@ internal sealed class MainWindow : Window
             controller.CompletionMessage = completionMessage;
 
         ImGui.Spacing();
-        ImGui.TextDisabled("Default templates: よろしくお願いします！ / ありがとうございました！お疲れ様でした！");
+        ImGui.Text("Message presets");
+        if (ImGui.Button("Apply English"))
+        {
+            entryMessage = "Hello! Thanks in advance!";
+            completionMessage = "Thanks for the run! Good game, everyone!";
+            controller.EntryMessage = entryMessage;
+            controller.CompletionMessage = completionMessage;
+        }
+        ImGui.SameLine();
+        if (ImGui.Button("Apply Japanese"))
+        {
+            entryMessage = "よろしくお願いします！";
+            completionMessage = "ありがとうございました！お疲れ様でした！";
+            controller.EntryMessage = entryMessage;
+            controller.CompletionMessage = completionMessage;
+        }
+        ImGui.TextDisabled("Choose a preset to fill both fields, then edit either message freely.");
     }
 
     private void DrawStatisticsTab()
@@ -1595,18 +1680,30 @@ internal sealed class MainWindow : Window
         ImGui.TextDisabled("COMMENDATIONS RECEIVED");
         ImGui.TextColored(AccentColor, controller.TotalCommendations.ToString(CultureInfo.InvariantCulture));
         ImGui.EndChild();
+
+        ImGui.BeginChild("##CommendationsGivenCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("COMMENDATIONS GIVEN BY THIS PLUGIN");
+        ImGui.TextColored(AccentColor, controller.TotalCommendationsGiven.ToString(CultureInfo.InvariantCulture));
+        ImGui.EndChild();
+
+        ImGui.BeginChild("##AverageCommendationsCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("AVERAGE COMMENDATIONS PER DUTY");
+        ImGui.TextColored(AccentColor, controller.AverageCommendationsGivenPerDuty.ToString("F2", CultureInfo.InvariantCulture));
+        ImGui.TextDisabled($"{controller.TotalCommendationsGiven} given ÷ {controller.CompletedRuns} completed duties");
+        ImGui.EndChild();
     }
 }
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 4;
+    public int Version { get; set; } = 5;
     public bool AutoRunAfterTenSeconds { get; set; } = true;
     public int AutoRunDelaySeconds { get; set; } = 10;
     public bool AutoAcceptDutyPop { get; set; } = true;
     public int RequeueDelaySeconds { get; set; } = 3;
     public bool AutoCommendationEnabled { get; set; } = true;
     public string PreferredCommendationTarget { get; set; } = string.Empty;
+    public List<string> PreferredCommendationTargets { get; set; } = new();
     public bool AutoLeaveAfterDuty { get; set; } = true;
     public int ExitDelaySeconds { get; set; } = 15;
     public bool EntryMessageEnabled { get; set; } = true;
@@ -1663,6 +1760,7 @@ internal sealed class CharacterStatistics
 {
     public int CompletedRuns { get; set; }
     public int TotalCommendations { get; set; }
+    public int TotalCommendationsGiven { get; set; }
     public int LastKnownPlayerCommendations { get; set; }
     public bool HasCommendationBaseline { get; set; }
 }

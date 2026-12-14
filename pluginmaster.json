@@ -31,7 +31,7 @@
     "Name": "Poetics Factory",
     "Punchline": "Cutscene-aware Poetics farming with live currency tracking.",
     "Description": "Live Poetics balance read through InventoryManager, NPC Duty Support and Party Duty Finder farming for The Porta Decumana, phase-aware VNAV boss approach, BossMod hand-off, role-based commendation, and optional Stylist gearset updates.",
-    "Changelog": "v0.0.8: Fixes live Poetics balance reading by using InventoryManager.",
+    "Changelog": "v0.0.8: Stable source now lives in the standalone PoeticsFactory repository; live Poetics balance reads through InventoryManager.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.8.0",
@@ -39,16 +39,16 @@
     "IsTestingExclusive": true,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
-    "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
-    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.8/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.8/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.8/poetics-factory-latest.zip",
+    "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.8/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.8/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.8/poetics-factory-latest.zip",
     "LastUpdate": 1797287160,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.8: Fixes live Poetics balance reading by using InventoryManager."
+    "TestingChangelog": "v0.0.8: Stable source now lives in the standalone PoeticsFactory repository; live Poetics balance reads through InventoryManager."
   }
 ]

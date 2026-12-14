@@ -1,3 +1,12 @@
+## [1.1.3] - 2026-12-14 (Testing)
+
+- Added explicit Dalamud client Login/Logout lifecycle handling.
+- Keeps the loop enabled but paused while the character is logged out or disconnected.
+- Resumes only after the same character Content ID reconnects, local player data finishes loading, and BossMod/RSR integrations can be activated.
+- Preserves duty/requeue timers during the disconnected period and avoids counting a disconnected duty as completed.
+- Stops automatic resume if a different character logs in.
+- Uses the refreshed jsDelivr-hosted icon URL to avoid reusing the previous raw-host URL/cache entry.
+
 ## [1.1.2] - 2026-12-13
 
 - Fixed the missing Dalamud installer icon by including `IconUrl` in the packaged plugin manifest, project metadata, and custom repository entry.

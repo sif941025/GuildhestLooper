@@ -1,0 +1,110 @@
+name: Build and publish Guildhest Looper testing build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - testing
+    paths:
+      - "**.cs"
+      - "*.csproj"
+      - "GuildhestLooper.json"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "RELEASE_NOTES_v1.1.3.md"
+      - ".github/workflows/release-testing.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release-testing:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud development libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dalamudZip = "dalamud-latest.zip"
+          $dalamudUrl = "https://goatcorp.github.io/dalamud-distrib/latest.zip"
+          $dalamudPath = Join-Path $env:AppData "XIVLauncher/addon/Hooks/dev"
+          Invoke-WebRequest -Uri $dalamudUrl -OutFile $dalamudZip
+          New-Item -ItemType Directory -Path $dalamudPath -Force | Out-Null
+          Expand-Archive -Path $dalamudZip -DestinationPath $dalamudPath -Force
+          if (!(Test-Path (Join-Path $dalamudPath "Dalamud.dll"))) {
+            throw "Dalamud development libraries were not extracted correctly."
+          }
+
+      - name: Read plugin version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content "GuildhestLooper.csproj" -Raw
+          $version = $project.Project.PropertyGroup.Version
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "Could not read Version from GuildhestLooper.csproj."
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Testing release version: $version"
+
+      - name: Restore dependencies
+        run: dotnet restore GuildhestLooper.csproj
+
+      - name: Build Release
+        run: dotnet build GuildhestLooper.csproj --configuration Release --no-restore
+
+      - name: Package and verify Dalamud plugin
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dll = Get-ChildItem -Path "bin/Release" -Filter "GuildhestLooper.dll" -File -Recurse |
+            Select-Object -First 1
+          if ($null -eq $dll) {
+            throw "GuildhestLooper.dll was not produced by the Release build."
+          }
+
+          $packageDir = "Build_Output"
+          if (Test-Path $packageDir) {
+            Remove-Item $packageDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $packageDir | Out-Null
+          Copy-Item $dll.FullName "$packageDir/GuildhestLooper.dll"
+          Copy-Item "GuildhestLooper.json" "$packageDir/GuildhestLooper.json"
+
+          if (Test-Path "latest.zip") {
+            Remove-Item "latest.zip" -Force
+          }
+          Compress-Archive -Path "$packageDir/GuildhestLooper.dll", "$packageDir/GuildhestLooper.json" -DestinationPath "latest.zip" -CompressionLevel Optimal
+
+          $verifyDir = "_package_verify"
+          if (Test-Path $verifyDir) {
+            Remove-Item $verifyDir -Recurse -Force
+          }
+          Expand-Archive -Path "latest.zip" -DestinationPath $verifyDir
+          if (!(Test-Path "$verifyDir/GuildhestLooper.dll") -or !(Test-Path "$verifyDir/GuildhestLooper.json")) {
+            throw "Package verification failed: DLL or manifest is missing."
+          }
+
+          Write-Host "Testing package verified:"
+          Get-Item "latest.zip" | Format-List Name, Length
+          Get-FileHash "latest.zip" -Algorithm SHA256
+
+      - name: Create GitHub testing release and upload latest.zip
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: testing-v${{ steps.version.outputs.value }}
+          name: Guildhest Looper v${{ steps.version.outputs.value }} (Testing)
+          target_commitish: testing
+          body_path: RELEASE_NOTES_v1.1.3.md
+          files: latest.zip
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true

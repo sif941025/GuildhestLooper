@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Stable version:** `v1.1.2` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Stable version:** `v1.1.2` · **Testing version:** `v1.1.3` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -22,6 +22,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
 - Uses Dalamud Echo chat notifications for commendation results.
 - Defers and retries configuration saves when the shared Dalamud SQLite database is temporarily locked by another client.
+- In testing v1.1.3, keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod/RSR are ready.
 
 ## Requirements
 
@@ -49,6 +50,10 @@ Repository URL:
 BossMod and Rotation Solver Reborn (RSR) must also be installed, enabled, and loaded. This custom repository serves the install/update package from the latest GitHub Release.
 
 Maintainers: run the **Build and publish Dalamud plugin** workflow from the repository's **Actions** tab after adding or updating stable source code. The workflow builds the DLL, packages the DLL and manifest as `latest.zip`, and publishes a GitHub Release. Update `AssemblyVersion` and `LastUpdate` in `pluginmaster.json` for each new plugin version so existing users receive updates.
+
+### Testing builds
+
+The `testing` branch publishes prerelease builds separately from the stable `main` branch. To receive v1.1.3 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
 
 ## Build from source
 

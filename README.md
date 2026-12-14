@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Latest stable version:** `v1.2.9` · **Testing channel:** no newer testing build; currently uses the stable release · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Latest stable version:** `v1.2.10` · **Testing channel:** no newer testing build; currently uses the stable release · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -12,17 +12,19 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 
 - Repeatedly queues Under the Armor through Duty Finder.
 - Automatically accepts the Duty Finder confirmation popup.
-- Uses native Auto-run after a configurable 5–15 second delay.
+- Native forward Auto-run is disabled by default; it can be enabled manually if desired.
 - Automatically gives a commendation, with preferred-target and role-based fallback.
 - Tracks completed runs, plugin-session commendations received and average commendations received per duty per character.
 - Optionally leaves the duty after a configurable delay.
 - Sends optional, user-configurable party-channel greetings on duty entry and duty completion.
 - Requires the original BossMod/VBM plugin with the built-in `VBM Default` and `VBM AI` presets; Rotation Solver Reborn is not required.
-- Activates BossMod's `VBM Default` job autorotation and `VBM AI` automatic targeting/movement presets together, and continuously forces the highest-maximum-HP valid enemy as the player's hard target while the loop is active inside a duty.
+- Activates BossMod's `VBM Default` job autorotation and `VBM AI` automatic targeting/movement presets together, and continuously forces the highest-maximum-HP valid enemy as the player's hard target while the loop is active inside a duty. Native forward Auto-run is disabled by default.
 - Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
 - Uses Dalamud Echo chat notifications for commendation results.
 - Defers and retries configuration saves when the shared Dalamud SQLite database is temporarily locked by another client.
 - Keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod VBM autorotation/AI are ready.
+
+- Sets inter-duty re-queue delay to a default and minimum of 1 second (maximum 120 seconds).
 
 ## Requirements
 
@@ -52,7 +54,7 @@ Maintainers: run the **Build and publish Dalamud plugin** workflow from the repo
 
 ### Testing builds
 
-There is currently no newer testing build than the stable release. The testing entry in `pluginmaster.json` points to `v1.2.9`, so users who enable Dalamud testing builds receive the same current stable package. Historical testing work is documented in `CHANGELOG.md`.
+There is currently no newer testing build than the stable release. The testing entry in `pluginmaster.json` points to `v1.2.10`, so users who enable Dalamud testing builds receive the same current stable package. Historical testing work is documented in `CHANGELOG.md`.
 
 ## Build from source
 
@@ -65,7 +67,7 @@ Project SDK: `Dalamud.NET.Sdk/15.0.0`; target: `net10.0-windows`.
 
 ## Usage
 
-Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, duty-exit behavior, and the two optional party greeting messages. Verify BossMod VBM autorotation and AI show as available before enabling the loop.
+Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, duty-exit behavior, and the two optional party greeting messages. Verify BossMod VBM autorotation and AI show as available before enabling the loop. Native forward Auto-run starts disabled by default.
 
 ## Version history
 

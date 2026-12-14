@@ -108,6 +108,20 @@ public sealed class Plugin : IDalamudPlugin
             RequestConfigurationSave();
         }
 
+        if (configuration.Version < 7)
+        {
+            // BossMod AI now handles approach movement; turn off native forward Auto-run
+            // so it does not compete with the AI. This was previously enabled by default.
+            configuration.AutoRunAfterTenSeconds = false;
+
+            // Move the untouched stock re-queue delay from 3s to 1s while preserving custom values.
+            if (configuration.RequeueDelaySeconds == 3)
+                configuration.RequeueDelaySeconds = 1;
+
+            configuration.Version = 7;
+            RequestConfigurationSave();
+        }
+
         RestoreStatisticsBackup(configuration, pluginInterface, log);
         SaveStatisticsBackup(configuration, pluginInterface, log);
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
@@ -365,7 +379,7 @@ internal sealed class DutyLoopController
     public int RequeueDelaySeconds
     {
         get => configuration.RequeueDelaySeconds;
-        set { configuration.RequeueDelaySeconds = Math.Clamp(value, 3, 120); saveConfiguration(); }
+        set { configuration.RequeueDelaySeconds = Math.Clamp(value, 1, 120); saveConfiguration(); }
     }
     public bool AutoCommendationEnabled
     {
@@ -1597,7 +1611,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.9  |  STABLE");
+        ImGui.TextDisabled("v1.2.10  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }
@@ -1685,7 +1699,7 @@ internal sealed class MainWindow : Window
         ImGui.SetNextItemWidth(180);
         if (ImGui.InputInt("Re-queue delay after leaving duty (seconds)", ref requeueDelay))
             controller.RequeueDelaySeconds = requeueDelay;
-        ImGui.TextDisabled("Default: 3 seconds. Minimum: 3 seconds. Maximum: 120 seconds.");
+        ImGui.TextDisabled("Default: 1 second. Minimum: 1 second. Maximum: 120 seconds.");
 
         ImGui.Spacing();
         DrawSection("Auto-run", "Use the game's native Auto-run after entering a duty.");
@@ -1867,11 +1881,11 @@ internal sealed class MainWindow : Window
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 6;
-    public bool AutoRunAfterTenSeconds { get; set; } = true;
+    public int Version { get; set; } = 7;
+    public bool AutoRunAfterTenSeconds { get; set; } = false;
     public int AutoRunDelaySeconds { get; set; } = 10;
     public bool AutoAcceptDutyPop { get; set; } = true;
-    public int RequeueDelaySeconds { get; set; } = 3;
+    public int RequeueDelaySeconds { get; set; } = 1;
     public bool AutoCommendationEnabled { get; set; } = true;
     public string PreferredCommendationTarget { get; set; } = string.Empty;
     public List<string> PreferredCommendationTargets { get; set; } = new();

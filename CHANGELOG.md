@@ -1,3 +1,9 @@
+## [1.2.10] - 2026-12-14
+
+- Changed native forward Auto-run to OFF by default; the v7 config migration also disables it for existing profiles to avoid competing with BossMod AI movement.
+- Reduced the inter-duty re-queue delay default and minimum from 3 seconds to 1 second (maximum remains 120 seconds).
+- Existing custom re-queue values other than the previous stock default of 3 seconds are preserved.
+
 ## [1.2.9] - 2026-12-14
 
 - Removed Rotation Solver Reborn as a required dependency; combat automation now uses BossMod/VBM only.

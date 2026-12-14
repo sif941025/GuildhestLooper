@@ -1,8 +1,11 @@
+using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Party;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.Group;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
@@ -13,10 +16,15 @@ namespace PoeticsFactory;
 internal sealed unsafe class DutyAutomationController
 {
     private const uint PortaDecumanaContentId = 830;
+    private const byte PartyMemberInCutsceneFlag = 0x10;
+    private static readonly TimeSpan PhaseMinimumWait = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan CutsceneClearGrace = TimeSpan.FromSeconds(1.5);
     private readonly DependencyMonitor dependencies;
     private readonly PluginConfiguration configuration;
     private readonly ICondition condition;
     private readonly IGameGui gameGui;
+    private readonly IObjectTable objectTable;
+    private readonly ITargetManager targetManager;
     private readonly IClientState clientState;
     private readonly IPluginLog log;
     private readonly AutoCommendation commendation;
@@ -41,6 +49,20 @@ internal sealed unsafe class DutyAutomationController
     private DateTime leaveAtUtc = DateTime.MinValue;
     private DateTime lastLeaveAttemptUtc = DateTime.MinValue;
     private DateTime nextCombatCheckUtc = DateTime.MinValue;
+    private ulong phaseBossTargetId;
+    private bool phaseApproachUnlocked;
+    private DateTime phaseWaitStartedUtc = DateTime.MinValue;
+    private DateTime lastPartyCutsceneUtc = DateTime.MinValue;
+    private DateTime bossMissingSinceUtc = DateTime.MinValue;
+    private int partyMemberCount;
+    private int partyMembersInCutscene;
+    private DateTime entryMessageSendAtUtc = DateTime.MinValue;
+    private bool entryMessageSentThisDuty;
+    private ulong lastForcedBossTargetId;
+    private ulong vnavApproachTargetId;
+    private bool vnavApproachCompleted;
+    private DateTime vnavNextAttemptUtc = DateTime.MinValue;
+    private DateTime vnavMoveStartedAtUtc = DateTime.MinValue;
 
     public bool IsRunning => enabled;
     public string Status { get; private set; } = "Stopped";
@@ -77,6 +99,30 @@ internal sealed unsafe class DutyAutomationController
 
     public string CommendationStatus => activeMode == FarmingMode.NpcSupport ? "Not applicable to NPC Duty Support." : commendation.Status;
 
+    public bool EntryMessageEnabled
+    {
+        get => configuration.EntryMessageEnabled;
+        set { configuration.EntryMessageEnabled = value; saveConfiguration(); }
+    }
+
+    public string EntryMessage
+    {
+        get => configuration.EntryMessage;
+        set { configuration.EntryMessage = NormalizeChatText(value); saveConfiguration(); }
+    }
+
+    public bool CompletionMessageEnabled
+    {
+        get => configuration.CompletionMessageEnabled;
+        set { configuration.CompletionMessageEnabled = value; saveConfiguration(); }
+    }
+
+    public string CompletionMessage
+    {
+        get => configuration.CompletionMessage;
+        set { configuration.CompletionMessage = NormalizeChatText(value); saveConfiguration(); }
+    }
+
     private readonly Action saveConfiguration;
 
     public DutyAutomationController(
@@ -84,6 +130,8 @@ internal sealed unsafe class DutyAutomationController
         PluginConfiguration configuration,
         ICondition condition,
         IGameGui gameGui,
+        IObjectTable objectTable,
+        ITargetManager targetManager,
         IClientState clientState,
         IPluginLog log,
         AutoCommendation commendation,
@@ -95,6 +143,8 @@ internal sealed unsafe class DutyAutomationController
         this.configuration = configuration;
         this.condition = condition;
         this.gameGui = gameGui;
+        this.objectTable = objectTable;
+        this.targetManager = targetManager;
         this.clientState = clientState;
         this.log = log;
         this.commendation = commendation;
@@ -150,6 +200,14 @@ internal sealed unsafe class DutyAutomationController
             return false;
         }
 
+        if (!TrySuppressBossModForApproach(out var suppressionMessage))
+        {
+            dependencies.RestoreCombat();
+            Status = $"Cannot start safely: {suppressionMessage}";
+            log.Warning("Start blocked because BossMod could not be held until the VNAV approach completes: {Reason}", suppressionMessage);
+            return false;
+        }
+
         activeMode = mode;
         enabled = true;
         wasInDuty = false;
@@ -168,6 +226,9 @@ internal sealed unsafe class DutyAutomationController
         leaveAtUtc = DateTime.MinValue;
         lastLeaveAttemptUtc = DateTime.MinValue;
         nextCombatCheckUtc = DateTime.UtcNow.AddSeconds(3);
+        entryMessageSendAtUtc = DateTime.MinValue;
+        entryMessageSentThisDuty = false;
+        ResetBossPhaseState();
         commendation.ResetDuty();
 
         if (configuration.AutoRefreshGearsetsWithStylist)
@@ -206,6 +267,9 @@ internal sealed unsafe class DutyAutomationController
         enabled = false;
         wasInDuty = false;
         dutyCompleted = false;
+        entryMessageSendAtUtc = DateTime.MinValue;
+        entryMessageSentThisDuty = false;
+        dependencies.RequestStopVnav();
         commenceClicked = false;
         waitingForStylist = false;
         npcRegisterSubmitted = false;
@@ -214,6 +278,7 @@ internal sealed unsafe class DutyAutomationController
         lastConfirmAttemptUtc = DateTime.MinValue;
         leaveAtUtc = DateTime.MinValue;
         lastLeaveAttemptUtc = DateTime.MinValue;
+        ResetBossPhaseState();
         dependencies.RestoreCombat();
         Status = reason;
         log.Information("Automation stopped: {Reason}", reason);
@@ -291,18 +356,25 @@ internal sealed unsafe class DutyAutomationController
                 npcRegisterSubmitted = false;
                 leaveAtUtc = DateTime.MinValue;
                 commendation.ResetDuty();
+                BeginBossPhaseGate(now, 0, "duty entry");
+                entryMessageSentThisDuty = false;
+                entryMessageSendAtUtc = DateTime.MinValue;
                 Status = activeMode == FarmingMode.NpcSupport
-                    ? "Duty Support run is in progress."
-                    : "The Porta Decumana is in progress.";
+                    ? "Duty Support run entered — waiting for party cutscenes before VNAV."
+                    : "Party duty entered — waiting for party cutscenes before VNAV.";
                 log.Information("Entered The Porta Decumana through {Mode}.",
                     activeMode == FarmingMode.NpcSupport ? "Duty Support" : "Duty Finder");
             }
+
+            UpdateScheduledEntryMessage(now);
 
             if (activeMode == FarmingMode.PartyFinder && !dutyCompleted && commendation.HasCandidates)
                 MarkDutyCompleted("Commendation candidates became available");
 
             if (dutyCompleted)
                 UpdatePostDuty(now);
+            else
+                UpdateBossPhaseApproach(now);
             return;
         }
 
@@ -319,6 +391,7 @@ internal sealed unsafe class DutyAutomationController
             dutyCompleted = false;
             commenceClicked = false;
             npcRegisterSubmitted = false;
+            StopBossApproachAndHoldForNextDuty();
             npcFlowStartedUtc = now;
             lastNpcMenuRequestUtc = DateTime.MinValue;
             lastNpcRegisterAttemptUtc = DateTime.MinValue;
@@ -518,6 +591,10 @@ internal sealed unsafe class DutyAutomationController
 
         dutyCompleted = true;
         leaveAtUtc = DateTime.UtcNow.AddSeconds(ExitDelaySeconds);
+        entryMessageSendAtUtc = DateTime.MinValue;
+        if (activeMode == FarmingMode.PartyFinder)
+            SendConfiguredPartyMessage(CompletionMessageEnabled, CompletionMessage, "duty-completion");
+        StopBossApproachAndHoldForNextDuty();
         Status = AutoLeaveAfterDuty
             ? $"Duty complete — leaving in {ExitDelaySeconds}s."
             : "Duty complete — waiting for manual exit.";
@@ -569,6 +646,406 @@ internal sealed unsafe class DutyAutomationController
         Status = "Game did not accept the leave request — retrying.";
         log.Warning("GameMain.ExecuteCommand(819) failed; duty leave will be retried.");
     }
+
+    private void UpdateBossPhaseApproach(DateTime now)
+    {
+        var partyState = ReadPartyCutsceneState();
+        if (!partyState.IsReady)
+        {
+            if (!TrySuppressBossModForApproach(out var reason))
+            {
+                Stop($"Stopped: could not pause BossMod while party state was unavailable. {reason}");
+                return;
+            }
+
+            Status = "Waiting for the game's party-member cutscene state...";
+            return;
+        }
+
+        partyMemberCount = partyState.PlayerCount;
+        partyMembersInCutscene = partyState.InCutsceneCount;
+        if (condition[ConditionFlag.WatchingCutscene])
+            partyMembersInCutscene = Math.Max(1, partyMembersInCutscene);
+
+        if (partyMembersInCutscene > 0)
+        {
+            if (phaseApproachUnlocked)
+                BeginBossPhaseGate(now, phaseBossTargetId, "party cutscene detected");
+            else
+                lastPartyCutsceneUtc = now;
+
+            if (!TrySuppressBossModForApproach(out var reason))
+            {
+                Stop($"Stopped: could not pause BossMod while party cutscenes were playing. {reason}");
+                return;
+            }
+
+            Status = $"Waiting for party cutscenes: {partyMembersInCutscene}/{partyMemberCount} player(s) still watching.";
+            return;
+        }
+
+        var boss = FindBossCandidate();
+        if (boss == null)
+        {
+            if (!TrySuppressBossModForApproach(out var reason))
+            {
+                Stop($"Stopped: could not pause BossMod while waiting for the Boss. {reason}");
+                return;
+            }
+
+            if (phaseApproachUnlocked)
+            {
+                if (bossMissingSinceUtc == DateTime.MinValue)
+                    bossMissingSinceUtc = now;
+
+                if (now - bossMissingSinceUtc >= TimeSpan.FromSeconds(1.5))
+                    BeginBossPhaseGate(now, 0, "Boss target disappeared");
+            }
+
+            Status = "Waiting for a targetable Boss...";
+            return;
+        }
+
+        bossMissingSinceUtc = DateTime.MinValue;
+        if (phaseBossTargetId != boss.GameObjectId)
+            BeginBossPhaseGate(now, boss.GameObjectId, "new Boss phase target");
+
+        if (!phaseApproachUnlocked)
+        {
+            if (!TrySuppressBossModForApproach(out var reason))
+            {
+                Stop($"Stopped: could not pause BossMod before the VNAV approach. {reason}");
+                return;
+            }
+
+            var minimumWaitComplete = now - phaseWaitStartedUtc >= PhaseMinimumWait;
+            var cutsceneClear = now - lastPartyCutsceneUtc >= CutsceneClearGrace;
+            if (!minimumWaitComplete || !cutsceneClear)
+            {
+                var minimumRemaining = Math.Max(0, (int)Math.Ceiling((PhaseMinimumWait - (now - phaseWaitStartedUtc)).TotalSeconds));
+                var clearRemaining = Math.Max(0, (int)Math.Ceiling((CutsceneClearGrace - (now - lastPartyCutsceneUtc)).TotalSeconds));
+                Status = $"Party cutscenes clear — stabilizing before VNAV (phase wait {minimumRemaining}s, clear {clearRemaining}s).";
+                return;
+            }
+
+            phaseApproachUnlocked = true;
+            if (activeMode == FarmingMode.PartyFinder && !entryMessageSentThisDuty &&
+                entryMessageSendAtUtc == DateTime.MinValue)
+                ScheduleEntryMessage(now);
+
+            log.Information("Party cutscene gate cleared for Boss {Name} (ObjectId {ObjectId}); VNAV approach may begin.",
+                boss.Name.TextValue, boss.GameObjectId);
+        }
+
+        LockBossTarget(boss);
+        UpdateVnavBossApproach(now, boss);
+    }
+
+    private PartyCutsceneState ReadPartyCutsceneState()
+    {
+        var manager = GroupManager.Instance();
+        if (manager == null)
+            return default;
+
+        var group = &manager->MainGroup;
+        var memberCount = Math.Clamp((int)group->MemberCount, 0, 8);
+        if (memberCount == 0)
+            return default;
+
+        var playerCount = 0;
+        var inCutsceneCount = 0;
+        for (var i = 0; i < memberCount; i++)
+        {
+            var member = group->GetPartyMemberByIndex(i);
+            if (member == null || member->ContentId == 0)
+                continue;
+
+            playerCount++;
+            if ((member->Flags & PartyMemberInCutsceneFlag) != 0)
+                inCutsceneCount++;
+        }
+
+        // The local condition is a fallback for the rare frame where the local player has
+        // entered a cutscene but the GroupManager party flag has not updated yet.
+        if (condition[ConditionFlag.WatchingCutscene] && inCutsceneCount == 0)
+            inCutsceneCount = 1;
+
+        return new PartyCutsceneState(playerCount > 0, playerCount, inCutsceneCount);
+    }
+
+    private IBattleNpc? FindBossCandidate()
+    {
+        return objectTable
+            .OfType<IBattleNpc>()
+            .Where(npc =>
+                npc.IsTargetable &&
+                !npc.IsDead &&
+                npc.MaxHp > 0 &&
+                npc.BattleNpcKind is not (
+                    BattleNpcSubKind.BNpcPart or
+                    BattleNpcSubKind.Pet or
+                    BattleNpcSubKind.Buddy or
+                    BattleNpcSubKind.Player or
+                    BattleNpcSubKind.RaceChocobo or
+                    BattleNpcSubKind.LovmMinion or
+                    BattleNpcSubKind.NpcPartyMember))
+            .OrderByDescending(npc => npc.MaxHp)
+            .ThenBy(npc => npc.CurrentDistance)
+            .FirstOrDefault();
+    }
+
+    private void LockBossTarget(IBattleNpc boss)
+    {
+        var bossId = boss.GameObjectId;
+        if (targetManager.Target?.GameObjectId == bossId)
+        {
+            lastForcedBossTargetId = bossId;
+            return;
+        }
+
+        targetManager.Target = boss;
+        if (lastForcedBossTargetId != bossId)
+            log.Information("Boss target lock acquired: {Name} (max HP: {MaxHp}, object ID: {ObjectId}).",
+                boss.Name.TextValue, boss.MaxHp, bossId);
+
+        lastForcedBossTargetId = bossId;
+    }
+
+    private void BeginBossPhaseGate(DateTime now, ulong bossId, string reason)
+    {
+        if (vnav.IsOwnedMovement)
+            vnav.RequestStop();
+
+        phaseBossTargetId = bossId;
+        phaseApproachUnlocked = false;
+        phaseWaitStartedUtc = now;
+        lastPartyCutsceneUtc = now;
+        bossMissingSinceUtc = DateTime.MinValue;
+        lastForcedBossTargetId = 0;
+        ResetVnavApproachState();
+
+        if (!TrySuppressBossModForApproach(out var message))
+        {
+            log.Error("Could not suppress BossMod for phase gate ({Reason}): {Message}", reason, message);
+            Stop($"Stopped: BossMod could not be safely paused for {reason}. {message}");
+            return;
+        }
+
+        log.Information("Started Boss approach gate for {Reason}; target object ID: {ObjectId}.", reason, bossId);
+        Status = $"Waiting for party cutscenes before approaching Boss (phase target {bossId}).";
+    }
+
+    private bool TrySuppressBossModForApproach(out string message)
+    {
+        if (!dependencies.SetVnavMovementSuppressed(true, out message))
+            return false;
+
+        if (!dependencies.SetVnavActionsSuppressed(true, out message))
+            return false;
+
+        return true;
+    }
+
+    private bool TryReleaseBossModToCombat(out string message)
+    {
+        if (!dependencies.SetVnavMovementSuppressed(false, out message))
+            return false;
+
+        if (!dependencies.SetVnavActionsSuppressed(false, out message))
+            return false;
+
+        return true;
+    }
+
+    private void StopBossApproachAndHoldForNextDuty()
+    {
+        if (vnav.IsOwnedMovement)
+            vnav.RequestStop();
+
+        _ = TrySuppressBossModForApproach(out _);
+        ResetBossPhaseState();
+    }
+
+    private void ResetBossPhaseState()
+    {
+        phaseBossTargetId = 0;
+        phaseApproachUnlocked = false;
+        phaseWaitStartedUtc = DateTime.MinValue;
+        lastPartyCutsceneUtc = DateTime.MinValue;
+        bossMissingSinceUtc = DateTime.MinValue;
+        partyMemberCount = 0;
+        partyMembersInCutscene = 0;
+        lastForcedBossTargetId = 0;
+        ResetVnavApproachState();
+    }
+
+    private void ResetVnavApproachState()
+    {
+        vnavApproachTargetId = 0;
+        vnavApproachCompleted = false;
+        vnavNextAttemptUtc = DateTime.MinValue;
+        vnavMoveStartedAtUtc = DateTime.MinValue;
+    }
+
+    private void UpdateVnavBossApproach(DateTime now, IBattleNpc boss)
+    {
+        if (phaseBossTargetId != boss.GameObjectId)
+            return;
+
+        var player = objectTable.LocalPlayer;
+        if (player == null)
+        {
+            Status = "VNAV waiting for local player data";
+            return;
+        }
+
+        var bossId = boss.GameObjectId;
+        if (vnavApproachTargetId != bossId)
+        {
+            if (vnav.IsOwnedMovement)
+            {
+                vnav.RequestStop();
+                if (vnav.IsOwnedMovement)
+                {
+                    Status = "VNAV is stopping the previous route before switching Boss targets.";
+                    return;
+                }
+            }
+
+            vnavApproachTargetId = bossId;
+            vnavApproachCompleted = false;
+            vnavNextAttemptUtc = now;
+            vnavMoveStartedAtUtc = DateTime.MinValue;
+            log.Information("VNAV approach target changed to {Name} (ObjectId {ObjectId}).", boss.Name.TextValue, bossId);
+        }
+
+        var stopRange = Math.Clamp(boss.HitboxRadius + player.HitboxRadius + 1.25f, 3f, 8f);
+        var distance = Vector3.Distance(player.Position, boss.Position);
+
+        if (distance <= stopRange + 0.75f)
+        {
+            if (vnav.IsOwnedMovement)
+            {
+                vnav.RequestStop();
+                if (vnav.IsOwnedMovement)
+                {
+                    Status = "VNAV is stopping at the Boss approach range.";
+                    return;
+                }
+            }
+
+            if (!TryReleaseBossModToCombat(out var releaseMessage))
+            {
+                Status = $"At Boss range, but BossMod combat could not be released: {releaseMessage}";
+                return;
+            }
+
+            vnavApproachCompleted = true;
+            Status = "At Boss approach range — BossMod actions and movement are now enabled.";
+            log.Information("VNAV approach complete for Boss {Name}; BossMod combat control released.", boss.Name.TextValue);
+            return;
+        }
+
+        if (vnavApproachCompleted && distance > stopRange + 2f)
+            vnavApproachCompleted = false;
+        if (vnavApproachCompleted)
+            return;
+
+        if (vnav.IsOwnedMovement && vnav.IsMoving)
+        {
+            Status = $"VNAV approaching Boss ({distance:F1}y away); BossMod actions are paused.";
+            return;
+        }
+
+        if (vnav.IsOwnedMovement && !vnav.IsMoving)
+        {
+            if (vnavMoveStartedAtUtc != DateTime.MinValue && now - vnavMoveStartedAtUtc < TimeSpan.FromSeconds(2))
+            {
+                Status = "VNAV is preparing the Boss route...";
+                return;
+            }
+
+            vnav.ForgetOwnedMovement();
+            vnavNextAttemptUtc = now.AddSeconds(2);
+            log.Warning("VNAV route ended before reaching the Boss; a new path request will be attempted.");
+        }
+
+        if (vnav.IsMoving)
+        {
+            Status = "VNAV is busy with another route; waiting before approaching the Boss.";
+            return;
+        }
+
+        if (now < vnavNextAttemptUtc)
+            return;
+
+        if (!vnav.IsNavmeshReady)
+        {
+            Status = "Waiting for VNAV navmesh to load for this duty.";
+            vnavNextAttemptUtc = now.AddSeconds(1);
+            return;
+        }
+
+        if (!TrySuppressBossModForApproach(out var suppressMessage))
+        {
+            Stop($"Stopped: BossMod could not be paused before VNAV movement. {suppressMessage}");
+            return;
+        }
+
+        if (vnav.TryMoveCloseTo(boss.Position, stopRange, out var moveMessage))
+        {
+            vnavMoveStartedAtUtc = now;
+            Status = $"VNAV navigating to Boss ({distance:F1}y away).";
+            log.Information("Started VNAV approach to Boss {Name}; stop range {Range:F1}y.", boss.Name.TextValue, stopRange);
+        }
+        else
+        {
+            Status = $"VNAV could not start Boss pathfinding: {moveMessage}";
+            log.Warning("VNAV could not start Boss approach: {Reason}", moveMessage);
+            vnavNextAttemptUtc = now.AddSeconds(3);
+        }
+    }
+
+    private void ScheduleEntryMessage(DateTime now)
+    {
+        if (!EntryMessageEnabled || string.IsNullOrWhiteSpace(NormalizeChatText(EntryMessage)))
+        {
+            entryMessageSendAtUtc = DateTime.MinValue;
+            return;
+        }
+
+        var delaySeconds = Random.Shared.Next(1, 4);
+        entryMessageSendAtUtc = now.AddSeconds(delaySeconds);
+        log.Information("Scheduled the duty-entry party message in {Delay}s.", delaySeconds);
+    }
+
+    private void UpdateScheduledEntryMessage(DateTime now)
+    {
+        if (entryMessageSendAtUtc == DateTime.MinValue || now < entryMessageSendAtUtc)
+            return;
+
+        entryMessageSendAtUtc = DateTime.MinValue;
+        entryMessageSentThisDuty = true;
+        SendConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
+    }
+
+    private void SendConfiguredPartyMessage(bool isEnabled, string message, string eventName)
+    {
+        if (!isEnabled)
+            return;
+
+        var normalized = NormalizeChatText(message);
+        if (string.IsNullOrWhiteSpace(normalized))
+            return;
+
+        if (NativeChatSender.TrySendPartyMessage(normalized, log))
+            log.Information("Sent configured party message for {EventName}.", eventName);
+    }
+
+    private static string NormalizeChatText(string value)
+        => (value ?? string.Empty).Replace('\r', ' ').Replace('\n', ' ').Trim();
+
+    private readonly record struct PartyCutsceneState(bool IsReady, int PlayerCount, int InCutsceneCount);
 
     private void QueuePortaDecumana(DateTime now)
     {

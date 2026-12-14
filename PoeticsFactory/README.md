@@ -1,5 +1,14 @@
 # Poetics Factory
 
+## v0.0.6 — phase-aware VNAV approach and party messages
+
+- Waits for party-member cutscene flags to clear before every Boss approach phase.
+- Uses VNAV to approach the current Boss to a hitbox-safe distance, with BossMod movement and actions suppressed during the approach.
+- Restores BossMod movement and actions only after VNAV has stopped inside approach range.
+- Repeats the cutscene gate and VNAV approach when the Boss target changes or another party cutscene is detected.
+- Adds Guildhest Looper's English/Japanese party greeting and completion-message presets.
+
+
 ## v0.0.5 — package metadata consistency fix
 
 - The bundled plugin manifest AssemblyVersion now matches the DLL AssemblyVersion.
@@ -59,7 +68,7 @@ The NPC mode uses the game's Duty Support registration UI for The Porta Decumana
 
 This build does not yet buy Poetics gear, navigate to exchange vendors, or record custom NPC exchange profiles. Stylist only refreshes existing gearsets using items already available to the character; it does not purchase missing gear.
 
-The code is intended as a testing prerelease. CI build/package success is not the same as live-client validation; the NPC registration and Stylist hand-off still need in-game testing.
+The code is intended as a testing prerelease. CI build/package success is not the same as live-client validation; the party cutscene flags, phase transition detection, VNAV-to-BossMod hand-off, NPC registration and Stylist hand-off still need in-game testing.
 
 ## Build from source
 

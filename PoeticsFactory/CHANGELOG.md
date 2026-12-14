@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.6] - 2026-12-15 (Testing)
+
+- Added party-wide cutscene detection using the game's party-member cutscene flag.
+- Added a phase-aware Boss approach gate that waits for party cutscenes and a short stable-clear period.
+- Added VNAV hitbox-safe Boss approach and explicit BossMod movement/action suppression until VNAV reaches the Boss.
+- Repeats the gate and approach when the Boss target changes or another party cutscene begins.
+- Added Guildhest Looper's English/Japanese party entry greeting and completion-message presets.
+- Added vnavmesh stop ticking so a deferred route stop completes after pathfinding finishes.
+
+
 ## [0.0.5] - 2026-12-15 (Testing)
 
 - Fixed the bundled PoeticsFactory.json AssemblyVersion so it matches the compiled plugin DLL.

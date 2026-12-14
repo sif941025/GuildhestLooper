@@ -64,6 +64,10 @@ internal sealed class DependencyMonitor : IDisposable
 
     public bool TryEnableCombat(out string message) => combat.TryEnableForLoop(out message);
     public bool EnsureCombat(out string message) => combat.EnsureLoopModes(out message);
+    public bool SetVnavMovementSuppressed(bool suppressed, out string message) => combat.SetVnavMovementSuppressed(suppressed, out message);
+    public bool SetVnavActionsSuppressed(bool suppressed, out string message) => combat.SetVnavActionsSuppressed(suppressed, out message);
+    public void RequestStopVnav() => vnav.RequestStop();
+    public void TickVnav() => vnav.Tick();
     public void RestoreCombat() => combat.Restore();
 
     public void Dispose()

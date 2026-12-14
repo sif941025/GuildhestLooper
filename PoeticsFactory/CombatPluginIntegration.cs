@@ -25,6 +25,7 @@ internal sealed class CombatPluginIntegration
 
     private readonly Dictionary<string, (string Previous, string Forced)> aiConfigOverrides = new(StringComparer.OrdinalIgnoreCase);
     private bool vnavMovementSuppressed;
+    private bool vnavActionsSuppressed;
     private string? bossModDefaultPreset;
     private string? bossModAiPreset;
     private bool bossModChangedByUs;
@@ -209,11 +210,11 @@ internal sealed class CombatPluginIntegration
         if (!TryForceAiConfig("ForbidMovement", vnavMovementSuppressed, out var movementFound, out message))
             return false;
 
-        var forbidActionsOk = TryForceAiConfig("ForbidActions", false, out var forbidActionsFound, out message);
+        var forbidActionsOk = TryForceAiConfig("ForbidActions", vnavActionsSuppressed, out var forbidActionsFound, out message);
         if (!forbidActionsOk)
             return false;
 
-        var allowActionsOk = TryForceAiConfig("AllowActions", true, out var allowActionsFound, out message);
+        var allowActionsOk = TryForceAiConfig("AllowActions", !vnavActionsSuppressed, out var allowActionsFound, out message);
         if (!allowActionsOk)
             return false;
 
@@ -254,6 +255,33 @@ internal sealed class CombatPluginIntegration
             return false;
         }
 
+        return true;
+    }
+
+    public bool SetVnavActionsSuppressed(bool suppressed, out string message)
+    {
+        message = string.Empty;
+        if (bossModConfiguration?.HasFunction != true)
+        {
+            message = "BossMod AI configuration IPC is unavailable.";
+            return false;
+        }
+
+        var forbidOk = TryForceAiConfig("ForbidActions", suppressed, out var forbidFound, out message);
+        if (!forbidOk)
+            return false;
+
+        var allowOk = TryForceAiConfig("AllowActions", !suppressed, out var allowFound, out message);
+        if (!allowOk)
+            return false;
+
+        if (!forbidFound && !allowFound)
+        {
+            message = "BossMod does not expose ForbidActions or AllowActions; VNAV approach cannot safely delay combat actions.";
+            return false;
+        }
+
+        vnavActionsSuppressed = suppressed;
         return true;
     }
 
@@ -444,6 +472,7 @@ internal sealed class CombatPluginIntegration
 
         aiConfigOverrides.Clear();
         vnavMovementSuppressed = false;
+        vnavActionsSuppressed = false;
     }
 
     private static string? FindAvailablePreset(ICallGateSubscriber<string, string> getPreset, IEnumerable<string> candidates)

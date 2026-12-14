@@ -40,6 +40,7 @@ public sealed class Plugin : IDalamudPlugin
         IDutyState dutyState,
         ISigScanner sigScanner,
         IObjectTable objectTable,
+        ITargetManager targetManager,
         IPartyList partyList)
     {
         this.pluginInterface = pluginInterface;
@@ -62,9 +63,10 @@ public sealed class Plugin : IDalamudPlugin
             configuration.ExitDelaySeconds = 15;
         }
 
-        if (configuration.Version < 3)
+        if (configuration.Version < 4)
         {
-            configuration.Version = 3;
+            // v0.0.6 adds party message settings; keep existing farming and gear options intact.
+            configuration.Version = 4;
             SaveConfiguration();
         }
 
@@ -78,6 +80,8 @@ public sealed class Plugin : IDalamudPlugin
             configuration,
             condition,
             gameGui,
+            objectTable,
+            targetManager,
             clientState,
             log,
             commendation,
@@ -97,7 +101,7 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw += DrawUI;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
-        log.Information("Poetics Factory v0.0.5 loaded. NPC Duty Support, Party Duty Finder, Stylist integration, and live Poetics balance are available.");
+        log.Information("Poetics Factory v0.0.6 loaded. NPC Duty Support, Party Duty Finder, Stylist integration, and live Poetics balance are available.");
     }
 
     private void DrawUI()
@@ -112,6 +116,7 @@ public sealed class Plugin : IDalamudPlugin
 
         poeticsBalance.Update(clientState.IsLoggedIn);
         stylist.Update();
+        dependencies.TickVnav();
         automation.Update();
         windowSystem.Draw();
     }
@@ -122,7 +127,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         try
         {
-            configuration.Version = 3;
+            configuration.Version = 4;
             pluginInterface.SavePluginConfig(configuration);
         }
         catch (Exception ex)

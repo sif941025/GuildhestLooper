@@ -63,7 +63,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "POETICS FACTORY");
         ImGui.SameLine();
-        ImGui.TextDisabled("v0.0.5  |  TESTING");
+        ImGui.TextDisabled("v0.0.6  |  TESTING");
         ImGui.Text("Tomestone farming and exchange manager");
         ImGui.Separator();
     }
@@ -212,6 +212,41 @@ internal sealed class MainWindow : Window
         DrawSection("NPC Duty Support", "Uses the in-game Duty Support menu to register The Porta Decumana with its fixed NPC party.");
         ImGui.TextWrapped("You must be outside a duty and not grouped with other players. The plugin opens the Duty Support list, selects The Porta Decumana, registers for duty, and handles the Commence prompt.");
         ImGui.TextDisabled("Automatic commendation is only applicable to Party Duty Finder runs.");
+
+        ImGui.Spacing();
+        DrawSection("Boss approach sequence", "The plugin waits for every player in the party to leave cutscenes before moving.");
+        ImGui.TextWrapped("BossMod movement and actions stay paused while party cutscenes are active. VNAV then approaches the current Boss to a hitbox-safe range. Only after VNAV stops does BossMod regain movement and combat actions. The same gate runs again for a new Boss phase or another party cutscene.");
+
+        ImGui.Spacing();
+        DrawSection("Party messages", "Optional player-party messages, using the same greeting presets as Guildhest Looper. Sent after the party cutscenes have ended.");
+        var entryEnabled = automation.EntryMessageEnabled;
+        if (ImGui.Checkbox("Send a greeting when entering a duty", ref entryEnabled))
+            automation.EntryMessageEnabled = entryEnabled;
+        var entryMessage = automation.EntryMessage;
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.InputText("Entry message", ref entryMessage, 256))
+            automation.EntryMessage = entryMessage;
+
+        var completionEnabled = automation.CompletionMessageEnabled;
+        if (ImGui.Checkbox("Send a thank-you message when the duty completes", ref completionEnabled))
+            automation.CompletionMessageEnabled = completionEnabled;
+        var completionMessage = automation.CompletionMessage;
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.InputText("Completion message", ref completionMessage, 256))
+            automation.CompletionMessage = completionMessage;
+
+        if (ImGui.Button("Apply English"))
+        {
+            automation.EntryMessage = "Hello! Thanks in advance!";
+            automation.CompletionMessage = "Thanks for the run! Good game, everyone!";
+        }
+        ImGui.SameLine();
+        if (ImGui.Button("Apply Japanese"))
+        {
+            automation.EntryMessage = "よろしくお願いします！";
+            automation.CompletionMessage = "ありがとうございました！お疲れ様でした！";
+        }
+        ImGui.TextDisabled("Messages are sent to party chat with a randomized 1–3 second entry delay.");
     }
 
     private void DrawGearTab()
@@ -280,7 +315,7 @@ internal sealed class MainWindow : Window
         ImGui.BulletText("Inventory-aware purchase quantities and duplicate prevention.");
         ImGui.BulletText("Bounded navigation, NPC interaction and exchange-state verification.");
         ImGui.Spacing();
-        ImGui.TextColored(WarningColor, "Not implemented in v0.0.5");
+        ImGui.TextColored(WarningColor, "Not implemented in v0.0.6");
         ImGui.TextWrapped("This build does not navigate to vendors, interact with NPCs, open exchange windows or purchase items.");
     }
 

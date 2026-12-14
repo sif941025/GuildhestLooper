@@ -7,11 +7,13 @@ internal enum GearPurchaseStrategy { LevelingUpgrade = 0, Collection = 1 }
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 1;
+    public int Version { get; set; } = 2;
     public FarmingMode SelectedFarmingMode { get; set; } = FarmingMode.NpcSupport;
     public bool AutoAcceptDutyPop { get; set; } = true;
     public int RequeueDelaySeconds { get; set; } = 3;
     public bool AutoCommendationEnabled { get; set; } = true;
+    public bool AutoLeaveAfterDuty { get; set; } = true;
+    public int ExitDelaySeconds { get; set; } = 15;
     public int PoeticsPurchaseThreshold { get; set; } = 1900;
     public int PoeticsReserve { get; set; } = 0;
     public GearPurchaseStrategy GearStrategy { get; set; } = GearPurchaseStrategy.LevelingUpgrade;

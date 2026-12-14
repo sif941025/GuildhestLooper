@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.0.2] - 2026-12-15 (Testing)
+
+- Removed the remaining Chinese text from the plugin UI and installer metadata.
+- Added a live current Poetics balance display using CurrencyManager and Poetics item ID 28.
+- Implemented Party Duty Finder queueing for The Porta Decumana (ContentFinderCondition ID 830).
+- Added automatic Duty Finder commence confirmation.
+- Added duty completion handling, configurable delayed exit, and automatic re-queue.
+- Added runtime checks for BossMod/VBM, vnavmesh, and TextAdvance before starting the party loop.
+- Added start/stop controls and /pf start party /pf start npc command behavior.
+- NPC Duty Support automation remains not implemented; /pf start npc reports that limitation.
+
 ## [0.0.1] - 2026-12-15 (Testing)
 
 - Created Poetics Factory as an isolated subproject alongside Guildhest Looper.
@@ -9,5 +20,4 @@
 - Added the /pf command entry point.
 - Added dependency monitoring for BossMod/VBM, vnavmesh, and TextAdvance.
 - Added TextAdvance enable command dispatch when /at becomes available; TextAdvance is not disabled by this plugin.
-- Retained the role-based commendation setting while excluding player-priority targeting and statistics.
-- Farming, gear purchasing, NPC interaction, navigation workflows, and actual command-hook execution remain future implementation work.
+- Retained role-based commendation settings while excluding player-priority targeting and statistics.

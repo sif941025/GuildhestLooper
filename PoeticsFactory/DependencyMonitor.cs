@@ -18,6 +18,7 @@ internal sealed class DependencyMonitor : IDisposable
     public bool VnavReady => vnav.IsAvailable;
     public bool TextAdvanceReady { get; private set; }
     public string TextAdvanceStatus { get; private set; } = "Checking /at command...";
+    public bool AutomationDependenciesReady => BossModReady && VnavReady && TextAdvanceReady;
 
     public DependencyMonitor(IDalamudPluginInterface pluginInterface, ICommandManager commandManager, IPluginLog log)
     {
@@ -44,8 +45,6 @@ internal sealed class DependencyMonitor : IDisposable
         {
             try
             {
-                // Treat TextAdvance as a shared user service. Enable it when available,
-                // and deliberately never disable it on stop or unload.
                 commandManager.ProcessCommand("/at y");
                 textAdvanceEnableRequested = true;
                 TextAdvanceStatus = "Loaded — enable command sent; runtime state is not externally verifiable";
@@ -63,9 +62,12 @@ internal sealed class DependencyMonitor : IDisposable
         }
     }
 
+    public bool TryEnableCombat(out string message) => combat.TryEnableForLoop(out message);
+    public bool EnsureCombat(out string message) => combat.EnsureLoopModes(out message);
+    public void RestoreCombat() => combat.Restore();
+
     public void Dispose()
     {
-        // Do not disable TextAdvance; other automation plugins may rely on it.
         vnav.RequestStop();
         combat.Restore();
     }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
@@ -13,13 +14,22 @@ internal sealed class MainWindow : Window
 
     private readonly PluginConfiguration configuration;
     private readonly DependencyMonitor dependencies;
+    private readonly DutyAutomationController automation;
+    private readonly PoeticsBalanceReader poeticsBalance;
     private readonly Action saveConfiguration;
 
-    public MainWindow(PluginConfiguration configuration, DependencyMonitor dependencies, Action saveConfiguration)
+    public MainWindow(
+        PluginConfiguration configuration,
+        DependencyMonitor dependencies,
+        DutyAutomationController automation,
+        PoeticsBalanceReader poeticsBalance,
+        Action saveConfiguration)
         : base("Poetics Factory")
     {
         this.configuration = configuration;
         this.dependencies = dependencies;
+        this.automation = automation;
+        this.poeticsBalance = poeticsBalance;
         this.saveConfiguration = saveConfiguration;
         Size = new Vector2(760, 760);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -28,6 +38,7 @@ internal sealed class MainWindow : Window
     public override void Draw()
     {
         DrawHeader();
+        DrawPoeticsPanel();
         DrawRuntimePanel();
         DrawDependencyPanel();
 
@@ -42,23 +53,45 @@ internal sealed class MainWindow : Window
         }
 
         ImGui.Separator();
-        ImGui.TextDisabled("Poetics Factory  •  /pf  •  Settings are saved to the Dalamud plugin profile.");
+        ImGui.TextDisabled("Poetics Factory  •  /pf  •  Settings are saved automatically.");
     }
 
     private void DrawHeader()
     {
         ImGui.TextColored(AccentColor, "POETICS FACTORY");
         ImGui.SameLine();
-        ImGui.TextDisabled("v0.0.1  |  TESTING");
-        ImGui.Text("詩學製造機  ·  Tomestone farming and exchange manager");
+        ImGui.TextDisabled("v0.0.2  |  TESTING");
+        ImGui.Text("Tomestone farming and exchange manager");
         ImGui.Separator();
+    }
+
+    private void DrawPoeticsPanel()
+    {
+        ImGui.BeginChild("##PoeticsBalance", new Vector2(0, 64), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("CURRENT ALLAGAN TOMESTONES OF POETICS");
+        var current = poeticsBalance.Current;
+        ImGui.TextColored(AccentColor, current.HasValue
+            ? current.Value.ToString("N0", CultureInfo.InvariantCulture) + " / 2,000"
+            : "Unavailable");
+        ImGui.EndChild();
     }
 
     private void DrawRuntimePanel()
     {
-        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 88), true);
-        ImGui.TextColored(WarningColor, "FOUNDATION BUILD — AUTOMATION NOT ACTIVE");
-        ImGui.TextWrapped("This first build provides the shared UI, saved settings, dependency checks and command entry point. Duty farming, NPC exchange and gear operations are not executed yet.");
+        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 100), true);
+        ImGui.TextColored(automation.IsRunning ? GoodColor : MutedColor,
+            automation.IsRunning ? "AUTOMATION ACTIVE" : "AUTOMATION STOPPED");
+        ImGui.SameLine();
+        if (automation.IsRunning)
+        {
+            if (ImGui.Button("Stop automation", new Vector2(160, 30)))
+                automation.Stop("Stopped by user.");
+        }
+        else if (ImGui.Button("Start selected mode", new Vector2(160, 30)))
+        {
+            automation.Start(configuration.SelectedFarmingMode);
+        }
+        ImGui.TextWrapped(automation.Status);
         ImGui.EndChild();
     }
 
@@ -77,11 +110,11 @@ internal sealed class MainWindow : Window
         ImGui.TextWrapped(dependencies.TextAdvanceStatus);
         ImGui.EndChild();
 
-        if (!dependencies.BossModReady || !dependencies.VnavReady || !dependencies.TextAdvanceReady)
+        if (!dependencies.AutomationDependenciesReady)
         {
             ImGui.Spacing();
             ImGui.TextColored(WarningColor, "Required dependency notice");
-            ImGui.TextWrapped("BossMod/VBM, vnavmesh and TextAdvance are the planned required runtime dependencies. Install, enable and load them before testing the corresponding automation modules.");
+            ImGui.TextWrapped("BossMod/VBM, vnavmesh and TextAdvance must be installed, enabled, and loaded before starting the automation loop.");
         }
     }
 
@@ -104,10 +137,11 @@ internal sealed class MainWindow : Window
     private void DrawOverviewTab()
     {
         ImGui.Spacing();
-        DrawSection("At a glance", "Current project settings and required components.");
+        DrawSection("At a glance", "Current character currency and automation settings.");
+        DrawInfoRow("Current Poetics", poeticsBalance.Display);
         DrawInfoRow("Farming mode", configuration.SelectedFarmingMode == FarmingMode.NpcSupport ? "NPC Duty Support" : "Party Duty Finder");
-        DrawInfoRow("Poetics trigger", $"{configuration.PoeticsPurchaseThreshold:N0} / 2,000");
-        DrawInfoRow("Poetics reserve", configuration.PoeticsReserve.ToString("N0"));
+        DrawInfoRow("Purchase trigger", configuration.PoeticsPurchaseThreshold.ToString("N0", CultureInfo.InvariantCulture) + " / 2,000");
+        DrawInfoRow("Poetics reserve", configuration.PoeticsReserve.ToString("N0", CultureInfo.InvariantCulture));
         DrawInfoRow("Gear strategy", configuration.GearStrategy == GearPurchaseStrategy.LevelingUpgrade ? "Leveling upgrade" : "Collection");
 
         ImGui.Spacing();
@@ -131,7 +165,7 @@ internal sealed class MainWindow : Window
     private void DrawFarmingTab()
     {
         ImGui.Spacing();
-        DrawSection("Farming mode", "Choose which duty-entry model the future farming engine should use.");
+        DrawSection("Farming mode", "Choose how to farm The Porta Decumana.");
         if (ImGui.RadioButton("NPC Duty Support", configuration.SelectedFarmingMode == FarmingMode.NpcSupport))
         {
             configuration.SelectedFarmingMode = FarmingMode.NpcSupport;
@@ -145,37 +179,37 @@ internal sealed class MainWindow : Window
         }
 
         ImGui.Spacing();
-        DrawSection("Duty cycle settings", "These settings are saved now; the duty-cycle engine is not part of v0.0.1.");
-        var autoAccept = configuration.AutoAcceptDutyPop;
-        if (ImGui.Checkbox("Automatically accept Duty Finder confirmation", ref autoAccept))
-        {
-            configuration.AutoAcceptDutyPop = autoAccept;
-            saveConfiguration();
-        }
-        var delay = configuration.RequeueDelaySeconds;
+        DrawSection("Party Duty Finder cycle", "Available in v0.0.2. The selected duty is The Porta Decumana.");
+        var autoAccept = automation.AutoAcceptDutyPop;
+        if (ImGui.Checkbox("Automatically accept the Duty Finder confirmation", ref autoAccept))
+            automation.AutoAcceptDutyPop = autoAccept;
+
+        var autoLeave = automation.AutoLeaveAfterDuty;
+        if (ImGui.Checkbox("Automatically leave after duty completion", ref autoLeave))
+            automation.AutoLeaveAfterDuty = autoLeave;
+
+        var exitDelay = automation.ExitDelaySeconds;
         ImGui.SetNextItemWidth(180);
-        if (ImGui.InputInt("Re-queue delay after duty (seconds)", ref delay))
-        {
-            configuration.RequeueDelaySeconds = Math.Clamp(delay, 1, 120);
-            saveConfiguration();
-        }
+        if (ImGui.InputInt("Leave delay (seconds)", ref exitDelay))
+            automation.ExitDelaySeconds = exitDelay;
+        ImGui.TextDisabled("The countdown begins after the game reports duty completion.");
+
+        var requeueDelay = automation.RequeueDelaySeconds;
+        ImGui.SetNextItemWidth(180);
+        if (ImGui.InputInt("Re-queue delay (seconds)", ref requeueDelay))
+            automation.RequeueDelaySeconds = requeueDelay;
         ImGui.TextDisabled("Minimum 1 second · Maximum 120 seconds.");
 
         ImGui.Spacing();
-        DrawSection("Automatic commendation", "Keep role-based selection only; no player-priority list or player-name targeting.");
-        var autoCommendation = configuration.AutoCommendationEnabled;
-        if (ImGui.Checkbox("Enable role-based automatic commendation", ref autoCommendation))
-        {
-            configuration.AutoCommendationEnabled = autoCommendation;
-            saveConfiguration();
-        }
-        ImGui.TextDisabled("The party-duty integration will select an eligible player by role, then fall back to another eligible party member. Voting is not executed in v0.0.1.");
+        DrawSection("NPC Duty Support", "Not available yet. NPC menu registration and commencement automation are planned for a later test build.");
     }
 
     private void DrawGearTab()
     {
         ImGui.Spacing();
         DrawSection("Poetics management", "The default purchase trigger is 1,900 to reduce the chance of reaching the 2,000 cap.");
+        ImGui.TextDisabled("Current balance: " + poeticsBalance.Display);
+
         var threshold = configuration.PoeticsPurchaseThreshold;
         ImGui.SetNextItemWidth(180);
         if (ImGui.InputInt("Start purchase at Poetics", ref threshold))
@@ -183,6 +217,7 @@ internal sealed class MainWindow : Window
             configuration.PoeticsPurchaseThreshold = Math.Clamp(threshold, 0, 2000);
             saveConfiguration();
         }
+
         var reserve = configuration.PoeticsReserve;
         ImGui.SetNextItemWidth(180);
         if (ImGui.InputInt("Keep this many Poetics in reserve", ref reserve))
@@ -217,7 +252,7 @@ internal sealed class MainWindow : Window
         ImGui.BulletText("Inventory-aware purchase quantities and duplicate prevention.");
         ImGui.BulletText("Bounded navigation, NPC interaction and exchange-state verification.");
         ImGui.Spacing();
-        ImGui.TextColored(WarningColor, "Not implemented in v0.0.1");
+        ImGui.TextColored(WarningColor, "Not implemented in v0.0.2");
         ImGui.TextWrapped("This build does not navigate to vendors, interact with NPCs, open exchange windows or purchase items.");
     }
 
@@ -251,6 +286,6 @@ internal sealed class MainWindow : Window
             configuration.CommandDelaySeconds = Math.Clamp(delay, 0, 120);
             saveConfiguration();
         }
-        ImGui.TextDisabled("Commands are not executed by the v0.0.1 setup build.");
+        ImGui.TextDisabled("Command execution will be enabled when the workflow hand-off module is implemented.");
     }
 }

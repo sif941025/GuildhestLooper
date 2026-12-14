@@ -1,50 +1,48 @@
-# Poetics Factory — 詩學製造機
+# Poetics Factory
 
 A Dalamud plugin project for tomestone farming, gear progression, NPC exchange routes, and configurable workflow hand-offs.
 
-## v0.0.1 — initial testing foundation
+## v0.0.2 — Party Duty Finder loop
 
-This build establishes the plugin identity, UI layout, saved settings, command entry point, and dependency monitoring. It does **not** yet execute duty farming, purchase gear, navigate to vendors, interact with NPCs, or exchange items. Those systems will be added in small testable versions.
+- Live Allagan Tomestones of Poetics balance display.
+- Party Duty Finder automation for The Porta Decumana (ContentFinderCondition ID 830).
+- Duty Finder queueing, commence confirmation, completion detection, delayed exit, and automatic re-queue.
+- English-only plugin UI.
+- NPC Duty Support menu automation is not included in this version.
 
-### Included in v0.0.1
-- UI styled after SIF Shifts' Guildhest Looper: 760×760 window, blue accent, status cards, and tabs.
-- `/pf` command with `status`, `start npc`, `start party`, `stop`, and `help` entry points.
-- Persisted farming-mode, Poetics threshold, reserve, gear strategy, and user command-hook settings.
-- Default Poetics purchase threshold: 1,900.
-- Dependency status checks for original BossMod/VBM, vnavmesh, and TextAdvance.
-- Sends TextAdvance's explicit enable command `/at y` when its command is registered. The plugin does not disable TextAdvance on stop or unload.
-- An in-plugin risk notice and acknowledgement setting.
+## Install
 
-### Planned dependency roles
-- **BossMod/VBM** — combat automation runtime.
-- **vnavmesh** — navigation to bosses and vendor locations.
-- **TextAdvance** — keep supported dialogue/cutscene advancing available during the plugin session.
-- No AutoDuty dependency. Generic, player-entered Dalamud commands will be supported as workflow hooks.
+Use the existing custom plugin repository:
 
-### Install through the existing custom plugin repository
+https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/pluginmaster.json
 
-Use the same repository already used for Guildhest Looper:
+In Dalamud, open /xlsettings → Experimental → Custom Plugin Repositories, then open /xlplugins and enable testing builds.
 
-`https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/pluginmaster.json`
+## Commands
 
-In Dalamud, open `/xlsettings` → Experimental → Custom Plugin Repositories, ensure the URL above is listed, then open `/xlplugins`. Enable testing builds to receive the Poetics Factory prerelease.
+- /pf — open the UI.
+- /pf status — print current Poetics and automation/dependency status.
+- /pf start party — start The Porta Decumana Duty Finder loop.
+- /pf start npc — reserved for future Duty Support automation; not active yet.
+- /pf stop — stop the active loop.
 
-### Build from source
+## Required runtime plugins
 
-Requirements: Windows, .NET 10 SDK, Dalamud SDK 15 development libraries.
+- BossMod/VBM — combat autorotation and AI.
+- vnavmesh — navigation service required by the project.
+- TextAdvance — the plugin sends /at y when the command is available. It deliberately does not disable TextAdvance on stop or unload.
 
-```powershell
-dotnet restore PoeticsFactory/PoeticsFactory.csproj
-dotnet build PoeticsFactory/PoeticsFactory.csproj -c Release
-```
+AutoDuty is not a dependency. User-defined command hooks remain separate from third-party integrations.
 
-### Risk notice
+## Safety and limitations
 
-This is an unofficial third-party plugin. Automated gameplay may violate the game's terms or policies and can lead to account penalties. Users are responsible for deciding whether to use it and for any consequences.
+This is an unofficial third-party plugin. Automated gameplay may violate the game's rules or policies and may result in account penalties. Use is at the user's own risk.
 
-## Development principles
+v0.0.2 implements the Party Duty Finder queue cycle only. The controller pauses if the duty ends without a completion signal, and will not attempt to re-queue after an unexpected exit. Cutscene synchronization across other party members is not yet implemented. NPC Duty Support navigation, equipment purchasing/equipping, and NPC exchange profiles remain in development.
 
-- Item, currency, NPC, territory, and job identification use stable game data IDs rather than localized names.
-- The role-based automatic commendation feature is retained; player-priority lists, name targeting, and commendation statistics are intentionally excluded.
-- Exchange profiles will support both built-in presets and player-recorded NPC routes with multiple Item IDs and requested quantities.
-- All external command hooks are user-provided text; the core plugin does not reference third-party plugin assemblies.
+## Build from source
+
+Requirements: Windows, .NET 10 SDK, and Dalamud SDK 15 development libraries.
+
+    dotnet restore PoeticsFactory/PoeticsFactory.csproj
+    dotnet build PoeticsFactory/PoeticsFactory.csproj -c Release

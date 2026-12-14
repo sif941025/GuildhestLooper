@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "詩學製造機 — tomestone farming and gear exchange manager.",
-    "Description": "Early testing foundation. v0.0.1 provides a Guildhest Looper-style UI, saved settings, /pf commands and dependency checks. Duty farming, gear purchasing and NPC exchange automation are not implemented yet. Unofficial third-party automation; use at your own risk.",
-    "Changelog": "v0.0.1: Initial testing foundation with UI, configuration, dependency checks and /pf command entry point.",
+    "Punchline": "Tomestone farming and gear exchange manager.",
+    "Description": "Live Poetics balance and automated Party Duty Finder queue/accept/leave/requeue for The Porta Decumana. NPC Duty Support and automated exchange remain in development.",
+    "Changelog": "v0.0.2: Live Poetics balance and Party Duty Finder automation for The Porta Decumana.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.1.0",
-    "TestingAssemblyVersion": "0.0.1.0",
+    "AssemblyVersion": "0.0.2.0",
+    "TestingAssemblyVersion": "0.0.2.0",
     "IsTestingExclusive": true,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
-    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.1/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.1/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.1/poetics-factory-latest.zip",
+    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.2/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.2/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/poetics-v0.0.2/poetics-factory-latest.zip",
     "LastUpdate": 1797292800,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.1: Initial test build. UI/configuration/dependency checks only; no farming or exchange execution yet."
+    "TestingChangelog": "v0.0.2: Live Poetics counter and Party Duty Finder queue cycle for The Porta Decumana. NPC Duty Support automation remains in development."
   }
 ]

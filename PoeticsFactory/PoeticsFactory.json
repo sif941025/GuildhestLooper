@@ -2,11 +2,11 @@
   "Author": "SIF Shifts",
   "Name": "Poetics Factory",
   "InternalName": "PoeticsFactory",
-  "AssemblyVersion": "0.0.1.0",
-  "Description": "Poetics farming and exchange workflow foundation. Version 0.0.1 provides the initial UI, settings, dependency checks, and command entry point; farming and exchange automation are developed incrementally.",
+  "AssemblyVersion": "0.0.2.0",
+  "Description": "Live Poetics balance and automated Party Duty Finder queue/accept/leave/requeue for The Porta Decumana. NPC Duty Support and automated exchange remain in development.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
-  "Punchline": "詩學製造機 — tomestone farming and gear exchange manager.",
+  "Punchline": "Tomestone farming and gear exchange manager.",
   "Tags": ["utility", "duty"]
 }

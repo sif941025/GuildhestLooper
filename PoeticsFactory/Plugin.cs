@@ -1,4 +1,6 @@
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.Command;
+using Dalamud.Game.DutyState;
 using Dalamud.Game.Text;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
@@ -13,30 +15,63 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ICommandManager commandManager;
     private readonly IChatGui chatGui;
     private readonly IPluginLog log;
+    private readonly IDutyState dutyState;
+    private readonly IClientState clientState;
     private readonly WindowSystem windowSystem = new("PoeticsFactory");
     private readonly PluginConfiguration configuration;
     private readonly DependencyMonitor dependencies;
+    private readonly PoeticsBalanceReader poeticsBalance;
+    private readonly DutyAutomationController automation;
     private readonly MainWindow mainWindow;
     private DateTime nextDependencyRefreshUtc = DateTime.MinValue;
 
     public string Name => "Poetics Factory";
 
-    public Plugin(IDalamudPluginInterface pluginInterface, ICommandManager commandManager, IChatGui chatGui, IPluginLog log)
+    public Plugin(
+        IDalamudPluginInterface pluginInterface,
+        ICommandManager commandManager,
+        IChatGui chatGui,
+        IPluginLog log,
+        ICondition condition,
+        IGameGui gameGui,
+        IClientState clientState,
+        IDutyState dutyState)
     {
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
         this.chatGui = chatGui;
         this.log = log;
+        this.clientState = clientState;
+        this.dutyState = dutyState;
 
         configuration = pluginInterface.GetPluginConfig() as PluginConfiguration ?? new PluginConfiguration();
         configuration.PoeticsPurchaseThreshold = Math.Clamp(configuration.PoeticsPurchaseThreshold, 0, 2000);
         configuration.PoeticsReserve = Math.Clamp(configuration.PoeticsReserve, 0, 2000);
         configuration.RequeueDelaySeconds = Math.Clamp(configuration.RequeueDelaySeconds, 1, 120);
+        configuration.ExitDelaySeconds = Math.Clamp(configuration.ExitDelaySeconds, 0, 300);
         configuration.CommandDelaySeconds = Math.Clamp(configuration.CommandDelaySeconds, 0, 120);
+
+        if (configuration.Version < 2)
+        {
+            configuration.AutoLeaveAfterDuty = true;
+            configuration.ExitDelaySeconds = 15;
+            configuration.Version = 2;
+            SaveConfiguration();
+        }
 
         dependencies = new DependencyMonitor(pluginInterface, commandManager, log);
         dependencies.Refresh();
-        mainWindow = new MainWindow(configuration, dependencies, SaveConfiguration);
+        poeticsBalance = new PoeticsBalanceReader(log);
+        automation = new DutyAutomationController(
+            dependencies,
+            configuration,
+            condition,
+            gameGui,
+            clientState,
+            log,
+            SaveConfiguration);
+
+        mainWindow = new MainWindow(configuration, dependencies, automation, poeticsBalance, SaveConfiguration);
         windowSystem.AddWindow(mainWindow);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -44,10 +79,11 @@ public sealed class Plugin : IDalamudPlugin
             HelpMessage = "Poetics Factory: /pf, /pf status, /pf start npc, /pf start party, /pf stop, /pf help"
         });
 
+        dutyState.DutyCompleted += OnDutyCompleted;
         pluginInterface.UiBuilder.Draw += DrawUI;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
-        log.Information("Poetics Factory v0.0.1 loaded. This is a setup build; duty automation is not active.");
+        log.Information("Poetics Factory v0.0.2 loaded. Party Duty Finder automation and live Poetics balance are available.");
     }
 
     private void DrawUI()
@@ -58,6 +94,9 @@ public sealed class Plugin : IDalamudPlugin
             dependencies.Refresh();
             nextDependencyRefreshUtc = now.AddSeconds(3);
         }
+
+        poeticsBalance.Update(clientState.IsLoggedIn);
+        automation.Update();
         windowSystem.Draw();
     }
 
@@ -65,7 +104,11 @@ public sealed class Plugin : IDalamudPlugin
 
     private void SaveConfiguration()
     {
-        try { pluginInterface.SavePluginConfig(configuration); }
+        try
+        {
+            configuration.Version = 2;
+            pluginInterface.SavePluginConfig(configuration);
+        }
         catch (Exception ex)
         {
             log.Error(ex, "Failed to save Poetics Factory configuration.");
@@ -89,7 +132,8 @@ public sealed class Plugin : IDalamudPlugin
                 break;
             case "status":
                 dependencies.Refresh();
-                Print($"v0.0.1 setup build — BossMod: {dependencies.BossModStatus}; vnavmesh: {dependencies.VnavStatus}; TextAdvance: {dependencies.TextAdvanceStatus}");
+                poeticsBalance.Update(clientState.IsLoggedIn, force: true);
+                Print($"Poetics: {poeticsBalance.Display}; Automation: {automation.Status}; BossMod: {dependencies.BossModStatus}; vnavmesh: {dependencies.VnavStatus}; TextAdvance: {dependencies.TextAdvanceStatus}");
                 break;
             case "start":
                 if (parts.Length < 2 ||
@@ -99,14 +143,16 @@ public sealed class Plugin : IDalamudPlugin
                     Print("Usage: /pf start npc  OR  /pf start party");
                     return;
                 }
+
                 configuration.SelectedFarmingMode = parts[1].Equals("npc", StringComparison.OrdinalIgnoreCase)
                     ? FarmingMode.NpcSupport : FarmingMode.PartyFinder;
                 SaveConfiguration();
-                Print($"Selected {(configuration.SelectedFarmingMode == FarmingMode.NpcSupport ? "NPC Support" : "Party Finder")} mode. v0.0.1 does not start duty automation yet.");
+                automation.Start(configuration.SelectedFarmingMode);
                 OpenMainUi();
                 break;
             case "stop":
-                Print("No farming workflow is active in v0.0.1. Nothing needs to be stopped.");
+                automation.Stop("Stopped by user.");
+                Print("Automation stopped.");
                 break;
             case "gear":
             case "exchange":
@@ -118,18 +164,28 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
+    private void OnDutyCompleted(IDutyStateEventArgs args) => automation.OnDutyCompleted();
+
     private void Print(string message)
     {
-        try { chatGui.Print(new XivChatEntry { Type = XivChatType.Echo, Message = message }); }
-        catch (Exception ex) { log.Debug(ex, "Could not print a Poetics Factory Echo message."); }
+        try
+        {
+            chatGui.Print(new XivChatEntry { Type = XivChatType.Echo, Message = message });
+        }
+        catch (Exception ex)
+        {
+            log.Debug(ex, "Could not print a Poetics Factory Echo message.");
+        }
     }
 
     public void Dispose()
     {
+        dutyState.DutyCompleted -= OnDutyCompleted;
         pluginInterface.UiBuilder.Draw -= DrawUI;
         pluginInterface.UiBuilder.OpenMainUi -= OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi -= OpenMainUi;
         commandManager.RemoveHandler(CommandName);
+        automation.Stop("Plugin unloaded.");
         dependencies.Dispose();
         log.Information("Poetics Factory unloaded.");
     }

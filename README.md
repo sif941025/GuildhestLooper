@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Stable version:** `v1.1.2` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Stable version:** `v1.1.3` · **Testing version:** `v1.2.0` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -22,6 +22,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
 - Uses Dalamud Echo chat notifications for commendation results.
 - Defers and retries configuration saves when the shared Dalamud SQLite database is temporarily locked by another client.
+- Keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod/RSR are ready.
 
 ## Requirements
 
@@ -32,7 +33,6 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - .NET 10 SDK and Dalamud SDK to build from source.
 
 Plugins must be enabled and loaded; merely installed is not sufficient.
-
 
 ## Install in Dalamud (custom repository)
 
@@ -46,9 +46,11 @@ Repository URL:
 4. Save the settings, then open the plugin installer with `/xlplugins`.
 5. Search for **Guildhest Looper** and install it.
 
-BossMod and Rotation Solver Reborn (RSR) must also be installed, enabled, and loaded. This custom repository serves the install/update package from the latest GitHub Release.
+BossMod and Rotation Solver Reborn (RSR) must also be installed, enabled, and loaded. The custom repository serves the stable install/update package from the latest GitHub Release.
 
-Maintainers: run the **Build and publish Dalamud plugin** workflow from the repository's **Actions** tab after adding or updating stable source code. The workflow builds the DLL, packages the DLL and manifest as `latest.zip`, and publishes a GitHub Release. Update `AssemblyVersion` and `LastUpdate` in `pluginmaster.json` for each new plugin version so existing users receive updates.
+### Testing builds
+
+The `testing` branch publishes prerelease builds separately from the stable `main` branch. To receive v1.2.0 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
 
 ## Build from source
 
@@ -65,7 +67,7 @@ Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, comme
 
 ## Version history
 
-See [CHANGELOG.md](CHANGELOG.md) and [v1.0.2 release notes](RELEASE_NOTES_v1.0.2.md).
+See [CHANGELOG.md](CHANGELOG.md) and the release notes in the repository.
 
 ## License
 
@@ -88,6 +90,7 @@ Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排�
 - 啟動循環時啟用 BossMod `VBM Default` 預設，必要時打開 BossMod AI，並在 RSR 未啟用時切換至 `AutoDuty` / `Nearest`。
 - 必要整合不可用時阻止循環啟動；停止時嘗試還原由插件變更的狀態。
 - 透過遊戲 Echo 頻道回報推薦結果。
+- 登出或斷線時保留循環啟用狀態，並在同一角色重新登入、遊戲載入及 BossMod/RSR 就緒後恢復。
 
 ### 編譯
 

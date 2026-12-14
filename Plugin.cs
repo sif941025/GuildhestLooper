@@ -29,6 +29,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly ICommandManager commandManager;
     private readonly IDutyState dutyState;
+    private readonly IClientState clientState;
     private readonly IPluginLog log;
     private readonly WindowSystem windowSystem = new("GuildhestLooper");
     private readonly DutyLoopController controller;
@@ -61,6 +62,7 @@ public sealed class Plugin : IDalamudPlugin
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
         this.dutyState = dutyState;
+        this.clientState = clientState;
         this.log = log;
 
         var configuration = pluginInterface.GetPluginConfig() as PluginConfiguration ?? new PluginConfiguration();
@@ -93,6 +95,8 @@ public sealed class Plugin : IDalamudPlugin
         });
 
         dutyState.DutyCompleted += OnDutyCompleted;
+        clientState.Login += OnClientLogin;
+        clientState.Logout += OnClientLogout;
         pluginInterface.UiBuilder.Draw += DrawUI;
         pluginInterface.UiBuilder.OpenMainUi += OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi += OpenMainUi;
@@ -179,6 +183,8 @@ public sealed class Plugin : IDalamudPlugin
     private void OnCommand(string command, string args) => mainWindow.IsOpen = !mainWindow.IsOpen;
     private void OpenMainUi() => mainWindow.IsOpen = true;
     private void OnDutyCompleted(IDutyStateEventArgs args) => controller.OnDutyCompleted();
+    private void OnClientLogin() => controller.OnClientLogin();
+    private void OnClientLogout(int type, int code) => controller.OnClientLogout(type, code);
 
     private void DrawUI()
     {
@@ -193,6 +199,8 @@ public sealed class Plugin : IDalamudPlugin
         FlushConfigurationSave(force: true);
         configurationSaveMutex.Dispose();
         dutyState.DutyCompleted -= OnDutyCompleted;
+        clientState.Login -= OnClientLogin;
+        clientState.Logout -= OnClientLogout;
         pluginInterface.UiBuilder.Draw -= DrawUI;
         pluginInterface.UiBuilder.OpenMainUi -= OpenMainUi;
         pluginInterface.UiBuilder.OpenConfigUi -= OpenMainUi;
@@ -215,6 +223,7 @@ internal sealed class DutyLoopController
     private readonly Func<string, bool> sendPartyMessage;
     private readonly PluginConfiguration configuration;
     private readonly Action saveConfiguration;
+    private readonly IClientState clientState;
 
     private CharacterStatistics? currentCharacterStatistics;
     private ulong currentContentId;
@@ -231,6 +240,12 @@ internal sealed class DutyLoopController
     private bool dutyCompletionReported;
     private bool leaveDutyRequested;
     private DateTime nextCombatPluginCheckUtc = DateTime.MinValue;
+    private bool waitingForLogin;
+    private bool resumeAfterLoginPending;
+    private DateTime logoutStartedAtUtc = DateTime.MinValue;
+    private DateTime nextResumeAttemptUtc = DateTime.MinValue;
+    private DateTime lastResumeWarningUtc = DateTime.MinValue;
+    private ulong logoutContentId;
 
     public bool Enabled { get; private set; }
     public bool AutoRunEnabled
@@ -331,6 +346,7 @@ internal sealed class DutyLoopController
         this.objectTable = objectTable;
         this.gameGui = gameGui;
         this.log = log;
+        this.clientState = clientState;
         this.sendPartyMessage = sendPartyMessage;
         this.configuration = configuration;
         this.saveConfiguration = saveConfiguration;
@@ -351,6 +367,11 @@ internal sealed class DutyLoopController
             lastConfirmAttemptUtc = DateTime.MinValue;
             lastLeaveAttemptUtc = DateTime.MinValue;
             confirmClickedForCurrentPop = false;
+            waitingForLogin = false;
+            resumeAfterLoginPending = false;
+            logoutStartedAtUtc = DateTime.MinValue;
+            logoutContentId = 0;
+            nextResumeAttemptUtc = DateTime.MinValue;
             Status = "Stopped";
             if (wasEnabled)
                 log.Information("Guildhest Looper stopped.");
@@ -359,6 +380,17 @@ internal sealed class DutyLoopController
 
         if (Enabled)
             return;
+
+        if (!clientState.IsLoggedIn)
+        {
+            Enabled = true;
+            waitingForLogin = true;
+            logoutStartedAtUtc = DateTime.UtcNow;
+            logoutContentId = currentContentId;
+            Status = "Enabled — waiting for character login";
+            log.Information("Guildhest Looper enabled while logged out; it will initialize after the character logs in.");
+            return;
+        }
 
         if (!combatPlugins.TryEnableForLoop(out var activationMessage))
         {
@@ -389,12 +421,166 @@ internal sealed class DutyLoopController
 
     public void OnDutyCompleted()
     {
-        if (!Enabled)
+        if (!Enabled || waitingForLogin || !clientState.IsLoggedIn)
             return;
 
         dutyCompletionReported = true;
         StartPostDutyAutomation(DateTime.UtcNow);
         log.Information("Dalamud reported that the duty was completed.");
+    }
+
+    public unsafe void OnClientLogout(int type, int code)
+    {
+        if (!Enabled || waitingForLogin)
+            return;
+
+        waitingForLogin = true;
+        resumeAfterLoginPending = false;
+        logoutStartedAtUtc = DateTime.UtcNow;
+        logoutContentId = currentContentId;
+
+        // Capture the identity at the logout boundary rather than relying only on the previous UI tick.
+        var playerState = PlayerState.Instance();
+        if (playerState != null && playerState->IsLoaded && playerState->ContentId != 0)
+            logoutContentId = playerState->ContentId;
+        nextResumeAttemptUtc = DateTime.MinValue;
+        Status = "Logged out / disconnected — waiting for the same character to reconnect";
+        log.Information("Paused the duty loop for character logout. Type: {Type}; code: {Code}; content ID: {ContentId:X16}. The loop remains enabled and will resume after login.", type, code, logoutContentId);
+    }
+
+    public void OnClientLogin()
+    {
+        if (!Enabled || !waitingForLogin)
+            return;
+
+        var now = DateTime.UtcNow;
+        var pausedDuration = logoutStartedAtUtc == DateTime.MinValue ? TimeSpan.Zero : now - logoutStartedAtUtc;
+        ShiftDeadline(ref lastQueueRequestUtc, pausedDuration);
+        ShiftDeadline(ref requeueAtUtc, pausedDuration);
+        ShiftDeadline(ref dutyEnteredAtUtc, pausedDuration);
+        ShiftDeadline(ref lastConfirmAttemptUtc, pausedDuration);
+        ShiftDeadline(ref leaveDutyAtUtc, pausedDuration);
+        ShiftDeadline(ref lastLeaveAttemptUtc, pausedDuration);
+        ShiftDeadline(ref nextCombatPluginCheckUtc, pausedDuration);
+
+        waitingForLogin = false;
+        resumeAfterLoginPending = true;
+        nextResumeAttemptUtc = now.AddSeconds(1);
+        lastResumeWarningUtc = DateTime.MinValue;
+        Status = "Reconnected — waiting for character data and combat plugins";
+        log.Information("Character login detected after {PauseSeconds:F1}s. Guildhest Looper will resume after the game and combat plugins are ready.", pausedDuration.TotalSeconds);
+    }
+
+    private static void ShiftDeadline(ref DateTime deadline, TimeSpan duration)
+    {
+        if (deadline != DateTime.MinValue && duration > TimeSpan.Zero)
+            deadline = deadline.Add(duration);
+    }
+
+    private unsafe bool TryResumeAfterLogin(DateTime now)
+    {
+        if (!resumeAfterLoginPending || !clientState.IsLoggedIn)
+            return false;
+
+        if (now < nextResumeAttemptUtc)
+            return false;
+
+        var playerState = PlayerState.Instance();
+        if (objectTable.LocalPlayer == null || playerState == null || !playerState->IsLoaded || playerState->ContentId == 0)
+        {
+            Status = "Reconnected — waiting for the local character to finish loading";
+            nextResumeAttemptUtc = now.AddSeconds(1);
+            return false;
+        }
+
+        var contentId = playerState->ContentId;
+        if (logoutContentId != 0 && contentId != logoutContentId)
+        {
+            log.Warning("Automatic resume cancelled because a different character logged in. Previous content ID: {PreviousContentId:X16}; current content ID: {CurrentContentId:X16}.", logoutContentId, contentId);
+            SetEnabled(false);
+            Status = "Stopped — a different character logged in; enable the loop manually if desired";
+            return false;
+        }
+
+        if (condition[ConditionFlag.BetweenAreas])
+        {
+            Status = "Reconnected — waiting for area loading";
+            nextResumeAttemptUtc = now.AddSeconds(1);
+            return false;
+        }
+
+        if (!combatPlugins.TryEnableForLoop(out var activationMessage))
+        {
+            Status = $"Reconnected — waiting for BossMod / RSR: {activationMessage}";
+            nextResumeAttemptUtc = now.AddSeconds(3);
+            if (lastResumeWarningUtc == DateTime.MinValue || now - lastResumeWarningUtc >= TimeSpan.FromSeconds(15))
+            {
+                log.Warning("Automatic resume is waiting for combat plugin integrations: {Reason}", activationMessage);
+                lastResumeWarningUtc = now;
+            }
+            return false;
+        }
+
+        var contentsFinder = ContentsFinder.Instance();
+        var queueState = contentsFinder == null ? ContentsFinderQueueState.None : contentsFinder->QueueInfo.QueueState;
+        var inDuty = condition[ConditionFlag.BoundByDuty] || queueState == ContentsFinderQueueState.InContent;
+
+        if (wasInDuty && !inDuty)
+        {
+            // Do not count a disconnected/abandoned duty as completed. The server may have removed the character from it.
+            wasInDuty = false;
+            dutyEnteredAtUtc = DateTime.MinValue;
+            autoRunTriggered = false;
+            rewardScreenSeen = false;
+            dutyCompletionReported = false;
+            leaveDutyRequested = false;
+            leaveDutyAtUtc = DateTime.MinValue;
+            commendation.ResetDuty();
+            requeueAtUtc = now.AddSeconds(RequeueDelaySeconds);
+            lastQueueRequestUtc = DateTime.MinValue;
+            confirmClickedForCurrentPop = false;
+            Status = $"Reconnected — previous duty was not restored; re-queueing in {RequeueDelaySeconds}s";
+            log.Warning("The previous duty was not active after reconnect. It was not counted as completed; the queue loop will continue.");
+        }
+        else if (!wasInDuty && inDuty)
+        {
+            // The character reappeared inside a duty. Adopt the state without sending a duplicate entry greeting.
+            wasInDuty = true;
+            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
+            autoRunTriggered = false;
+            rewardScreenSeen = false;
+            dutyCompletionReported = false;
+            leaveDutyRequested = false;
+            leaveDutyAtUtc = DateTime.MinValue;
+            commendation.ResetDuty();
+            Status = "Reconnected inside a duty — resuming";
+            log.Information("The character reconnected inside a duty; the plugin adopted the current duty state without sending a duplicate greeting.");
+        }
+        else if (!wasInDuty && !inDuty)
+        {
+            var queueStillActive = queueState is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Accepted
+                || condition[ConditionFlag.InDutyQueue];
+            if (!queueStillActive)
+            {
+                lastQueueRequestUtc = DateTime.MinValue;
+                requeueAtUtc = now.AddSeconds(3);
+            }
+            Status = "Reconnected — resuming the duty queue";
+        }
+        else
+        {
+            // Auto-run can stop when the game reconnects even though we were already inside the duty.
+            // Re-check it immediately; UpdateAutoRun will leave it alone if it is still active.
+            autoRunTriggered = false;
+            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
+            Status = "Reconnected — resumed the active duty";
+        }
+
+        resumeAfterLoginPending = false;
+        nextResumeAttemptUtc = DateTime.MinValue;
+        nextCombatPluginCheckUtc = now.AddSeconds(3);
+        log.Information("Guildhest Looper resumed after reconnect. In duty: {InDuty}; queue state: {QueueState}.", inDuty, queueState);
+        return true;
     }
 
     private static string NormalizeChatText(string value)
@@ -435,8 +621,30 @@ internal sealed class DutyLoopController
 
     public unsafe void Update()
     {
-        UpdateCharacterStatistics();
         var now = DateTime.UtcNow;
+
+        if (!clientState.IsLoggedIn)
+        {
+            if (Enabled && !waitingForLogin)
+                OnClientLogout(0, 0);
+            return;
+        }
+
+        // Fallback for a missed Login notification: only resume after the actual character data is ready.
+        if (waitingForLogin)
+        {
+            var loginPlayerState = PlayerState.Instance();
+            if (objectTable.LocalPlayer != null && loginPlayerState != null &&
+                loginPlayerState->IsLoaded && loginPlayerState->ContentId != 0)
+            {
+                OnClientLogin();
+            }
+        }
+
+        if (resumeAfterLoginPending && !TryResumeAfterLogin(now))
+            return;
+
+        UpdateCharacterStatistics();
         if (!Enabled)
         {
             if (now >= nextCombatPluginCheckUtc)
@@ -1142,6 +1350,7 @@ internal sealed class MainWindow : Window
         else
         {
             ImGui.TextDisabled("The loop enables BossMod AI, activates its default preset, and enables RSR AutoDuty mode when needed.");
+        ImGui.TextDisabled("When logged out or disconnected, the loop stays enabled and resumes after the same character reconnects. BossMod and RSR are rechecked before automation resumes.");
         }
         ImGui.Separator();
 

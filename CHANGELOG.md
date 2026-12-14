@@ -1,7 +1,16 @@
+## [1.1.3] - 2026-12-14
+
+- Promoted the reconnect-recovery testing build to stable.
+- Keeps the duty loop enabled but paused while the character is logged out or disconnected.
+- Resumes only after the same character Content ID reconnects, local player data finishes loading, and BossMod/RSR integrations can be activated.
+- Preserves duty/requeue timers during the disconnected period and avoids counting a disconnected duty as completed.
+- Stops automatic resume if a different character logs in.
+- Uses the refreshed jsDelivr-hosted icon URL to avoid reusing the previous raw-host URL/cache entry.
+
 ## [1.1.2] - 2026-12-13
 
 - Fixed the missing Dalamud installer icon by including `IconUrl` in the packaged plugin manifest, project metadata, and custom repository entry.
-- Reused the verified 512×512 PNG icon and changed its URL to a versioned path to avoid stale image cache entries.
+- Reused the verified 512×512 PNG and changed its URL to a versioned path to avoid stale image cache entries.
 - No gameplay or automation behavior changed.
 
 ## [1.1.1] - 2026-12-13
@@ -11,14 +20,12 @@
 - Added retry with exponential backoff when Dalamud's shared SQLite database is busy or locked.
 - Prevented transient configuration-storage exceptions from escaping the UI update loop; unsaved changes remain queued for retry.
 
-## [1.1.0] - 2026-12-13 (Testing)
+## [1.1.0] - 2026-12-13
 
 - Added optional, configurable party-channel greeting on duty entry.
 - Added optional, configurable party-channel thank-you message when duty completion is detected.
 - Added separate enable switches and saved text fields for both messages.
 - Added UTF-8 length and newline checks before submitting configured messages to the game chat box.
-
-# Changelog
 
 ## [1.0.2] - 2026-12-13
 

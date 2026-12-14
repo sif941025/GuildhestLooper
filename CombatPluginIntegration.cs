@@ -50,7 +50,6 @@ internal sealed class CombatPluginIntegration
     public bool RefreshStatus()
     {
         BossModReady = DetectBossMod();
-        DependenciesReady = BossModReady;
 
         if (!BossModReady)
         {

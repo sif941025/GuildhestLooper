@@ -1,7 +1,37 @@
-## [1.1.3] - 2026-12-14
+## [1.2.3] - 2026-12-14 (Testing)
 
-- Promoted the reconnect-recovery testing build to stable.
-- Keeps the duty loop enabled but paused while the character is logged out or disconnected.
+- Statistics now count only commendations received while Guildhest Looper is enabled and the character is inside a duty.
+- Renamed the received-commendations metric to make its plugin-only scope explicit.
+- Replaced the previous given-commendations statistic with average commendations received per completed duty.
+- Reset the old global commendation total on migration because it included commendations earned outside the plugin and cannot be accurately separated retroactively.
+
+## [1.2.2] - 2026-12-14 (Testing)
+
+- Correctly integrated the UI layout fixes, ordered multi-player commendation priority list, English/Japanese party-message presets, and per-duty commendation statistics into the actual plugin source and release package.
+- Updated the in-window version label to v1.2.2 for easy confirmation of the installed build.
+
+## [1.2.1] - 2026-12-14 (Testing)
+
+- Fixed the BossMod/RSR status cards so their text is fully visible without unnecessary scrollbars.
+- Fixed Overview label/value alignment to prevent text overlap.
+- Replaced the single preferred commendation target with an editable, ordered list of up to seven players; the first eligible listed player is selected.
+- Preserved role-based fallback when no priority-list player is eligible: DPS → DPS, tanks → healers, healers → tanks; selects another eligible player if that role is unavailable.
+- Added one-click English and Japanese presets for both entry and completion party messages; both fields remain fully editable.
+- Added per-character total commendations given by the plugin and average commendations given per completed duty.
+- Migrated the previous single preferred target into the new priority list.
+
+## [1.2.0] - 2026-12-14 (Testing)
+
+- Redesigned the plugin window with Overview, Automation, Commendation, Messages, and Statistics tabs.
+- Added a prominent loop state/start-stop panel and clearer BossMod/RSR status cards.
+- Grouped related settings and improved visual hierarchy.
+- Changed the default re-queue delay from 15 seconds to 3 seconds; the configurable range remains 3–120 seconds.
+- Migrated existing profiles that still use the old 15-second default to 3 seconds while preserving other custom delay values.
+
+## [1.1.3] - 2026-12-14 (Testing)
+
+- Added explicit Dalamud client Login/Logout lifecycle handling.
+- Keeps the loop enabled but paused while the character is logged out or disconnected.
 - Resumes only after the same character Content ID reconnects, local player data finishes loading, and BossMod/RSR integrations can be activated.
 - Preserves duty/requeue timers during the disconnected period and avoids counting a disconnected duty as completed.
 - Stops automatic resume if a different character logs in.
@@ -10,7 +40,7 @@
 ## [1.1.2] - 2026-12-13
 
 - Fixed the missing Dalamud installer icon by including `IconUrl` in the packaged plugin manifest, project metadata, and custom repository entry.
-- Reused the verified 512×512 PNG and changed its URL to a versioned path to avoid stale image cache entries.
+- Reused the verified 512×512 PNG icon and changed its URL to a versioned path to avoid stale image cache entries.
 - No gameplay or automation behavior changed.
 
 ## [1.1.1] - 2026-12-13
@@ -20,12 +50,14 @@
 - Added retry with exponential backoff when Dalamud's shared SQLite database is busy or locked.
 - Prevented transient configuration-storage exceptions from escaping the UI update loop; unsaved changes remain queued for retry.
 
-## [1.1.0] - 2026-12-13
+## [1.1.0] - 2026-12-13 (Testing)
 
 - Added optional, configurable party-channel greeting on duty entry.
 - Added optional, configurable party-channel thank-you message when duty completion is detected.
 - Added separate enable switches and saved text fields for both messages.
 - Added UTF-8 length and newline checks before submitting configured messages to the game chat box.
+
+# Changelog
 
 ## [1.0.2] - 2026-12-13
 

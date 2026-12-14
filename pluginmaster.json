@@ -29,8 +29,8 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Cutscene-aware Poetics farming with live currency tracking.",
-    "Description": "Live Poetics balance read through InventoryManager, NPC Duty Support and Party Duty Finder farming for The Porta Decumana, phase-aware VNAV boss approach, BossMod hand-off, role-based commendation, and optional Stylist gearset updates.",
+    "Punchline": "Localized gear planning and testable Poetics exchanges.",
+    "Description": "The Porta Decumana Poetics farming for Party Duty Finder and NPC Duty Support, live Poetics tracking, cutscene-aware VNAV/BossMod hand-off, localized item-name search, job/level/slot gear planning (Lv. 50/60/70/80/90), and Developer Mode tests for the currently open Item Exchange page. Player manually approaches the vendor and confirms native purchase dialogs.",
     "Changelog": "v0.0.14: Localized game item search, job/level/slot gear planner, and Developer Mode tests for the currently open Item Exchange page.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",

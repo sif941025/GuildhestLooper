@@ -1,0 +1,22 @@
+using Dalamud.Configuration;
+
+namespace PoeticsFactory;
+
+internal enum FarmingMode { NpcSupport = 0, PartyFinder = 1 }
+internal enum GearPurchaseStrategy { LevelingUpgrade = 0, Collection = 1 }
+
+internal sealed class PluginConfiguration : IPluginConfiguration
+{
+    public int Version { get; set; } = 1;
+    public FarmingMode SelectedFarmingMode { get; set; } = FarmingMode.NpcSupport;
+    public bool AutoAcceptDutyPop { get; set; } = true;
+    public int RequeueDelaySeconds { get; set; } = 3;
+    public bool AutoCommendationEnabled { get; set; } = true;
+    public int PoeticsPurchaseThreshold { get; set; } = 1900;
+    public int PoeticsReserve { get; set; } = 0;
+    public GearPurchaseStrategy GearStrategy { get; set; } = GearPurchaseStrategy.LevelingUpgrade;
+    public int CommandDelaySeconds { get; set; } = 3;
+    public string AfterGearUpgradeCommands { get; set; } = string.Empty;
+    public string AfterWorkflowCompleteCommands { get; set; } = string.Empty;
+    public bool RiskAcknowledged { get; set; }
+}

@@ -6,12 +6,12 @@ on:
     branches:
       - main
     paths:
-      - "**.cs"
-      - "*.csproj"
       - "GuildhestLooper.json"
-      - "pluginmaster.json"
+      - "Plugin.cs"
+      - "CombatPluginIntegration.cs"
+      - "VnavIntegration.cs"
+      - "GuildhestLooper.csproj"
       - "RELEASE_NOTES_v*.md"
-      - ".github/workflows/release.yml"
 
 permissions:
   contents: write

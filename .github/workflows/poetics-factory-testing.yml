@@ -1,0 +1,87 @@
+name: Build and publish Poetics Factory testing build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "PoeticsFactory/**"
+      - ".github/workflows/poetics-factory-testing.yml"
+      - "pluginmaster.json"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release-testing:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Download Dalamud development libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dalamudZip = "dalamud-latest.zip"
+          $dalamudUrl = "https://goatcorp.github.io/dalamud-distrib/latest.zip"
+          $dalamudPath = Join-Path $env:AppData "XIVLauncher/addon/Hooks/dev"
+          Invoke-WebRequest -Uri $dalamudUrl -OutFile $dalamudZip
+          New-Item -ItemType Directory -Path $dalamudPath -Force | Out-Null
+          Expand-Archive -Path $dalamudZip -DestinationPath $dalamudPath -Force
+          if (!(Test-Path (Join-Path $dalamudPath "Dalamud.dll"))) {
+            throw "Dalamud development libraries were not extracted correctly."
+          }
+      - name: Read plugin version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content "PoeticsFactory/PoeticsFactory.csproj" -Raw
+          $version = $project.Project.PropertyGroup.Version
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "Could not read Version from PoeticsFactory.csproj."
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Testing release version: $version"
+      - name: Restore dependencies
+        run: dotnet restore PoeticsFactory/PoeticsFactory.csproj
+      - name: Build Release
+        run: dotnet build PoeticsFactory/PoeticsFactory.csproj --configuration Release --no-restore
+      - name: Package and verify Dalamud plugin
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dll = Get-ChildItem -Path "PoeticsFactory/bin/Release" -Filter "PoeticsFactory.dll" -File -Recurse |
+            Select-Object -First 1
+          if ($null -eq $dll) {
+            throw "PoeticsFactory.dll was not produced by the Release build."
+          }
+          $packageDir = "Build_Output_PoeticsFactory"
+          if (Test-Path $packageDir) { Remove-Item $packageDir -Recurse -Force }
+          New-Item -ItemType Directory -Path $packageDir | Out-Null
+          Copy-Item $dll.FullName "$packageDir/PoeticsFactory.dll"
+          Copy-Item "PoeticsFactory/PoeticsFactory.json" "$packageDir/PoeticsFactory.json"
+          if (Test-Path "poetics-factory-latest.zip") { Remove-Item "poetics-factory-latest.zip" -Force }
+          Compress-Archive -Path "$packageDir/PoeticsFactory.dll", "$packageDir/PoeticsFactory.json" -DestinationPath "poetics-factory-latest.zip" -CompressionLevel Optimal
+          $verifyDir = "_poetics_factory_package_verify"
+          if (Test-Path $verifyDir) { Remove-Item $verifyDir -Recurse -Force }
+          Expand-Archive -Path "poetics-factory-latest.zip" -DestinationPath $verifyDir
+          if (!(Test-Path "$verifyDir/PoeticsFactory.dll") -or !(Test-Path "$verifyDir/PoeticsFactory.json")) {
+            throw "Poetics Factory package verification failed."
+          }
+          Get-FileHash "poetics-factory-latest.zip" -Algorithm SHA256
+      - name: Create GitHub testing release and upload package
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: poetics-v${{ steps.version.outputs.value }}
+          name: Poetics Factory v${{ steps.version.outputs.value }} (Testing)
+          target_commitish: main
+          body_path: PoeticsFactory/CHANGELOG.md
+          files: poetics-factory-latest.zip
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true

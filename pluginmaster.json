@@ -4,7 +4,7 @@
     "Name": "Guildhest Looper",
     "Punchline": "Under the Armor queue loop with BossMod and RSR integration.",
     "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates BossMod's VBM Default preset and AI when needed, switches RSR to AutoDuty mode, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, can leave after a configurable delay, and supports configurable party greetings on duty entry and completion. Pauses while logged out or disconnected and resumes after the same character reconnects. Use at your own discretion and comply with the game's rules.",
-    "Changelog": "v1.2.8: Added active in-duty boss target lock, continuously forcing the highest-max-HP valid enemy as the player's hard target.",
+    "Changelog": "v1.2.8: Active in-duty boss target lock. Update links now point directly to the versioned release asset.",
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.2.8.0",
@@ -14,16 +14,16 @@
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.8/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/latest/download/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.8/latest.zip",
     "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.8/latest.zip",
-    "LastUpdate": 1797225300,
+    "LastUpdate": 1797240000,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.8: Testing channel matches the latest stable release.",
+    "TestingChangelog": "v1.2.8: Stable release; testing channel currently matches stable.",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   }
 ]

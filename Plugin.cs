@@ -1611,7 +1611,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.10  |  STABLE");
+        ImGui.TextDisabled("v1.2.11  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }

@@ -1,3 +1,10 @@
+## [1.2.11] - 2026-12-14
+
+- While the loop is active, forcibly enables BossMod's global AI (`AIConfig.Enabled`), movement (`ForbidMovement=false`), and automatic targeting/actions (`ForbidActions=false`).
+- Supports equivalent inverse controls (`AllowActions=true`, `ManualTarget2=false`) when exposed by a compatible build.
+- Rechecks these controls every 3 seconds along with the VBM presets, so the AI is re-enabled if another change disables it during the loop.
+- AI configuration changes are transient and restored to their previous values when the loop stops or the plugin unloads, unless another setting change is detected.
+
 ## [1.2.10] - 2026-12-14
 
 - Changed native forward Auto-run to OFF by default; the v7 config migration also disables it for existing profiles to avoid competing with BossMod AI movement.

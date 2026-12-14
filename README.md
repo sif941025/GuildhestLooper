@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Stable version:** `v1.1.3` · **Testing version:** `v1.2.1` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Stable version:** `v1.1.3` · **Testing version:** `v1.2.2` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -53,7 +53,7 @@ Maintainers: run the **Build and publish Dalamud plugin** workflow from the repo
 
 ### Testing builds
 
-The `testing` branch publishes prerelease builds separately from the stable `main` branch. v1.2.1 adds multi-player commendation priorities, English/Japanese message presets, improved statistics, and UI fixes. To receive v1.2.0 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
+The `testing` branch publishes prerelease builds separately from the stable `main` branch. v1.2.2 adds multi-player commendation priorities, English/Japanese message presets, improved statistics, and UI fixes. To receive v1.2.2 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
 
 ## Build from source
 

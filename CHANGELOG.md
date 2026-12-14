@@ -1,3 +1,8 @@
+## [1.2.2] - 2026-12-14 (Testing)
+
+- Correctly integrated the UI layout fixes, ordered multi-player commendation priority list, English/Japanese party-message presets, and per-duty commendation statistics into the actual plugin source and release package.
+- Updated the in-window version label to v1.2.2 for easy confirmation of the installed build.
+
 ## [1.2.1] - 2026-12-14 (Testing)
 
 - Fixed the BossMod/RSR status cards so their text is fully visible without unnecessary scrollbars.

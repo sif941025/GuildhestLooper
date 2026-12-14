@@ -1059,7 +1059,7 @@ internal sealed class DutyLoopController
         if (targetManager.Target?.GameObjectId == bossId)
         {
             lastForcedBossTargetId = bossId;
-            return;
+            return boss;
         }
 
         targetManager.Target = boss;
@@ -1092,7 +1092,14 @@ internal sealed class DutyLoopController
         if (vnavApproachTargetId != bossId)
         {
             if (vnav.IsOwnedMovement)
+            {
                 vnav.RequestStop();
+                if (vnav.IsOwnedMovement)
+                {
+                    Status = "VNAV is stopping the previous route before switching Boss targets";
+                    return;
+                }
+            }
             combatPlugins.SetVnavMovementSuppressed(false, out _);
             vnavApproachTargetId = bossId;
             vnavApproachCompleted = false;
@@ -1114,7 +1121,14 @@ internal sealed class DutyLoopController
         if (distance <= stopRange + 0.75f)
         {
             if (vnav.IsOwnedMovement)
+            {
                 vnav.RequestStop();
+                if (vnav.IsOwnedMovement)
+                {
+                    Status = "VNAV is stopping at the Boss approach range";
+                    return;
+                }
+            }
             vnavApproachCompleted = true;
             if (!combatPlugins.SetVnavMovementSuppressed(false, out var resumeMovementMessage))
             {
@@ -1138,13 +1152,13 @@ internal sealed class DutyLoopController
 
         if (vnav.IsOwnedMovement && !vnav.IsMoving)
         {
-            vnav.ForgetOwnedMovement();
-            combatPlugins.SetVnavMovementSuppressed(false, out _);
             if (vnavMoveStartedAtUtc != DateTime.MinValue && now - vnavMoveStartedAtUtc < TimeSpan.FromSeconds(2))
             {
                 Status = "VNAV is preparing the Boss route...";
                 return;
             }
+            vnav.ForgetOwnedMovement();
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
             vnavNextAttemptUtc = now.AddSeconds(2);
             log.Warning("VNAV route ended before reaching the Boss; another path request will be attempted.");
         }

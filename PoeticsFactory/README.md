@@ -1,5 +1,8 @@
 # Poetics Factory
 
+**Current testing build:** `v0.0.8` — fixed live Poetics currency reading through InventoryManager.
+
+
 **Product site:** [https://sif941025.github.io/GuildhestLooper/poetics-factory/](https://sif941025.github.io/GuildhestLooper/poetics-factory/)
 
 ## v0.0.7 — Duty Support cutscene fallback

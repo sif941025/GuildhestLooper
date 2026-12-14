@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.0.8] - 2026-12-15 (Testing)
+
+- Fixed the live Poetics balance showing 0 when the character holds tomestones.
+- Reads Poetics item ID 28 through InventoryManager.GetInventoryItemCount instead of CurrencyManager.GetItemCount.
+- Updated the in-window plugin version label to v0.0.8.
+
 ## [0.0.7] - 2026-12-15 (Testing)
 
 - Fixed Duty Support getting stuck before VNAV because it has no normal player-party roster in GroupManager.

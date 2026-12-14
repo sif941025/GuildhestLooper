@@ -2,12 +2,12 @@
   "Author": "SIF Shifts",
   "Name": "Poetics Factory",
   "InternalName": "PoeticsFactory",
-  "AssemblyVersion": "0.0.7.0",
-  "Description": "Live Poetics balance, NPC Duty Support and Party Duty Finder farming for The Porta Decumana, phase-aware VNAV boss approach with correct Duty Support cutscene fallback, BossMod hand-off, role-based commendation, and optional Stylist gearset updates.",
+  "AssemblyVersion": "0.0.8.0",
+  "Description": "Live Poetics balance read through InventoryManager, NPC Duty Support and Party Duty Finder farming for The Porta Decumana, phase-aware VNAV boss approach, BossMod hand-off, role-based commendation, and optional Stylist gearset updates.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
-  "Punchline": "Cutscene-aware Poetics farming and gear progression manager.",
+  "Punchline": "Cutscene-aware Poetics farming with live currency tracking.",
   "Tags": [
     "utility",
     "duty"

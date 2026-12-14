@@ -29,14 +29,17 @@ internal sealed class PoeticsBalanceReader
 
         try
         {
-            var manager = CurrencyManager.Instance();
+            var manager = InventoryManager.Instance();
             if (manager == null)
             {
                 Current = null;
                 return;
             }
 
-            Current = manager->GetItemCount(PoeticsItemId);
+            // Poetics is stored as an inventory currency item. Read it through InventoryManager;
+            // CurrencyManager.GetItemCount does not return the live Poetics balance here.
+            var count = manager->GetInventoryItemCount(PoeticsItemId, false, false, false);
+            Current = (uint)Math.Max(0, count);
             loggedFailure = false;
         }
         catch (Exception ex)

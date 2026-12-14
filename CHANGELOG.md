@@ -1,3 +1,11 @@
+## [1.2.0] - 2026-12-14 (Testing)
+
+- Redesigned the plugin window with Overview, Automation, Commendation, Messages, and Statistics tabs.
+- Added a prominent loop state/start-stop panel and clearer BossMod/RSR status cards.
+- Grouped related settings and improved visual hierarchy.
+- Changed the default re-queue delay from 15 seconds to 3 seconds; the configurable range remains 3–120 seconds.
+- Migrated existing profiles that still use the old 15-second default to 3 seconds while preserving other custom delay values.
+
 ## [1.1.3] - 2026-12-14 (Testing)
 
 - Added explicit Dalamud client Login/Logout lifecycle handling.

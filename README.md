@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Stable version:** `v1.1.2` · **Testing version:** `v1.1.3` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Stable version:** `v1.1.3` · **Testing version:** `v1.2.0` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -22,7 +22,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
 - Uses Dalamud Echo chat notifications for commendation results.
 - Defers and retries configuration saves when the shared Dalamud SQLite database is temporarily locked by another client.
-- In testing v1.1.3, keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod/RSR are ready.
+- Keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod/RSR are ready.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ Maintainers: run the **Build and publish Dalamud plugin** workflow from the repo
 
 ### Testing builds
 
-The `testing` branch publishes prerelease builds separately from the stable `main` branch. To receive v1.1.3 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
+The `testing` branch publishes prerelease builds separately from the stable `main` branch. v1.2.0 introduces the redesigned interface and 3-second default re-queue delay. To receive v1.2.0 testing, keep the same custom repository URL and enable Dalamud's testing-build option in `/xlsettings` under **Experimental**, then update Guildhest Looper in `/xlplugins`.
 
 ## Build from source
 

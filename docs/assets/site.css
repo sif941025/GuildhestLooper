@@ -112,4 +112,4 @@ button{font:inherit}
 @media(max-width:480px){.nav-links{gap:9px}.nav-links a{font-size:9px}.wordmark{font-size:10px}.language-button{padding:5px 7px}.intro h1{font-size:39px}.intro-meta{font-size:8px;gap:8px}.plugin-card{padding:19px}.plugin-card h3{font-size:20px}.detail-title-row{align-items:flex-start}.detail-title-row h1{font-size:26px}.detail-icon{width:51px;height:51px}.detail-actions{flex-wrap:wrap}.dependency-row{font-size:9px}.dependency-row strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
-.wordmark-logo{width:28px;height:28px;object-fit:cover;border:1px solid #81918c;border-radius:0;display:block;flex:0 0 28px}
+.wordmark-logo{display:block;width:28px;height:28px;min-width:28px;max-width:28px;min-height:28px;max-height:28px;flex:0 0 28px;object-fit:cover;object-position:center;border:1px solid #81918c;border-radius:0;overflow:hidden}

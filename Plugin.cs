@@ -72,6 +72,20 @@ public sealed class Plugin : IDalamudPlugin
         // Upgrade older saved settings. The previous default was 15 seconds; migrate that
         // untouched default to the new 3-second default while preserving other custom values.
         configuration.PreferredCommendationTargets ??= new();
+        if (configuration.Version < 6)
+        {
+            // Previous totals included commendations gained outside Guildhest Looper.
+            // Start a clean plugin-only counter and refresh the game-wide baseline.
+            foreach (var statistics in configuration.Characters.Values)
+            {
+                statistics.TotalCommendations = 0;
+                statistics.LastKnownPlayerCommendations = 0;
+                statistics.HasCommendationBaseline = false;
+            }
+            configuration.Version = 6;
+            RequestConfigurationSave();
+        }
+
         if (configuration.Version < 5)
         {
             if (configuration.Version < 4 && configuration.RequeueDelaySeconds == 15)
@@ -348,18 +362,9 @@ internal sealed class DutyLoopController
     public string Status { get; private set; } = "Stopped";
     public int CompletedRuns => currentCharacterStatistics?.CompletedRuns ?? 0;
     public int TotalCommendations => currentCharacterStatistics?.TotalCommendations ?? 0;
-    public int TotalCommendationsGiven => currentCharacterStatistics?.TotalCommendationsGiven ?? 0;
-    public double AverageCommendationsGivenPerDuty => CompletedRuns > 0
-        ? (double)TotalCommendationsGiven / CompletedRuns
+    public double AverageCommendationsReceivedPerDuty => CompletedRuns > 0
+        ? (double)TotalCommendations / CompletedRuns
         : 0;
-
-    public void RecordCommendationGiven()
-    {
-        if (currentCharacterStatistics == null)
-            return;
-        currentCharacterStatistics.TotalCommendationsGiven++;
-        saveConfiguration();
-    }
 
     public DutyLoopController(
         CombatPluginIntegration combatPlugins,
@@ -840,10 +845,14 @@ internal sealed class DutyLoopController
         if (currentCount > statistics.LastKnownPlayerCommendations)
         {
             var gained = currentCount - statistics.LastKnownPlayerCommendations;
-            statistics.TotalCommendations += gained;
+            if (Enabled && wasInDuty)
+            {
+                statistics.TotalCommendations += gained;
+                log.Information("Recorded {Gained} commendation(s) earned during a Guildhest Looper duty. Plugin total: {Total}.", gained, statistics.TotalCommendations);
+            }
+
             statistics.LastKnownPlayerCommendations = currentCount;
             saveConfiguration();
-            log.Information("Recorded {Gained} player commendation(s). Total: {Total}.", gained, statistics.TotalCommendations);
         }
         else if (currentCount < statistics.LastKnownPlayerCommendations)
         {
@@ -901,13 +910,8 @@ internal sealed class DutyLoopController
 
         if (AutoCommendationEnabled && !commendation.VotedThisDuty && (rewardScreenSeen || candidatesAvailable))
         {
-            var alreadyVoted = commendation.VotedThisDuty;
             if (commendation.TryVote(PreferredCommendationTargets, out var voteMessage))
-            {
-                if (!alreadyVoted && commendation.VotedThisDuty)
-                    RecordCommendationGiven();
                 log.Information("Auto-commendation confirmed: {Message}.", voteMessage);
-            }
             else if (!string.IsNullOrEmpty(voteMessage))
                 Status = voteMessage;
         }
@@ -1677,26 +1681,21 @@ internal sealed class MainWindow : Window
         ImGui.EndChild();
 
         ImGui.BeginChild("##CommendationsCard", new Vector2(0, 82), true);
-        ImGui.TextDisabled("COMMENDATIONS RECEIVED");
+        ImGui.TextDisabled("COMMENDATIONS RECEIVED BY THIS PLUGIN");
         ImGui.TextColored(AccentColor, controller.TotalCommendations.ToString(CultureInfo.InvariantCulture));
         ImGui.EndChild();
 
-        ImGui.BeginChild("##CommendationsGivenCard", new Vector2(0, 82), true);
-        ImGui.TextDisabled("COMMENDATIONS GIVEN BY THIS PLUGIN");
-        ImGui.TextColored(AccentColor, controller.TotalCommendationsGiven.ToString(CultureInfo.InvariantCulture));
-        ImGui.EndChild();
-
         ImGui.BeginChild("##AverageCommendationsCard", new Vector2(0, 82), true);
-        ImGui.TextDisabled("AVERAGE COMMENDATIONS PER DUTY");
-        ImGui.TextColored(AccentColor, controller.AverageCommendationsGivenPerDuty.ToString("F2", CultureInfo.InvariantCulture));
-        ImGui.TextDisabled($"{controller.TotalCommendationsGiven} given ÷ {controller.CompletedRuns} completed duties");
+        ImGui.TextDisabled("AVERAGE COMMENDATIONS RECEIVED PER DUTY");
+        ImGui.TextColored(AccentColor, controller.AverageCommendationsReceivedPerDuty.ToString("F2", CultureInfo.InvariantCulture));
+        ImGui.TextDisabled($"{controller.TotalCommendations} received ÷ {controller.CompletedRuns} completed duties");
         ImGui.EndChild();
     }
 }
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 5;
+    public int Version { get; set; } = 6;
     public bool AutoRunAfterTenSeconds { get; set; } = true;
     public int AutoRunDelaySeconds { get; set; } = 10;
     public bool AutoAcceptDutyPop { get; set; } = true;
@@ -1760,7 +1759,6 @@ internal sealed class CharacterStatistics
 {
     public int CompletedRuns { get; set; }
     public int TotalCommendations { get; set; }
-    public int TotalCommendationsGiven { get; set; }
     public int LastKnownPlayerCommendations { get; set; }
     public bool HasCommendationBaseline { get; set; }
 }

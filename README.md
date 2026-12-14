@@ -28,8 +28,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 
 - Final Fantasy XIV with Dalamud enabled.
 - Dalamud API 15 compatible environment.
-- BossMod (or compatible BossMod Reborn IPC provider).
-- Rotation Solver Reborn.
+- Original BossMod/VBM with `VBM Default` and `VBM AI` presets available through the public preset IPC.
 - .NET 10 SDK and Dalamud SDK to build from source.
 
 Plugins must be enabled and loaded; merely installed is not sufficient.

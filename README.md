@@ -1,8 +1,6 @@
-<p align="center"><img src="images/icon-v1.1.0.png" width="160" alt="Guildhest Looper icon"></p>
+<p align="center"><img src="https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png" width="160" alt="Guildhest Looper icon"></p>
 
 # Guildhest Looper
-
-![Guildhest Looper icon](images/icon-v1.1.2.png)
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 

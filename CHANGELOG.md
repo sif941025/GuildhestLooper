@@ -1,3 +1,8 @@
+## [1.2.5] - 2026-12-14
+
+- Entry greetings and duty-completion messages are now scheduled 1–3 seconds after their existing detection points, using an independently randomized delay for each event.
+- Duty-completion detection and the auto-leave countdown still begin at the original detection point; only the party message is delayed.
+
 ## [1.2.4] - 2026-12-14
 
 - Updated the stable release version number to 1.2.4.

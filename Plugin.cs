@@ -281,6 +281,8 @@ internal sealed class DutyLoopController
     private DateTime nextResumeAttemptUtc = DateTime.MinValue;
     private DateTime lastResumeWarningUtc = DateTime.MinValue;
     private ulong logoutContentId;
+    private DateTime entryMessageSendAtUtc = DateTime.MinValue;
+    private DateTime completionMessageSendAtUtc = DateTime.MinValue;
 
     public bool Enabled { get; private set; }
     public bool AutoRunEnabled
@@ -413,6 +415,8 @@ internal sealed class DutyLoopController
             lastConfirmAttemptUtc = DateTime.MinValue;
             lastLeaveAttemptUtc = DateTime.MinValue;
             confirmClickedForCurrentPop = false;
+            entryMessageSendAtUtc = DateTime.MinValue;
+            completionMessageSendAtUtc = DateTime.MinValue;
             waitingForLogin = false;
             resumeAfterLoginPending = false;
             logoutStartedAtUtc = DateTime.MinValue;
@@ -482,6 +486,8 @@ internal sealed class DutyLoopController
 
         waitingForLogin = true;
         resumeAfterLoginPending = false;
+        entryMessageSendAtUtc = DateTime.MinValue;
+        completionMessageSendAtUtc = DateTime.MinValue;
         logoutStartedAtUtc = DateTime.UtcNow;
         logoutContentId = currentContentId;
 
@@ -654,6 +660,36 @@ internal sealed class DutyLoopController
         }
     }
 
+    private void ScheduleConfiguredPartyMessage(bool enabled, string message, string eventName)
+    {
+        if (!enabled || string.IsNullOrWhiteSpace(NormalizeChatText(message)))
+            return;
+
+        var delaySeconds = Random.Shared.Next(1, 4);
+        var sendAt = DateTime.UtcNow.AddSeconds(delaySeconds);
+        if (eventName == "duty-entry")
+            entryMessageSendAtUtc = sendAt;
+        else
+            completionMessageSendAtUtc = sendAt;
+
+        log.Information("Scheduled configured party message for {EventName} in {Delay}s.", eventName, delaySeconds);
+    }
+
+    private void UpdateScheduledPartyMessages(DateTime now)
+    {
+        if (entryMessageSendAtUtc != DateTime.MinValue && now >= entryMessageSendAtUtc)
+        {
+            entryMessageSendAtUtc = DateTime.MinValue;
+            SendConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
+        }
+
+        if (completionMessageSendAtUtc != DateTime.MinValue && now >= completionMessageSendAtUtc)
+        {
+            completionMessageSendAtUtc = DateTime.MinValue;
+            ScheduleConfiguredPartyMessage(CompletionMessageEnabled, CompletionMessage, "duty-completion");
+        }
+    }
+
     private void StartPostDutyAutomation(DateTime now)
     {
         if (rewardScreenSeen)
@@ -701,6 +737,8 @@ internal sealed class DutyLoopController
             return;
         }
 
+        UpdateScheduledPartyMessages(now);
+
         if (now >= nextCombatPluginCheckUtc)
         {
             if (!combatPlugins.EnsureLoopModes(out var reason))
@@ -742,7 +780,7 @@ internal sealed class DutyLoopController
                 leaveDutyAtUtc = DateTime.MinValue;
                 commendation.ResetDuty();
                 Status = "Duty in progress";
-                SendConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
+                ScheduleConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
                 log.Information("Entered duty; the {Delay}s Auto-run timer has started.", AutoRunDelaySeconds);
             }
 
@@ -1439,7 +1477,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.4  |  STABLE");
+        ImGui.TextDisabled("v1.2.5  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }

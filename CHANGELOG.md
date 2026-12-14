@@ -1,3 +1,7 @@
+## [1.2.4] - 2026-12-14
+
+- Updated the stable release version number to 1.2.4.
+
 ## [1.2.3] - 2026-12-14 (Testing)
 
 - Statistics now count only commendations received while Guildhest Looper is enabled and the character is inside a duty.

@@ -429,7 +429,7 @@ internal sealed class DutyLoopController
         log.Information("Dalamud reported that the duty was completed.");
     }
 
-    public void OnClientLogout(int type, int code)
+    public unsafe void OnClientLogout(int type, int code)
     {
         if (!Enabled || waitingForLogin)
             return;
@@ -438,6 +438,11 @@ internal sealed class DutyLoopController
         resumeAfterLoginPending = false;
         logoutStartedAtUtc = DateTime.UtcNow;
         logoutContentId = currentContentId;
+
+        // Capture the identity at the logout boundary rather than relying only on the previous UI tick.
+        var playerState = PlayerState.Instance();
+        if (playerState != null && playerState->IsLoaded && playerState->ContentId != 0)
+            logoutContentId = playerState->ContentId;
         nextResumeAttemptUtc = DateTime.MinValue;
         Status = "Logged out / disconnected — waiting for the same character to reconnect";
         log.Information("Paused the duty loop for character logout. Type: {Type}; code: {Code}; content ID: {ContentId:X16}. The loop remains enabled and will resume after login.", type, code, logoutContentId);

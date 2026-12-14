@@ -1,3 +1,10 @@
+## [1.2.3] - 2026-12-14 (Testing)
+
+- Statistics now count only commendations received while Guildhest Looper is enabled and the character is inside a duty.
+- Renamed the received-commendations metric to make its plugin-only scope explicit.
+- Replaced the previous given-commendations statistic with average commendations received per completed duty.
+- Reset the old global commendation total on migration because it included commendations earned outside the plugin and cannot be accurately separated retroactively.
+
 ## [1.2.2] - 2026-12-14 (Testing)
 
 - Correctly integrated the UI layout fixes, ordered multi-player commendation priority list, English/Japanese party-message presets, and per-duty commendation statistics into the actual plugin source and release package.

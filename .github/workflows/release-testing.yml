@@ -11,7 +11,7 @@ on:
       - "GuildhestLooper.json"
       - "README.md"
       - "CHANGELOG.md"
-      - "RELEASE_NOTES_v1.2.2.md"
+      - "RELEASE_NOTES_v1.2.3.md"
       - ".github/workflows/release-testing.yml"
 
 permissions:

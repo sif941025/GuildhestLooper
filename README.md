@@ -4,6 +4,8 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
+**Also in this repository:** [Poetics Factory product site](https://sif941025.github.io/GuildhestLooper/poetics-factory/) · [Latest Poetics Factory testing release](https://github.com/sif941025/GuildhestLooper/releases/tag/poetics-v0.0.7)
+
 **Latest stable version:** `v1.2.12` · **Testing channel:** no newer testing build; currently uses the stable release · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.

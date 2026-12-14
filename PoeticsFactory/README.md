@@ -1,5 +1,7 @@
 # Poetics Factory
 
+**Product site:** [https://sif941025.github.io/GuildhestLooper/poetics-factory/](https://sif941025.github.io/GuildhestLooper/poetics-factory/)
+
 ## v0.0.7 — Duty Support cutscene fallback
 
 - Fixes a permanent VNAV wait when Duty Support has no normal player-party roster in GroupManager.

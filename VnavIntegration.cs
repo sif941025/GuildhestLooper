@@ -17,7 +17,9 @@ internal sealed class VnavIntegration
     private bool ownsMovement;
     private bool stopWhenPathfindCompletes;
 
-    public bool IsAvailable { get; }
+    public bool IsAvailable => navIsReady.HasFunction && moveCloseTo.HasFunction &&
+                               pathIsRunning.HasFunction && pathfindInProgress.HasFunction &&
+                               pathStop.HasAction;
     public bool IsOwnedMovement => ownsMovement;
     public string Status { get; private set; } = "Checking vnavmesh...";
 
@@ -30,9 +32,6 @@ internal sealed class VnavIntegration
         pathfindInProgress = pluginInterface.GetIpcSubscriber<bool>("vnavmesh.SimpleMove.PathfindInProgress");
         pathStop = pluginInterface.GetIpcSubscriber<object>("vnavmesh.Path.Stop");
 
-        IsAvailable = navIsReady.HasFunction && moveCloseTo.HasFunction &&
-                      pathIsRunning.HasFunction && pathfindInProgress.HasFunction &&
-                      pathStop.HasAction;
         RefreshStatus();
     }
 

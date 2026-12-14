@@ -6,6 +6,7 @@
 - Waits for the current duty navmesh to become ready and retries VNAV pathfinding if necessary.
 - Added an Automation setting to enable/disable VNAV Boss approach; enabled by default. Requires vnavmesh when enabled.
 - Removed the native Auto-run implementation and its settings UI.
+- In-game validation confirmed by the user: VNAV approach to the Boss, target lock, and handoff to BossMod AI are working normally.
 
 ## [1.2.11] - 2026-12-14
 

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
@@ -813,8 +814,8 @@ internal sealed unsafe class DutyAutomationController
 
     private void BeginBossPhaseGate(DateTime now, ulong bossId, string reason)
     {
-        if (vnav.IsOwnedMovement)
-            vnav.RequestStop();
+        if (dependencies.VnavOwnsMovement)
+            dependencies.RequestStopVnav();
 
         phaseBossTargetId = bossId;
         phaseApproachUnlocked = false;
@@ -859,8 +860,8 @@ internal sealed unsafe class DutyAutomationController
 
     private void StopBossApproachAndHoldForNextDuty()
     {
-        if (vnav.IsOwnedMovement)
-            vnav.RequestStop();
+        if (dependencies.VnavOwnsMovement)
+            dependencies.RequestStopVnav();
 
         _ = TrySuppressBossModForApproach(out _);
         ResetBossPhaseState();
@@ -902,10 +903,10 @@ internal sealed unsafe class DutyAutomationController
         var bossId = boss.GameObjectId;
         if (vnavApproachTargetId != bossId)
         {
-            if (vnav.IsOwnedMovement)
+            if (dependencies.VnavOwnsMovement)
             {
-                vnav.RequestStop();
-                if (vnav.IsOwnedMovement)
+                dependencies.RequestStopVnav();
+                if (dependencies.VnavOwnsMovement)
                 {
                     Status = "VNAV is stopping the previous route before switching Boss targets.";
                     return;
@@ -924,10 +925,10 @@ internal sealed unsafe class DutyAutomationController
 
         if (distance <= stopRange + 0.75f)
         {
-            if (vnav.IsOwnedMovement)
+            if (dependencies.VnavOwnsMovement)
             {
-                vnav.RequestStop();
-                if (vnav.IsOwnedMovement)
+                dependencies.RequestStopVnav();
+                if (dependencies.VnavOwnsMovement)
                 {
                     Status = "VNAV is stopping at the Boss approach range.";
                     return;
@@ -951,13 +952,13 @@ internal sealed unsafe class DutyAutomationController
         if (vnavApproachCompleted)
             return;
 
-        if (vnav.IsOwnedMovement && vnav.IsMoving)
+        if (dependencies.VnavOwnsMovement && dependencies.VnavIsMoving)
         {
             Status = $"VNAV approaching Boss ({distance:F1}y away); BossMod actions are paused.";
             return;
         }
 
-        if (vnav.IsOwnedMovement && !vnav.IsMoving)
+        if (dependencies.VnavOwnsMovement && !dependencies.VnavIsMoving)
         {
             if (vnavMoveStartedAtUtc != DateTime.MinValue && now - vnavMoveStartedAtUtc < TimeSpan.FromSeconds(2))
             {
@@ -965,12 +966,12 @@ internal sealed unsafe class DutyAutomationController
                 return;
             }
 
-            vnav.ForgetOwnedMovement();
+            dependencies.ForgetOwnedVnavMovement();
             vnavNextAttemptUtc = now.AddSeconds(2);
             log.Warning("VNAV route ended before reaching the Boss; a new path request will be attempted.");
         }
 
-        if (vnav.IsMoving)
+        if (dependencies.VnavIsMoving)
         {
             Status = "VNAV is busy with another route; waiting before approaching the Boss.";
             return;
@@ -979,7 +980,7 @@ internal sealed unsafe class DutyAutomationController
         if (now < vnavNextAttemptUtc)
             return;
 
-        if (!vnav.IsNavmeshReady)
+        if (!dependencies.VnavNavmeshReady)
         {
             Status = "Waiting for VNAV navmesh to load for this duty.";
             vnavNextAttemptUtc = now.AddSeconds(1);
@@ -992,7 +993,7 @@ internal sealed unsafe class DutyAutomationController
             return;
         }
 
-        if (vnav.TryMoveCloseTo(boss.Position, stopRange, out var moveMessage))
+        if (dependencies.TryVnavMoveCloseTo(boss.Position, stopRange, out var moveMessage))
         {
             vnavMoveStartedAtUtc = now;
             Status = $"VNAV navigating to Boss ({distance:F1}y away).";

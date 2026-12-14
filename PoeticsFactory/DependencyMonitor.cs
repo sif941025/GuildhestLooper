@@ -66,7 +66,13 @@ internal sealed class DependencyMonitor : IDisposable
     public bool EnsureCombat(out string message) => combat.EnsureLoopModes(out message);
     public bool SetVnavMovementSuppressed(bool suppressed, out string message) => combat.SetVnavMovementSuppressed(suppressed, out message);
     public bool SetVnavActionsSuppressed(bool suppressed, out string message) => combat.SetVnavActionsSuppressed(suppressed, out message);
+    public bool VnavOwnsMovement => vnav.IsOwnedMovement;
+    public bool VnavIsMoving => vnav.IsMoving;
+    public bool VnavNavmeshReady => vnav.IsNavmeshReady;
+    public bool TryVnavMoveCloseTo(System.Numerics.Vector3 destination, float range, out string message)
+        => vnav.TryMoveCloseTo(destination, range, out message);
     public void RequestStopVnav() => vnav.RequestStop();
+    public void ForgetOwnedVnavMovement() => vnav.ForgetOwnedMovement();
     public void TickVnav() => vnav.Tick();
     public void RestoreCombat() => combat.Restore();
 

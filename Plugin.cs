@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Dalamud.Memory;
@@ -18,7 +17,6 @@ using Dalamud.Plugin.Services;
 using Dalamud.Bindings.ImGui;
 using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
@@ -122,11 +120,20 @@ public sealed class Plugin : IDalamudPlugin
             RequestConfigurationSave();
         }
 
+        if (configuration.Version < 8)
+        {
+            configuration.UseVnavBossApproach = true;
+            configuration.Version = 8;
+            RequestConfigurationSave();
+        }
+
         RestoreStatisticsBackup(configuration, pluginInterface, log);
         SaveStatisticsBackup(configuration, pluginInterface, log);
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
+        var vnav = new VnavIntegration(pluginInterface, log);
         controller = new DutyLoopController(
             combatPlugins,
+            vnav,
             condition,
             objectTable,
             targetManager,
@@ -327,7 +334,7 @@ internal sealed class DutyLoopController
     private readonly IGameGui gameGui;
     private ulong lastForcedBossTargetId;
     private readonly IPluginLog log;
-    private readonly NativeAutoRun nativeAutoRun;
+    private readonly VnavIntegration vnav;
     private readonly NativeDutyExit nativeDutyExit;
     private readonly AutoCommendation commendation;
     private readonly Func<string, bool> sendPartyMessage;
@@ -340,12 +347,14 @@ internal sealed class DutyLoopController
     private ulong currentContentId;
     private DateTime lastQueueRequestUtc = DateTime.MinValue;
     private DateTime requeueAtUtc = DateTime.MinValue;
-    private DateTime dutyEnteredAtUtc = DateTime.MinValue;
     private DateTime lastConfirmAttemptUtc = DateTime.MinValue;
     private DateTime leaveDutyAtUtc = DateTime.MinValue;
     private DateTime lastLeaveAttemptUtc = DateTime.MinValue;
     private bool wasInDuty;
-    private bool autoRunTriggered;
+    private ulong vnavApproachTargetId;
+    private bool vnavApproachCompleted;
+    private DateTime vnavNextAttemptUtc = DateTime.MinValue;
+    private DateTime vnavMoveStartedAtUtc = DateTime.MinValue;
     private bool confirmClickedForCurrentPop;
     private bool rewardScreenSeen;
     private bool dutyCompletionReported;
@@ -361,15 +370,16 @@ internal sealed class DutyLoopController
     private DateTime completionMessageSendAtUtc = DateTime.MinValue;
 
     public bool Enabled { get; private set; }
-    public bool AutoRunEnabled
+    public bool VnavBossApproachEnabled
     {
-        get => configuration.AutoRunAfterTenSeconds;
-        set { configuration.AutoRunAfterTenSeconds = value; saveConfiguration(); }
-    }
-    public int AutoRunDelaySeconds
-    {
-        get => Math.Clamp(configuration.AutoRunDelaySeconds, 5, 15);
-        set { configuration.AutoRunDelaySeconds = Math.Clamp(value, 5, 15); saveConfiguration(); }
+        get => configuration.UseVnavBossApproach;
+        set
+        {
+            configuration.UseVnavBossApproach = value;
+            if (!value)
+                StopVnavBossApproach();
+            saveConfiguration();
+        }
     }
     public bool AutoAcceptDutyPop
     {
@@ -441,7 +451,9 @@ internal sealed class DutyLoopController
     public string BossModStatus => combatPlugins.BossModStatus;
     public string DependencyWarning => combatPlugins.DependencyWarning;
     public bool BossModReady => combatPlugins.BossModReady;
-    public bool DependenciesReady => combatPlugins.DependenciesReady;
+    public string VnavStatus { get { vnav.RefreshStatus(); return vnav.Status; } }
+    public bool VnavReady => vnav.IsAvailable;
+    public bool DependenciesReady => combatPlugins.DependenciesReady && (!VnavBossApproachEnabled || vnav.IsAvailable);
     public string Status { get; private set; } = "Stopped";
     public int CompletedRuns => currentCharacterStatistics?.CompletedRuns ?? 0;
 
@@ -463,6 +475,7 @@ internal sealed class DutyLoopController
 
     public DutyLoopController(
         CombatPluginIntegration combatPlugins,
+        VnavIntegration vnav,
         ICondition condition,
         IObjectTable objectTable,
         ITargetManager targetManager,
@@ -488,7 +501,7 @@ internal sealed class DutyLoopController
         this.configuration = configuration;
         this.saveConfiguration = saveConfiguration;
         this.saveStatistics = saveStatistics;
-        nativeAutoRun = new NativeAutoRun(sigScanner, log);
+        this.vnav = vnav;
         nativeDutyExit = new NativeDutyExit(log);
         commendation = new AutoCommendation(sigScanner, partyList, objectTable, clientState, log, echoMessage);
     }
@@ -499,6 +512,8 @@ internal sealed class DutyLoopController
         {
             var wasEnabled = Enabled;
             Enabled = false;
+            vnav.RequestStop();
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
             combatPlugins.Restore();
             lastQueueRequestUtc = DateTime.MinValue;
             requeueAtUtc = DateTime.MinValue;
@@ -508,6 +523,7 @@ internal sealed class DutyLoopController
             entryMessageSendAtUtc = DateTime.MinValue;
             completionMessageSendAtUtc = DateTime.MinValue;
             lastForcedBossTargetId = 0;
+            ResetVnavApproachState();
             waitingForLogin = false;
             resumeAfterLoginPending = false;
             logoutStartedAtUtc = DateTime.MinValue;
@@ -533,6 +549,14 @@ internal sealed class DutyLoopController
             return;
         }
 
+        if (VnavBossApproachEnabled && !vnav.IsAvailable)
+        {
+            Enabled = false;
+            Status = "Cannot start: vnavmesh is not loaded";
+            log.Warning("Guildhest Looper start blocked because VNAV boss approach is enabled but vnavmesh IPC is unavailable.");
+            return;
+        }
+
         if (!combatPlugins.TryEnableForLoop(out var activationMessage))
         {
             Enabled = false;
@@ -548,14 +572,13 @@ internal sealed class DutyLoopController
         lastLeaveAttemptUtc = DateTime.MinValue;
         confirmClickedForCurrentPop = false;
         wasInDuty = condition[ConditionFlag.BoundByDuty];
-        autoRunTriggered = false;
+        ResetVnavApproachState();
         rewardScreenSeen = false;
         dutyCompletionReported = false;
         leaveDutyRequested = false;
         leaveDutyAtUtc = DateTime.MinValue;
-        dutyEnteredAtUtc = wasInDuty ? DateTime.UtcNow : DateTime.MinValue;
         commendation.ResetDuty();
-        Status = wasInDuty ? "Already in a duty; waiting for Auto-run" : "Ready to queue";
+        Status = wasInDuty ? "Already in a duty; VNAV will approach the Boss" : "Ready to queue";
         nextCombatPluginCheckUtc = DateTime.UtcNow.AddSeconds(3);
         log.Information("Guildhest Looper started. {CombatStatus}", activationMessage);
     }
@@ -577,6 +600,9 @@ internal sealed class DutyLoopController
 
         waitingForLogin = true;
         resumeAfterLoginPending = false;
+        vnav.RequestStop();
+        combatPlugins.SetVnavMovementSuppressed(false, out _);
+        ResetVnavApproachState();
         entryMessageSendAtUtc = DateTime.MinValue;
         completionMessageSendAtUtc = DateTime.MinValue;
         logoutStartedAtUtc = DateTime.UtcNow;
@@ -600,7 +626,6 @@ internal sealed class DutyLoopController
         var pausedDuration = logoutStartedAtUtc == DateTime.MinValue ? TimeSpan.Zero : now - logoutStartedAtUtc;
         ShiftDeadline(ref lastQueueRequestUtc, pausedDuration);
         ShiftDeadline(ref requeueAtUtc, pausedDuration);
-        ShiftDeadline(ref dutyEnteredAtUtc, pausedDuration);
         ShiftDeadline(ref lastConfirmAttemptUtc, pausedDuration);
         ShiftDeadline(ref leaveDutyAtUtc, pausedDuration);
         ShiftDeadline(ref lastLeaveAttemptUtc, pausedDuration);
@@ -652,6 +677,13 @@ internal sealed class DutyLoopController
             return false;
         }
 
+        if (VnavBossApproachEnabled && !vnav.IsAvailable)
+        {
+            Status = "Reconnected — waiting for vnavmesh";
+            nextResumeAttemptUtc = now.AddSeconds(3);
+            return false;
+        }
+
         if (!combatPlugins.TryEnableForLoop(out var activationMessage))
         {
             Status = $"Reconnected — waiting for BossMod autorotation / AI: {activationMessage}";
@@ -672,8 +704,8 @@ internal sealed class DutyLoopController
         {
             // Do not count a disconnected/abandoned duty as completed. The server may have removed the character from it.
             wasInDuty = false;
-            dutyEnteredAtUtc = DateTime.MinValue;
-            autoRunTriggered = false;
+            vnav.RequestStop();
+            ResetVnavApproachState();
             rewardScreenSeen = false;
             dutyCompletionReported = false;
             leaveDutyRequested = false;
@@ -689,8 +721,7 @@ internal sealed class DutyLoopController
         {
             // The character reappeared inside a duty. Adopt the state without sending a duplicate entry greeting.
             wasInDuty = true;
-            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
-            autoRunTriggered = false;
+            ResetVnavApproachState();
             rewardScreenSeen = false;
             dutyCompletionReported = false;
             leaveDutyRequested = false;
@@ -712,10 +743,8 @@ internal sealed class DutyLoopController
         }
         else
         {
-            // Auto-run can stop when the game reconnects even though we were already inside the duty.
-            // Re-check it immediately; UpdateAutoRun will leave it alone if it is still active.
-            autoRunTriggered = false;
-            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
+            // Reacquire the Boss and restart VNAV navigation after reconnect.
+            ResetVnavApproachState();
             Status = "Reconnected — resumed the active duty";
         }
 
@@ -795,6 +824,7 @@ internal sealed class DutyLoopController
     public unsafe void Update()
     {
         var now = DateTime.UtcNow;
+        vnav.Tick();
 
         if (!clientState.IsLoggedIn)
         {
@@ -860,8 +890,7 @@ internal sealed class DutyLoopController
             if (!wasInDuty)
             {
                 wasInDuty = true;
-                dutyEnteredAtUtc = now;
-                autoRunTriggered = false;
+                ResetVnavApproachState();
                 confirmClickedForCurrentPop = false;
                 lastQueueRequestUtc = DateTime.MinValue;
                 lastLeaveAttemptUtc = DateTime.MinValue;
@@ -872,11 +901,11 @@ internal sealed class DutyLoopController
                 commendation.ResetDuty();
                 Status = "Duty in progress";
                 ScheduleConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
-                log.Information("Entered duty; the {Delay}s Auto-run timer has started.", AutoRunDelaySeconds);
+                log.Information("Entered duty; VNAV boss approach will start when the Boss and navmesh are ready.");
             }
 
-            UpdateBossTargetLock();
-            UpdateAutoRun(now);
+            var boss = UpdateBossTargetLock();
+            UpdateVnavBossApproach(now, boss);
             UpdatePostDutyAutomation(now);
             return;
         }
@@ -885,13 +914,12 @@ internal sealed class DutyLoopController
         {
             wasInDuty = false;
             lastForcedBossTargetId = 0;
+            StopVnavBossApproach();
             if (currentCharacterStatistics != null)
             {
                 currentCharacterStatistics.CompletedRuns++;
                 saveStatistics();
             }
-            dutyEnteredAtUtc = DateTime.MinValue;
-            autoRunTriggered = false;
             rewardScreenSeen = false;
             dutyCompletionReported = false;
             leaveDutyRequested = false;
@@ -1001,7 +1029,7 @@ internal sealed class DutyLoopController
         }
     }
 
-    private void UpdateBossTargetLock()
+    private IBattleNpc? UpdateBossTargetLock()
     {
         var boss = objectTable
             .OfType<IBattleNpc>()
@@ -1024,7 +1052,7 @@ internal sealed class DutyLoopController
         if (boss == null)
         {
             lastForcedBossTargetId = 0;
-            return;
+            return null;
         }
 
         var bossId = boss.GameObjectId;
@@ -1040,45 +1068,141 @@ internal sealed class DutyLoopController
                 boss.Name.TextValue, boss.MaxHp, bossId);
 
         lastForcedBossTargetId = bossId;
+        return boss;
     }
 
-    private unsafe void UpdateAutoRun(DateTime now)
+    private void UpdateVnavBossApproach(DateTime now, IBattleNpc? boss)
     {
-        if (!AutoRunEnabled || autoRunTriggered || dutyEnteredAtUtc == DateTime.MinValue)
-            return;
-
-        var delaySeconds = AutoRunDelaySeconds;
-        if (now - dutyEnteredAtUtc < TimeSpan.FromSeconds(delaySeconds))
+        if (!VnavBossApproachEnabled)
         {
-            var remaining = Math.Max(0, delaySeconds - (int)(now - dutyEnteredAtUtc).TotalSeconds);
-            Status = $"In duty: Auto-run starts in {remaining}s";
+            if (vnav.IsOwnedMovement || vnavApproachTargetId != 0)
+                StopVnavBossApproach();
             return;
         }
 
-        autoRunTriggered = true;
-        if (objectTable.LocalPlayer == null)
+        if (boss == null)
         {
-            Status = "Auto-run failed: player data is not ready";
-            log.Warning("Auto-run due, but local player was unavailable.");
+            if (vnav.IsOwnedMovement || vnavApproachTargetId != 0)
+                StopVnavBossApproach();
+            Status = "Duty in progress; waiting for a valid Boss target";
             return;
         }
 
-        if (InputManager.IsAutoRunning())
+        var bossId = boss.GameObjectId;
+        if (vnavApproachTargetId != bossId)
         {
-            Status = "Auto-run is already active; leaving it enabled";
+            if (vnav.IsOwnedMovement)
+                vnav.RequestStop();
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
+            vnavApproachTargetId = bossId;
+            vnavApproachCompleted = false;
+            vnavNextAttemptUtc = now;
+            vnavMoveStartedAtUtc = DateTime.MinValue;
+            log.Information("VNAV boss approach target changed to {Name} (object ID: {ObjectId}).", boss.Name.TextValue, bossId);
+        }
+
+        var player = objectTable.LocalPlayer;
+        if (player == null)
+        {
+            Status = "VNAV waiting for local player data";
             return;
         }
 
-        if (nativeAutoRun.TryEnable(delaySeconds, out var resultMessage))
+        var stopRange = Math.Clamp(boss.HitboxRadius + player.HitboxRadius + 1.25f, 3f, 8f);
+        var distance = Vector3.Distance(player.Position, boss.Position);
+
+        if (distance <= stopRange + 0.75f)
         {
-            Status = resultMessage;
-            log.Information("Native Auto-run activation: {Result}.", resultMessage);
+            if (vnav.IsOwnedMovement)
+                vnav.RequestStop();
+            vnavApproachCompleted = true;
+            if (!combatPlugins.SetVnavMovementSuppressed(false, out var resumeMovementMessage))
+            {
+                Status = $"At Boss range, but BossMod movement could not be restored: {resumeMovementMessage}";
+                return;
+            }
+            Status = "At Boss approach range — BossMod AI controls combat movement";
+            return;
+        }
+
+        if (vnavApproachCompleted && distance > stopRange + 2f)
+            vnavApproachCompleted = false;
+        if (vnavApproachCompleted)
+            return;
+
+        if (vnav.IsOwnedMovement && vnav.IsMoving)
+        {
+            Status = $"VNAV pathfinding to Boss ({distance:F1}y away)";
+            return;
+        }
+
+        if (vnav.IsOwnedMovement && !vnav.IsMoving)
+        {
+            vnav.ForgetOwnedMovement();
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
+            if (vnavMoveStartedAtUtc != DateTime.MinValue && now - vnavMoveStartedAtUtc < TimeSpan.FromSeconds(2))
+            {
+                Status = "VNAV is preparing the Boss route...";
+                return;
+            }
+            vnavNextAttemptUtc = now.AddSeconds(2);
+            log.Warning("VNAV route ended before reaching the Boss; another path request will be attempted.");
+        }
+
+        if (vnav.IsMoving)
+        {
+            Status = "VNAV is busy with another route; waiting before approaching the Boss";
+            return;
+        }
+
+        if (now < vnavNextAttemptUtc)
+            return;
+
+        if (!vnav.IsNavmeshReady)
+        {
+            Status = "Waiting for VNAV navmesh to load for this duty";
+            vnavNextAttemptUtc = now.AddSeconds(1);
+            return;
+        }
+
+        if (!combatPlugins.SetVnavMovementSuppressed(true, out var suppressMessage))
+        {
+            Status = $"Could not hand movement to VNAV: {suppressMessage}";
+            log.Warning("VNAV boss approach blocked because BossMod movement could not be suppressed: {Reason}", suppressMessage);
+            vnavNextAttemptUtc = now.AddSeconds(3);
+            return;
+        }
+
+        if (vnav.TryMoveCloseTo(boss.Position, stopRange, out var moveMessage))
+        {
+            vnavMoveStartedAtUtc = now;
+            Status = $"VNAV navigating to Boss ({distance:F1}y away)";
+            log.Information("Started VNAV approach to Boss {Name}; stop range: {Range:F1}y.", boss.Name.TextValue, stopRange);
         }
         else
         {
-            Status = $"Auto-run failed: {resultMessage}";
-            log.Warning("Native Auto-run activation failed: {Result}.", resultMessage);
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
+            Status = $"VNAV could not start Boss pathfinding: {moveMessage}";
+            log.Warning("VNAV could not start Boss approach: {Reason}", moveMessage);
+            vnavNextAttemptUtc = now.AddSeconds(3);
         }
+    }
+
+    private void StopVnavBossApproach()
+    {
+        if (vnav.IsOwnedMovement)
+            vnav.RequestStop();
+
+        combatPlugins.SetVnavMovementSuppressed(false, out _);
+        ResetVnavApproachState();
+    }
+
+    private void ResetVnavApproachState()
+    {
+        vnavApproachTargetId = 0;
+        vnavApproachCompleted = false;
+        vnavNextAttemptUtc = DateTime.MinValue;
+        vnavMoveStartedAtUtc = DateTime.MinValue;
     }
 
     private unsafe void UpdatePostDutyAutomation(DateTime now)
@@ -1442,79 +1566,6 @@ internal sealed unsafe class AutoCommendation
     }
 }
 
-internal sealed unsafe class NativeAutoRun
-{
-    private const string ToggleCallSignature = "48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 5C 24 ?? 33 C0 48 83 C4 28 C3 83 E0 FE";
-    private readonly ISigScanner sigScanner;
-    private readonly IPluginLog log;
-    private bool resolveAttempted;
-    private nint moveController;
-    private delegate* unmanaged<nint, byte> toggleAutoMove;
-
-    public NativeAutoRun(ISigScanner sigScanner, IPluginLog log)
-    {
-        this.sigScanner = sigScanner;
-        this.log = log;
-    }
-
-    public bool TryEnable(int delaySeconds, out string message)
-    {
-        if (InputManager.IsAutoRunning())
-        {
-            message = "Auto-run is already active; leaving it enabled";
-            return true;
-        }
-
-        if (Control.GetLocalPlayer() == null)
-        {
-            message = "Player character is not ready";
-            return false;
-        }
-
-        if (!Resolve())
-        {
-            message = "Could not locate the native Auto-run function";
-            return false;
-        }
-
-        var nativeResult = toggleAutoMove(moveController);
-        var isRunning = InputManager.IsAutoRunning();
-        if (isRunning || nativeResult != 0)
-        {
-            message = isRunning ? $"Auto-run activated after {delaySeconds}s" : $"Native Auto-run function invoked (configured delay: {delaySeconds}s)";
-            return true;
-        }
-
-        message = "The native Auto-run function was called, but the game does not report Auto-run as active";
-        return false;
-    }
-
-    private bool Resolve()
-    {
-        if (resolveAttempted)
-            return toggleAutoMove != null;
-
-        resolveAttempted = true;
-        if (!sigScanner.TryScanText(ToggleCallSignature, out var callSite))
-        {
-            log.Warning("Could not locate native Auto-run toggle signature.");
-            return false;
-        }
-
-        moveController = callSite + 7 + Marshal.ReadInt32(callSite + 3);
-        toggleAutoMove = (delegate* unmanaged<nint, byte>)(callSite + 12 + Marshal.ReadInt32(callSite + 8));
-        if (moveController == 0 || toggleAutoMove == null)
-        {
-            moveController = 0;
-            toggleAutoMove = null;
-            return false;
-        }
-
-        log.Information("Native Auto-run function resolved.");
-        return true;
-    }
-}
-
 internal sealed unsafe class NativeDutyExit
 {
     private const int LeaveDutyCommand = 819;
@@ -1611,7 +1662,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.11  |  STABLE");
+        ImGui.TextDisabled("v1.2.12  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }
@@ -1632,11 +1683,21 @@ internal sealed class MainWindow : Window
 
     private void DrawDependencyPanel()
     {
-        ImGui.BeginChild("##BossModCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         ImGui.TextDisabled("BOSSMOD — AUTOROTATION + AI");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
             controller.BossModReady ? "READY" : "UNAVAILABLE");
         ImGui.TextWrapped(controller.BossModStatus);
+        ImGui.EndChild();
+
+        ImGui.SameLine();
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("VNAVMESH");
+        ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
+            !controller.VnavBossApproachEnabled ? "OPTIONAL / OFF" : controller.VnavReady ? "READY" : "UNAVAILABLE");
+        ImGui.TextWrapped(controller.VnavStatus);
         ImGui.EndChild();
 
         if (!string.IsNullOrWhiteSpace(controller.DependencyWarning))
@@ -1671,6 +1732,7 @@ internal sealed class MainWindow : Window
         ImGui.Spacing();
         DrawSection("Quick status", "The loop requires BossMod VBM autorotation and AI to be ready.");
         ImGui.BulletText($"BossMod VBM: {controller.BossModStatus}");
+        ImGui.BulletText($"VNAV: {controller.VnavStatus}");
 
         if (!controller.DependenciesReady)
             ImGui.TextColored(WarningColor, "BossMod combat integration is not ready.");
@@ -1702,17 +1764,12 @@ internal sealed class MainWindow : Window
         ImGui.TextDisabled("Default: 1 second. Minimum: 1 second. Maximum: 120 seconds.");
 
         ImGui.Spacing();
-        DrawSection("Auto-run", "Use the game's native Auto-run after entering a duty.");
+        DrawSection("Boss approach (VNAV)", "Use navmesh pathfinding to approach the Boss, then hand combat movement back to BossMod AI.");
 
-        var autoRun = controller.AutoRunEnabled;
-        if (ImGui.Checkbox("Enable Auto-run after entering a duty", ref autoRun))
-            controller.AutoRunEnabled = autoRun;
-
-        var autoRunDelay = controller.AutoRunDelaySeconds;
-        ImGui.SetNextItemWidth(180);
-        if (ImGui.InputInt("Auto-run delay (seconds)", ref autoRunDelay, 1, 1))
-            controller.AutoRunDelaySeconds = autoRunDelay;
-        ImGui.TextDisabled("Allowed range: 5–15 seconds.");
+        var vnavApproach = controller.VnavBossApproachEnabled;
+        if (ImGui.Checkbox("Use VNAV to approach the Boss after entering a duty", ref vnavApproach))
+            controller.VnavBossApproachEnabled = vnavApproach;
+        ImGui.TextDisabled("Stops outside the Boss and player hitboxes. Native forward Auto-run is not used.");
 
         ImGui.Spacing();
         DrawSection("Duty exit", "Optionally leave after the duty completion screen is detected.");
@@ -1881,9 +1938,11 @@ internal sealed class MainWindow : Window
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 7;
+    public int Version { get; set; } = 8;
+    // Legacy fields retained for backwards-compatible profile deserialization; native Auto-run is no longer used.
     public bool AutoRunAfterTenSeconds { get; set; } = false;
     public int AutoRunDelaySeconds { get; set; } = 10;
+    public bool UseVnavBossApproach { get; set; } = true;
     public bool AutoAcceptDutyPop { get; set; } = true;
     public int RequeueDelaySeconds { get; set; } = 1;
     public bool AutoCommendationEnabled { get; set; } = true;

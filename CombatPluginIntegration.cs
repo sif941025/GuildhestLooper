@@ -24,6 +24,7 @@ internal sealed class CombatPluginIntegration
     private ICallGateSubscriber<IReadOnlyList<string>, bool, List<string>>? bossModConfiguration;
 
     private readonly Dictionary<string, (string Previous, string Forced)> aiConfigOverrides = new(StringComparer.OrdinalIgnoreCase);
+    private bool vnavMovementSuppressed;
     private string? bossModDefaultPreset;
     private string? bossModAiPreset;
     private bool bossModChangedByUs;
@@ -205,7 +206,7 @@ internal sealed class CombatPluginIntegration
             return false;
         }
 
-        if (!TryForceAiConfig("ForbidMovement", false, out var movementFound, out message))
+        if (!TryForceAiConfig("ForbidMovement", vnavMovementSuppressed, out var movementFound, out message))
             return false;
 
         var forbidActionsOk = TryForceAiConfig("ForbidActions", false, out var forbidActionsFound, out message);
@@ -228,10 +229,31 @@ internal sealed class CombatPluginIntegration
             return false;
 
         var controls = new List<string> { "Global AI On" };
-        if (movementFound) controls.Add("Movement On");
+        if (movementFound) controls.Add(vnavMovementSuppressed ? "Movement handed to VNAV" : "Movement On");
         if (forbidActionsFound || allowActionsFound) controls.Add("Auto-target/actions On");
         BossModStatus = $"Available — {bossModDefaultPreset} + {bossModAiPreset}; {string.Join(", ", controls)}";
         DependencyWarning = string.Empty;
+        return true;
+    }
+
+    public bool SetVnavMovementSuppressed(bool suppressed, out string message)
+    {
+        vnavMovementSuppressed = suppressed;
+        if (bossModConfiguration?.HasFunction != true)
+        {
+            message = "BossMod AI configuration IPC is unavailable.";
+            return false;
+        }
+
+        if (!TryForceAiConfig("ForbidMovement", suppressed, out var found, out message))
+            return false;
+
+        if (!found)
+        {
+            message = "BossMod does not expose AIConfig.ForbidMovement; VNAV and BossMod movement cannot be coordinated safely.";
+            return false;
+        }
+
         return true;
     }
 
@@ -245,11 +267,13 @@ internal sealed class CombatPluginIntegration
 
         fieldFound = true;
         var forced = desired.ToString();
+        if (aiConfigOverrides.TryGetValue(field, out var existing))
+            aiConfigOverrides[field] = (existing.Previous, forced);
+        else
+            aiConfigOverrides[field] = (current, forced);
+
         if (current.Equals(forced, StringComparison.OrdinalIgnoreCase))
             return true;
-
-        if (!aiConfigOverrides.ContainsKey(field))
-            aiConfigOverrides[field] = (current, forced);
 
         var response = bossModConfiguration!.InvokeFunc(
             new List<string> { "AIConfig", field, forced }, false) ?? [];
@@ -419,6 +443,7 @@ internal sealed class CombatPluginIntegration
         }
 
         aiConfigOverrides.Clear();
+        vnavMovementSuppressed = false;
     }
 
     private static string? FindAvailablePreset(ICallGateSubscriber<string, string> getPreset, IEnumerable<string> candidates)

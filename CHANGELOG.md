@@ -1,3 +1,12 @@
+## [1.2.12] - 2026-12-14
+
+- Replaced native forward Auto-run with vnavmesh pathfinding to the currently locked Boss.
+- Calculates the stopping range from both hitbox radii plus a safety margin, avoiding navigation to the Boss model center.
+- Temporarily suppresses BossMod AI movement while VNAV is navigating, then hands movement back to BossMod AI at the approach range.
+- Waits for the current duty navmesh to become ready and retries VNAV pathfinding if necessary.
+- Added an Automation setting to enable/disable VNAV Boss approach; enabled by default. Requires vnavmesh when enabled.
+- Removed the native Auto-run implementation and its settings UI.
+
 ## [1.2.11] - 2026-12-14
 
 - While the loop is active, forcibly enables BossMod's global AI (`AIConfig.Enabled`), movement (`ForbidMovement=false`), and automatic targeting/actions (`ForbidActions=false`).

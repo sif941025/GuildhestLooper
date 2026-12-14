@@ -5,38 +5,35 @@ using Dalamud.Plugin.Services;
 namespace GuildhestLooper;
 
 /// <summary>
-/// Coordinates the combat plugins through their public Dalamud IPC interfaces.
+/// Coordinates the original BossMod/VBM autorotation through its public Dalamud IPC.
+/// Guildhest Looper uses VBM Default for job rotations and VBM AI for automated targeting
+/// and movement. Rotation Solver Reborn is not required.
 /// </summary>
 internal sealed class CombatPluginIntegration
 {
-    private const string RsrPrefix = "RotationSolverReborn.";
     private static readonly string[] BossModPrefixes = ["BossMod.", "BossModReborn."];
     private static readonly string[] DefaultPresetNames = ["VBM Default", "Default"];
+    private static readonly string[] AiPresetNames = ["VBM AI", "VBM Multibox"];
 
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly IPluginLog log;
 
+    private ICallGateSubscriber<string, string>? bossModGetPreset;
     private ICallGateSubscriber<List<string>>? bossModGetActiveList;
-    private ICallGateSubscriber<string, bool>? bossModSetActive;
     private ICallGateSubscriber<List<string>, bool>? bossModSetActiveList;
-    private ICallGateSubscriber<bool>? bossModAiIsEnabled;
-    private ICallGateSubscriber<IReadOnlyList<string>, bool, List<string>>? bossModConfiguration;
-    private string? bossModDefaultPreset;
 
-    private ICallGateSubscriber<bool>? rsrIsActive;
-    private ICallGateSubscriber<RsrStateCommandType, RsrTargetingType, object>? rsrAutoDutyMode;
-    private ICallGateSubscriber<RsrStateCommandType, object>? rsrChangeMode;
-    private bool rsrStartedByUs;
+    private string? bossModDefaultPreset;
+    private string? bossModAiPreset;
     private bool bossModChangedByUs;
-    private bool bossModAiStartedByUs;
     private List<string> previousBossModPresets = [];
 
+    private List<string> RequiredPresets =>
+        [bossModDefaultPreset!, bossModAiPreset!];
+
     public string BossModStatus { get; private set; } = "Checking...";
-    public string RsrStatus { get; private set; } = "Checking...";
     public string DependencyWarning { get; private set; } = string.Empty;
     public bool BossModReady { get; private set; }
-    public bool RsrReady { get; private set; }
-    public bool DependenciesReady { get; private set; }
+    public bool DependenciesReady => BossModReady;
 
     public CombatPluginIntegration(IDalamudPluginInterface pluginInterface, IPluginLog log)
     {
@@ -53,22 +50,21 @@ internal sealed class CombatPluginIntegration
     public bool RefreshStatus()
     {
         BossModReady = DetectBossMod();
-        RsrReady = DetectRsr();
-        DependenciesReady = BossModReady && RsrReady;
+        DependenciesReady = BossModReady;
 
-        if (!BossModReady && !RsrReady)
+        if (!BossModReady)
         {
-            DependencyWarning = "Required combat plugins are not available: BossMod and Rotation Solver Reborn. Install and enable both in the Dalamud Plugin Installer.";
-        }
-        else if (!BossModReady)
-        {
-            DependencyWarning = BossModStatus.StartsWith("Detected,", StringComparison.Ordinal)
-                ? "BossMod is detected, but its default preset was not found. Restore the VBM Default preset in BossMod before starting the loop."
-                : "Required combat plugin unavailable: BossMod. Install and enable BossMod in the Dalamud Plugin Installer.";
-        }
-        else if (!RsrReady)
-        {
-            DependencyWarning = "Required combat plugin unavailable: Rotation Solver Reborn. Install and enable it in the Dalamud Plugin Installer.";
+            DependencyWarning = BossModStatus switch
+            {
+                "Detected, but VBM Default preset is missing" =>
+                    "BossMod is loaded, but its VBM Default autorotation preset was not found. Update the original BossMod/VBM plugin and verify that its default rotation presets are installed.",
+                "Detected, but VBM AI preset is missing" =>
+                    "BossMod is loaded, but its VBM AI preset was not found. This BossMod build cannot provide the required automatic targeting and movement preset through the supported IPC.",
+                "Detected, but active-preset IPC is unavailable" =>
+                    "BossMod is loaded, but its public preset activation IPC is unavailable. Update BossMod/VBM.",
+                _ =>
+                    "Required combat plugin unavailable: original BossMod/VBM. Install, enable, and load BossMod with the VBM Default and VBM AI presets."
+            };
         }
         else
         {
@@ -89,55 +85,20 @@ internal sealed class CombatPluginIntegration
 
         try
         {
-            var activePresets = bossModGetActiveList!.InvokeFunc() ?? [];
-            if (!activePresets.Contains(bossModDefaultPreset!, StringComparer.OrdinalIgnoreCase))
-            {
-                previousBossModPresets = [.. activePresets];
-                if (!bossModSetActive!.InvokeFunc(bossModDefaultPreset!))
-                {
-                    message = $"BossMod could not activate its default preset '{bossModDefaultPreset}'.";
-                    BossModStatus = "Failed to activate default preset";
-                    RefreshStatusAfterFailure(message);
-                    BossModStatus = "Failed to activate default preset";
-                    return false;
-                }
-
-                bossModChangedByUs = true;
-            }
-
-            if (!EnsureBossModAiEnabled(out message))
+            if (!EnsureRequiredPresets(out message))
             {
                 Restore();
                 DependencyWarning = message;
                 return false;
             }
 
-            var rsrWasActive = rsrIsActive!.InvokeFunc();
-            if (!rsrWasActive)
-            {
-                rsrAutoDutyMode!.InvokeAction(RsrStateCommandType.AutoDuty, RsrTargetingType.HighMaxHP);
-                if (!rsrIsActive.InvokeFunc())
-                {
-                    message = "Rotation Solver Reborn did not switch to AutoDuty mode.";
-                    RsrStatus = "Failed to activate AutoDuty mode";
-                    Restore();
-                    DependencyWarning = message;
-                    RsrStatus = "Failed to activate AutoDuty mode";
-                    return false;
-                }
-
-                rsrStartedByUs = true;
-            }
-
-            UpdateReadyStatuses(rsrWasActive);
-            message = "BossMod AI, its default preset, and Rotation Solver Reborn are ready.";
-            log.Information("Combat plugins prepared. BossMod preset: {Preset}; BossMod AI: enabled; RSR: {RsrMode}.", bossModDefaultPreset, rsrWasActive ? "already active" : "AutoDuty enabled");
+            message = $"BossMod autorotation and AI are ready ({bossModDefaultPreset} + {bossModAiPreset}).";
             return true;
         }
         catch (Exception ex)
         {
-            message = "Could not activate the required combat plugins. Check that both plugins are enabled and up to date.";
-            log.Error(ex, "Failed to prepare combat plugins.");
+            message = "Could not activate BossMod autorotation and AI. Check that the original BossMod/VBM plugin is enabled and up to date.";
+            log.Error(ex, "Failed to prepare BossMod autorotation and AI.");
             Restore();
             RefreshStatus();
             DependencyWarning = message;
@@ -154,130 +115,71 @@ internal sealed class CombatPluginIntegration
             return false;
         }
 
-        return EnsureBossModAiEnabled(out message);
-    }
-
-    private bool EnsureBossModAiEnabled(out string message)
-    {
-        message = string.Empty;
         try
         {
-            if (bossModAiIsEnabled == null || bossModConfiguration == null ||
-                !bossModAiIsEnabled.HasFunction || !bossModConfiguration.HasFunction)
-            {
-                message = "BossMod AI control is unavailable. Update or re-enable BossMod before running the duty loop.";
-                BossModStatus = "AI control unavailable";
-                DependencyWarning = message;
-                return false;
-            }
+            return EnsureRequiredPresets(out message);
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to verify or reactivate BossMod presets.");
+            message = "BossMod autorotation or AI stopped responding. Re-enable or update BossMod before queueing.";
+            BossModStatus = "Not responding";
+            DependencyWarning = message;
+            return false;
+        }
+    }
 
-            if (!bossModAiIsEnabled.InvokeFunc())
-            {
-                bossModAiStartedByUs = true;
-                var response = bossModConfiguration.InvokeFunc(
-                    new List<string> { "AIConfig", "Enabled", "true" }, false);
+    private bool EnsureRequiredPresets(out string message)
+    {
+        message = string.Empty;
+        if (bossModGetActiveList?.HasFunction != true || bossModSetActiveList?.HasFunction != true)
+        {
+            message = "BossMod preset activation is unavailable. Update the original BossMod/VBM plugin.";
+            BossModStatus = "Preset activation unavailable";
+            DependencyWarning = message;
+            return false;
+        }
 
-                if (!bossModAiIsEnabled.InvokeFunc())
-                {
-                    var detail = response.Count > 0 ? $" BossMod response: {string.Join("; ", response)}" : string.Empty;
-                    message = "BossMod AI could not be enabled automatically." + detail;
-                    BossModStatus = "AI activation failed";
-                    DependencyWarning = message;
-                    return false;
-                }
-
-                log.Information("Enabled BossMod AI for Guildhest Looper.");
-            }
-
-            BossModStatus = $"Available — {bossModDefaultPreset}; AI On";
+        var desired = RequiredPresets;
+        var active = bossModGetActiveList.InvokeFunc() ?? [];
+        if (SamePresetSet(active, desired))
+        {
+            BossModStatus = $"Available — {bossModDefaultPreset} + {bossModAiPreset} active";
             DependencyWarning = string.Empty;
             return true;
         }
-        catch (Exception ex)
+
+        if (!bossModChangedByUs)
         {
-            log.Error(ex, "Failed to enable or verify BossMod AI.");
-            message = "BossMod AI could not be enabled. Check that BossMod is updated and responsive.";
-            BossModStatus = "AI activation failed";
+            previousBossModPresets = [.. active];
+            bossModChangedByUs = true;
+        }
+
+        if (!bossModSetActiveList.InvokeFunc(desired))
+        {
+            message = $"BossMod could not activate both required presets: {string.Join(" + ", desired)}.";
+            BossModStatus = "Failed to activate VBM presets";
             DependencyWarning = message;
             return false;
         }
-    }
 
-    public bool EnsureRsrActive(out string message)
-    {
-        message = string.Empty;
-        if (!RefreshStatus())
+        var verified = bossModGetActiveList.InvokeFunc() ?? [];
+        if (!SamePresetSet(verified, desired))
         {
-            message = DependencyWarning;
-            return false;
-        }
-
-        if (!EnsureBossModAiEnabled(out message))
-            return false;
-
-        try
-        {
-            if (!rsrIsActive!.InvokeFunc())
-            {
-                rsrAutoDutyMode!.InvokeAction(RsrStateCommandType.AutoDuty, RsrTargetingType.HighMaxHP);
-                if (!rsrIsActive.InvokeFunc())
-                {
-                    message = "Rotation Solver Reborn could not be re-enabled in AutoDuty mode.";
-                    RsrStatus = "Failed to activate AutoDuty mode";
-                    DependencyWarning = message;
-                    return false;
-                }
-                rsrStartedByUs = true;
-            }
-            RsrStatus = rsrStartedByUs
-                ? "Available — AutoDuty mode active"
-                : "Available — already active (left unchanged)";
-            return true;
-        }
-        catch (Exception ex)
-        {
-            log.Error(ex, "Failed to verify or re-enable Rotation Solver Reborn.");
-            message = "Rotation Solver Reborn is no longer responding. Re-enable it before queueing.";
-            RsrStatus = "Not responding";
+            message = "BossMod accepted the preset activation request but did not report both VBM Default and VBM AI as active.";
+            BossModStatus = "Preset activation could not be verified";
             DependencyWarning = message;
             return false;
         }
+
+        BossModStatus = $"Available — {bossModDefaultPreset} + {bossModAiPreset} active";
+        DependencyWarning = string.Empty;
+        log.Information("Activated BossMod combat presets: {DefaultPreset} + {AiPreset}.", bossModDefaultPreset, bossModAiPreset);
+        return true;
     }
 
     public void Restore()
     {
-        if (bossModAiStartedByUs)
-        {
-            try
-            {
-                if (bossModAiIsEnabled?.HasFunction == true && bossModAiIsEnabled.InvokeFunc() &&
-                    bossModConfiguration?.HasFunction == true)
-                {
-                    _ = bossModConfiguration.InvokeFunc(
-                        new List<string> { "AIConfig", "Enabled", "false" }, false);
-                }
-            }
-            catch (Exception ex)
-            {
-                log.Warning(ex, "Could not restore BossMod AI to its previous disabled state.");
-            }
-            bossModAiStartedByUs = false;
-        }
-
-        if (rsrStartedByUs)
-        {
-            try
-            {
-                if (rsrChangeMode?.HasAction == true && rsrIsActive?.HasFunction == true && rsrIsActive.InvokeFunc())
-                    rsrChangeMode.InvokeAction(RsrStateCommandType.Off);
-            }
-            catch (Exception ex)
-            {
-                log.Warning(ex, "Could not turn off the Rotation Solver Reborn mode started by Guildhest Looper.");
-            }
-            rsrStartedByUs = false;
-        }
-
         if (bossModChangedByUs)
         {
             try
@@ -285,14 +187,22 @@ internal sealed class CombatPluginIntegration
                 if (bossModGetActiveList?.HasFunction == true && bossModSetActiveList?.HasFunction == true)
                 {
                     var current = bossModGetActiveList.InvokeFunc() ?? [];
-                    if (current.Count == 1 && string.Equals(current[0], bossModDefaultPreset, StringComparison.OrdinalIgnoreCase))
+                    if (SamePresetSet(current, RequiredPresets))
+                    {
                         _ = bossModSetActiveList.InvokeFunc(previousBossModPresets);
+                        log.Information("Restored the previous BossMod preset selection.");
+                    }
+                    else
+                    {
+                        log.Information("Left BossMod presets unchanged on stop because the active selection was modified outside Guildhest Looper.");
+                    }
                 }
             }
             catch (Exception ex)
             {
                 log.Warning(ex, "Could not restore the previous BossMod preset selection.");
             }
+
             bossModChangedByUs = false;
             previousBossModPresets.Clear();
         }
@@ -302,42 +212,51 @@ internal sealed class CombatPluginIntegration
 
     private bool DetectBossMod()
     {
+        bossModGetPreset = null;
         bossModGetActiveList = null;
-        bossModSetActive = null;
         bossModSetActiveList = null;
-        bossModAiIsEnabled = null;
-        bossModConfiguration = null;
         bossModDefaultPreset = null;
+        bossModAiPreset = null;
 
+        var foundProvider = false;
         foreach (var prefix in BossModPrefixes)
         {
             try
             {
-                var listAll = pluginInterface.GetIpcSubscriber<List<string>>(prefix + "Presets.ListAll");
+                var getPreset = pluginInterface.GetIpcSubscriber<string, string>(prefix + "Presets.Get");
                 var getActiveList = pluginInterface.GetIpcSubscriber<List<string>>(prefix + "Presets.GetActiveList");
-                var setActive = pluginInterface.GetIpcSubscriber<string, bool>(prefix + "Presets.SetActive");
                 var setActiveList = pluginInterface.GetIpcSubscriber<List<string>, bool>(prefix + "Presets.SetActiveList");
-                var aiIsEnabled = pluginInterface.GetIpcSubscriber<bool>(prefix + "AI.IsEnabled");
-                var configuration = pluginInterface.GetIpcSubscriber<IReadOnlyList<string>, bool, List<string>>(prefix + "Configuration");
-                if (!listAll.HasFunction || !getActiveList.HasFunction || !setActive.HasFunction || !setActiveList.HasFunction ||
-                    !aiIsEnabled.HasFunction || !configuration.HasFunction)
+
+                if (!getPreset.HasFunction)
                     continue;
 
-                var availablePresets = listAll.InvokeFunc() ?? [];
-                var defaultPreset = DefaultPresetNames.FirstOrDefault(candidate => availablePresets.Contains(candidate, StringComparer.OrdinalIgnoreCase));
-                if (defaultPreset == null)
+                foundProvider = true;
+                if (!getActiveList.HasFunction || !setActiveList.HasFunction)
                 {
-                    BossModStatus = "Detected, but no supported default preset was found";
+                    BossModStatus = "Detected, but active-preset IPC is unavailable";
                     continue;
                 }
 
+                var defaultPreset = FindAvailablePreset(getPreset, DefaultPresetNames);
+                if (defaultPreset == null)
+                {
+                    BossModStatus = "Detected, but VBM Default preset is missing";
+                    continue;
+                }
+
+                var aiPreset = FindAvailablePreset(getPreset, AiPresetNames);
+                if (aiPreset == null)
+                {
+                    BossModStatus = "Detected, but VBM AI preset is missing";
+                    continue;
+                }
+
+                bossModGetPreset = getPreset;
                 bossModGetActiveList = getActiveList;
-                bossModSetActive = setActive;
                 bossModSetActiveList = setActiveList;
-                bossModAiIsEnabled = aiIsEnabled;
-                bossModConfiguration = configuration;
                 bossModDefaultPreset = defaultPreset;
-                BossModStatus = $"Available — {defaultPreset}; AI {(aiIsEnabled.InvokeFunc() ? "On" : "Off (will enable)")}";
+                bossModAiPreset = aiPreset;
+                BossModStatus = $"Available — {defaultPreset} + {aiPreset}";
                 return true;
             }
             catch (Exception ex)
@@ -346,76 +265,31 @@ internal sealed class CombatPluginIntegration
             }
         }
 
-        if (BossModStatus != "Detected, but no supported default preset was found")
-            BossModStatus = "Not loaded / IPC unavailable";
+        if (!foundProvider)
+            BossModStatus = "Not loaded / preset IPC unavailable";
         return false;
     }
 
-    private bool DetectRsr()
+    private static string? FindAvailablePreset(ICallGateSubscriber<string, string> getPreset, IEnumerable<string> candidates)
     {
-        try
+        foreach (var candidate in candidates)
         {
-            rsrIsActive = pluginInterface.GetIpcSubscriber<bool>(RsrPrefix + "AutorotationActive");
-            rsrAutoDutyMode = pluginInterface.GetIpcSubscriber<RsrStateCommandType, RsrTargetingType, object>(RsrPrefix + "AutodutyChangeOperatingMode");
-            rsrChangeMode = pluginInterface.GetIpcSubscriber<RsrStateCommandType, object>(RsrPrefix + "ChangeOperatingMode");
-
-            if (!rsrIsActive.HasFunction || !rsrAutoDutyMode.HasAction || !rsrChangeMode.HasAction)
+            try
             {
-                RsrStatus = "Not loaded / IPC unavailable";
-                return false;
+                var serializedPreset = getPreset.InvokeFunc(candidate);
+                if (!string.IsNullOrWhiteSpace(serializedPreset))
+                    return candidate;
             }
-
-            RsrStatus = rsrIsActive.InvokeFunc()
-                ? "Available — already active"
-                : "Available — will enable AutoDuty mode";
-            return true;
+            catch
+            {
+                // The next preset name is a compatibility fallback.
+            }
         }
-        catch (Exception ex)
-        {
-            log.Debug(ex, "Rotation Solver Reborn IPC probe failed.");
-            RsrStatus = "Not loaded / IPC unavailable";
-            return false;
-        }
+
+        return null;
     }
 
-    private void UpdateReadyStatuses(bool rsrWasAlreadyActive)
-    {
-        BossModStatus = $"Available — {bossModDefaultPreset} active; AI On";
-        RsrStatus = rsrWasAlreadyActive
-            ? "Available — already active (left unchanged)"
-            : "Available — AutoDuty mode active";
-        DependencyWarning = string.Empty;
-        DependenciesReady = true;
-    }
-
-    private void RefreshStatusAfterFailure(string message)
-    {
-        RefreshStatus();
-        DependencyWarning = message;
-    }
-
-    // RSR declares StateCommandType as byte and TargetingType as int.
-    // Dalamud IPC converts enum arguments by their numeric value across plugin assemblies.
-    private enum RsrStateCommandType : byte
-    {
-        Off = 0,
-        Auto = 1,
-        TargetOnly = 2,
-        Manual = 3,
-        AutoDuty = 4,
-    }
-
-    private enum RsrTargetingType
-    {
-        Big = 0,
-        Small = 1,
-        HighHP = 2,
-        LowHP = 3,
-        HighHPPercent = 4,
-        LowHPPercent = 5,
-        HighMaxHP = 6,
-        LowMaxHP = 7,
-        Nearest = 8,
-        Farthest = 9,
-    }
+    private static bool SamePresetSet(IReadOnlyCollection<string> left, IReadOnlyCollection<string> right)
+        => left.Count == right.Count &&
+           left.All(item => right.Contains(item, StringComparer.OrdinalIgnoreCase));
 }

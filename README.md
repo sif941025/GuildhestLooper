@@ -4,7 +4,7 @@
 
 A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest through Duty Finder.
 
-**Latest stable version:** `v1.2.8` · **Testing channel:** no newer testing build; currently uses the stable release · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Latest stable version:** `v1.2.9` · **Testing channel:** no newer testing build; currently uses the stable release · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -17,12 +17,12 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 - Tracks completed runs, plugin-session commendations received and average commendations received per duty per character.
 - Optionally leaves the duty after a configurable delay.
 - Sends optional, user-configurable party-channel greetings on duty entry and duty completion.
-- Requires BossMod and Rotation Solver Reborn (RSR) to be loaded and responding.
-- Activates BossMod's `VBM Default` preset, enables BossMod AI when needed, and switches RSR to `AutoDuty` / `HighMaxHP` (highest maximum HP target) when needed, and continuously forces the highest-maximum-HP valid enemy as the player's hard target while the loop is active inside a duty.
+- Requires the original BossMod/VBM plugin with the built-in `VBM Default` and `VBM AI` presets; Rotation Solver Reborn is not required.
+- Activates BossMod's `VBM Default` job autorotation and `VBM AI` automatic targeting/movement presets together, and continuously forces the highest-maximum-HP valid enemy as the player's hard target while the loop is active inside a duty.
 - Blocks the loop if required integrations cannot be prepared; attempts to restore settings changed by the plugin when stopped.
 - Uses Dalamud Echo chat notifications for commendation results.
 - Defers and retries configuration saves when the shared Dalamud SQLite database is temporarily locked by another client.
-- Keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod/RSR are ready.
+- Keeps the loop enabled while logged out/disconnected and resumes only after the same character reconnects and BossMod VBM autorotation/AI are ready.
 
 ## Requirements
 
@@ -47,13 +47,13 @@ Repository URL:
 4. Save the settings, then open the plugin installer with `/xlplugins`.
 5. Search for **Guildhest Looper** and install it.
 
-BossMod and Rotation Solver Reborn (RSR) must also be installed, enabled, and loaded. This custom repository serves the install/update package from the latest GitHub Release.
+Original BossMod/VBM must also be installed, enabled, and loaded. Guildhest Looper activates the `VBM Default` and `VBM AI` presets itself; Rotation Solver Reborn is not required. This custom repository serves the install/update package from the latest GitHub Release.
 
 Maintainers: run the **Build and publish Dalamud plugin** workflow from the repository's **Actions** tab after adding or updating stable source code. The workflow builds the DLL, packages the DLL and manifest as `latest.zip`, and publishes a GitHub Release. Update `AssemblyVersion` and `LastUpdate` in `pluginmaster.json` for each new plugin version so existing users receive updates.
 
 ### Testing builds
 
-There is currently no newer testing build than the stable release. The testing entry in `pluginmaster.json` points to `v1.2.8`, so users who enable Dalamud testing builds receive the same current stable package. Historical testing work is documented in `CHANGELOG.md`.
+There is currently no newer testing build than the stable release. The testing entry in `pluginmaster.json` points to `v1.2.9`, so users who enable Dalamud testing builds receive the same current stable package. Historical testing work is documented in `CHANGELOG.md`.
 
 ## Build from source
 
@@ -66,7 +66,7 @@ Project SDK: `Dalamud.NET.Sdk/15.0.0`; target: `net10.0-windows`.
 
 ## Usage
 
-Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, duty-exit behavior, and the two optional party greeting messages. Verify BossMod and RSR show as available before enabling the loop.
+Open the plugin window with `/ghl`. Configure queue delay, Auto-run delay, commendation target, duty-exit behavior, and the two optional party greeting messages. Verify BossMod VBM autorotation and AI show as available before enabling the loop.
 
 ## Version history
 
@@ -89,9 +89,9 @@ Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排�
 - 自動推薦隊員，可設定多名優先目標及順序；若名單無人符合，則依職能後備選擇。
 - 依角色記錄完成場數、收到／送出的推薦數，以及平均每場送出推薦數。
 - 可設定延遲後自動離開任務。
-- 檢查 BossMod 與 RSR 是否載入且 IPC 正常。
-- 啟動循環時啟用 BossMod `VBM Default` 預設，必要時打開 BossMod AI，並在 RSR 未啟用時切換至 `AutoDuty` / `HighMaxHP`（最大生命值最高的目標）；循環在副本內運行時，會持續強制將遊戲目前目標鎖定在最大生命值最高的有效敵方戰鬥 NPC。
-- 必要整合不可用時阻止循環啟動；停止時嘗試還原由插件變更的狀態。
+- 檢查原版 BossMod/VBM 是否載入，並透過 IPC 啟用 `VBM Default` 職業循環與 `VBM AI` 自動選怪／移動預設，不再需要 RSR。
+- 啟動循環時同時啟用 BossMod `VBM Default` 職業自動循環與 `VBM AI` 自動選怪／移動預設；副本內持續強制鎖定最大生命值最高的有效敵方戰鬥 NPC。
+- BossMod 必要預設或 IPC 不可用時阻止循環啟動；停止時嘗試還原先前的 BossMod 預設。
 - 透過遊戲 Echo 頻道回報推薦結果。
 
 ### 編譯
@@ -100,7 +100,7 @@ Guildhest Looper 是一款 Dalamud 插件，用於透過 Duty Finder 重複排�
 
 ### 使用
 
-輸入 `/ghl` 開啟插件視窗，設定排本間隔、自動奔跑延遲、多名推薦優先目標、英文／日文訊息預設及離開任務行為。啟動循環前，確認 BossMod 與 RSR 顯示可用。
+輸入 `/ghl` 開啟插件視窗，設定排本間隔、自動奔跑延遲、多名推薦優先目標、英文／日文訊息預設及離開任務行為。啟動循環前，確認 BossMod VBM 顯示可用，且有 `VBM Default` 與 `VBM AI` 預設。
 
 ### 授權
 

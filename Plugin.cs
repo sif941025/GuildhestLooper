@@ -425,10 +425,8 @@ internal sealed class DutyLoopController
     }
     public string CommendationStatus => commendation.Status;
     public string BossModStatus => combatPlugins.BossModStatus;
-    public string RsrStatus => combatPlugins.RsrStatus;
     public string DependencyWarning => combatPlugins.DependencyWarning;
     public bool BossModReady => combatPlugins.BossModReady;
-    public bool RsrReady => combatPlugins.RsrReady;
     public bool DependenciesReady => combatPlugins.DependenciesReady;
     public string Status { get; private set; } = "Stopped";
     public int CompletedRuns => currentCharacterStatistics?.CompletedRuns ?? 0;
@@ -642,7 +640,7 @@ internal sealed class DutyLoopController
 
         if (!combatPlugins.TryEnableForLoop(out var activationMessage))
         {
-            Status = $"Reconnected — waiting for BossMod / RSR: {activationMessage}";
+            Status = $"Reconnected — waiting for BossMod autorotation / AI: {activationMessage}";
             nextResumeAttemptUtc = now.AddSeconds(3);
             if (lastResumeWarningUtc == DateTime.MinValue || now - lastResumeWarningUtc >= TimeSpan.FromSeconds(15))
             {
@@ -1130,12 +1128,12 @@ internal sealed class DutyLoopController
 
     private unsafe void QueueUnderTheArmor(DateTime now)
     {
-        if (!combatPlugins.EnsureRsrActive(out var combatMessage))
+        if (!combatPlugins.EnsureLoopModes(out var combatMessage))
         {
-            log.Warning("Duty queue blocked because Rotation Solver Reborn could not be activated: {Reason}", combatMessage);
+            log.Warning("Duty queue blocked because BossMod autorotation or AI could not be activated: {Reason}", combatMessage);
             SetEnabled(false);
             combatPlugins.ReportActivationFailure(combatMessage);
-            Status = "Stopped: Rotation Solver Reborn could not be activated";
+            Status = "Stopped: BossMod autorotation or AI could not be activated";
             return;
         }
 
@@ -1599,7 +1597,7 @@ internal sealed class MainWindow : Window
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.8  |  STABLE");
+        ImGui.TextDisabled("v1.2.9  |  STABLE");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }
@@ -1620,23 +1618,11 @@ internal sealed class MainWindow : Window
 
     private void DrawDependencyPanel()
     {
-        var spacing = ImGui.GetStyle().ItemSpacing.X;
-        var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
-
-        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("BOSSMOD");
+        ImGui.BeginChild("##BossModCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("BOSSMOD — AUTOROTATION + AI");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
             controller.BossModReady ? "READY" : "UNAVAILABLE");
         ImGui.TextWrapped(controller.BossModStatus);
-        ImGui.EndChild();
-
-        ImGui.SameLine();
-
-        ImGui.BeginChild("##RsrCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("ROTATION SOLVER REBORN");
-        ImGui.TextColored(controller.RsrReady ? GoodColor : WarningColor,
-            controller.RsrReady ? "READY" : "UNAVAILABLE");
-        ImGui.TextWrapped(controller.RsrStatus);
         ImGui.EndChild();
 
         if (!string.IsNullOrWhiteSpace(controller.DependencyWarning))
@@ -1648,7 +1634,7 @@ internal sealed class MainWindow : Window
             ImGui.PopTextWrapPos();
             ImGui.TextDisabled(controller.DependenciesReady
                 ? "The loop remains stopped. Resolve the warning, then enable it again."
-                : "Enable and load both combat plugins before starting the duty loop.");
+                : "Install, enable, and load the original BossMod/VBM plugin with VBM Default and VBM AI presets.");
         }
     }
 
@@ -1669,13 +1655,13 @@ internal sealed class MainWindow : Window
         DrawInfoRow("Re-queue delay", $"{controller.RequeueDelaySeconds} seconds");
 
         ImGui.Spacing();
-        DrawSection("Quick status", "The loop requires both combat integrations to be ready.");
-        ImGui.BulletText($"BossMod: {controller.BossModStatus}");
-        ImGui.BulletText($"Rotation Solver Reborn: {controller.RsrStatus}");
+        DrawSection("Quick status", "The loop requires BossMod VBM autorotation and AI to be ready.");
+        ImGui.BulletText($"BossMod VBM: {controller.BossModStatus}");
+
         if (!controller.DependenciesReady)
-            ImGui.TextColored(WarningColor, "Combat dependencies are not ready.");
+            ImGui.TextColored(WarningColor, "BossMod combat integration is not ready.");
         else
-            ImGui.TextColored(GoodColor, "Combat dependencies ready.");
+            ImGui.TextColored(GoodColor, "BossMod autorotation and AI ready.");
     }
 
     private static void DrawInfoRow(string label, string value)

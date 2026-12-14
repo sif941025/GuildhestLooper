@@ -1,19 +1,25 @@
-Guildhest Looper v1.0.2 — Dalamud API 15
+Guildhest Looper v1.2.9 — Dalamud API 15
 
-Version 1.0.2
-- Removes Entity ID from the commendation Echo message. The report now contains only the player's name and Content ID.
-- Checks that BossMod and Rotation Solver Reborn are loaded and responding through their public Dalamud IPC interfaces.
-- Automatically activates BossMod's default combat preset (prefers "VBM Default", with "Default" as a compatibility fallback) when the loop is enabled.
-- Automatically turns on BossMod AI through its public Configuration IPC when the loop is enabled. The AI state is checked every 3 seconds and enabled again if it is turned off while the loop is running.
-- If Guildhest Looper turns BossMod AI on, it turns it back off when the loop is stopped or the plugin is unloaded. If AI was already on before starting, Guildhest Looper leaves it on.
-- Automatically switches Rotation Solver Reborn to AutoDuty mode when it is not already active.
-- Blocks the duty loop if either required combat plugin is unavailable or if BossMod AI cannot be enabled. A red warning is shown in the plugin window with instructions to install and enable the missing plugin through the Dalamud Plugin Installer.
-- Restores the previous BossMod active preset selection when the loop is stopped, provided the active selection has not been changed manually in the meantime. RSR is turned off on stop only when Guildhest Looper started it.
-- Keeps the existing duty queue loop, automatic duty acceptance, configurable native Auto-run delay, automatic commendation, statistics, and automatic duty exit behavior.
-- The plugin interface and user-facing status messages are in English.
+Combat integration
+- BossMod/VBM is the only required combat plugin. Rotation Solver Reborn is no longer required.
+- Guildhest Looper detects the public BossMod preset IPC and verifies that both required presets exist.
+- Activates "VBM Default" for job autorotation and "VBM AI" for automatic targeting and movement at the same time.
+- Rechecks the active preset selection every 3 seconds and reactivates the required presets if they are changed while the loop is running.
+- Restores the previous BossMod preset selection when the loop is stopped, provided the active selection has not been changed manually in the meantime.
+- During a duty, Guildhest Looper continuously locks the player's hard target to the highest-maximum-HP valid enemy Battle NPC.
+- If the original BossMod/VBM build or either required preset is unavailable, the loop is blocked and the plugin shows a specific warning. Current BossMod Reborn builds that do not expose the original VBM preset-list IPC or the VBM Default/VBM AI presets are not accepted as a substitute for the original VBM autorotation.
+
+Existing features
+- Repeats Under the Armor through Duty Finder and automatically accepts the duty popup.
+- Uses native Auto-run after a configurable delay.
+- Supports ordered commendation priorities and role-based fallback.
+- Tracks per-character statistics and maintains an independent statistics backup.
+- Supports configurable party entry/completion messages.
+- Can leave after a configurable delay.
+- Keeps the loop enabled while logged out/disconnected and resumes after the same character reconnects.
 
 Important
-Both combat plugins must be enabled (loaded), not merely installed. Guildhest Looper checks that their IPC endpoints are available before allowing the duty loop to start and before issuing a new queue request.
+BossMod/VBM must be installed, enabled, and loaded. It must provide the "VBM Default" and "VBM AI" presets through its public preset IPC. No RSR plugin is needed.
 
 Build instructions
 1. Extract the entire folder.
@@ -25,5 +31,3 @@ Output
 - bin\Release\GuildhestLooper.dll
 - Build_Output\GuildhestLooper.dll
 - Build_Output\GuildhestLooper.json
-
-The source package has not been compiled in this environment. Build it locally with your Dalamud API 15 development setup and the required .NET SDK.

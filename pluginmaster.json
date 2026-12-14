@@ -2,28 +2,28 @@
   {
     "Author": "SIF Shifts",
     "Name": "Guildhest Looper",
-    "Punchline": "Under the Armor queue loop with BossMod and RSR integration.",
-    "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires BossMod and Rotation Solver Reborn (RSR) to be loaded. Activates BossMod's VBM Default preset and AI when needed, switches RSR to AutoDuty mode, uses native Auto-run after a configurable delay, handles commendations, tracks per-character statistics, can leave after a configurable delay, and supports configurable party greetings on duty entry and completion. Pauses while logged out or disconnected and resumes after the same character reconnects. Use at your own discretion and comply with the game's rules.",
-    "Changelog": "v1.2.8: Active in-duty boss target lock. Update links now point directly to the versioned release asset.",
+    "Punchline": "Under the Armor queue loop with BossMod VBM-only combat automation.",
+    "Description": "Repeats the Under the Armor guildhest Duty Finder queue. Requires the original BossMod/VBM plugin with VBM Default and VBM AI presets; Rotation Solver Reborn is not required. Activates both VBM combat presets, uses native Auto-run after a configurable delay, locks the target to the highest-maximum-HP valid enemy during duties, handles commendations, tracks per-character statistics, can leave after a configurable delay, and supports configurable party greetings. Pauses while logged out or disconnected and resumes after the same character reconnects. Use at your own discretion and comply with the game's rules.",
+    "Changelog": "v1.2.9: Removed the Rotation Solver Reborn dependency. Guildhest Looper now activates BossMod VBM Default (job autorotation) and VBM AI (automatic targeting and movement) presets together.",
     "IsHide": false,
     "InternalName": "GuildhestLooper",
-    "AssemblyVersion": "1.2.8.0",
-    "TestingAssemblyVersion": "1.2.8.0",
+    "AssemblyVersion": "1.2.9.0",
+    "TestingAssemblyVersion": "1.2.9.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
-    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.8/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.8/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.8/latest.zip",
-    "LastUpdate": 1797240000,
+    "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.9/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.9/latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.9/latest.zip",
+    "LastUpdate": 1797241249,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.8: Stable release; testing channel currently matches stable.",
+    "TestingChangelog": "v1.2.9: Testing channel currently matches the stable BossMod VBM-only release.",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   }
 ]

@@ -1,3 +1,11 @@
+## [1.2.9] - 2026-12-14
+
+- Removed Rotation Solver Reborn as a required dependency; combat automation now uses BossMod/VBM only.
+- Activates `VBM Default` job autorotation and `VBM AI` automatic targeting/movement presets together through BossMod's public preset IPC.
+- Verifies both presets are present and active, and reactivates them if they are changed while the loop is running.
+- Restores the previous BossMod preset selection on stop when the selection has not been manually changed.
+- Updated dependency checks and status UI to show BossMod-only combat readiness.
+
 ## [1.2.8] - 2026-12-14
 
 - Added an active boss target lock while the loop is running inside a duty.

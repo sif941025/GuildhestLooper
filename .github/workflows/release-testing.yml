@@ -13,7 +13,7 @@ on:
       - "VnavIntegration.cs"
       - "README.md"
       - "CHANGELOG.md"
-      - "RELEASE_NOTES_v1.2.3.md"
+      - "RELEASE_NOTES_v1.2.15.md"
       - ".github/workflows/release-testing.yml"
 
 permissions:
@@ -95,6 +95,13 @@ jobs:
             throw "Package verification failed: DLL or manifest is missing."
           }
 
+          $packageManifest = Get-Content "$verifyDir/GuildhestLooper.json" -Raw | ConvertFrom-Json
+          $assembly = [System.Reflection.AssemblyName]::GetAssemblyName("$verifyDir/GuildhestLooper.dll")
+          $projectVersion = [version]("${{ steps.version.outputs.value }}.0")
+          if ([version]$packageManifest.AssemblyVersion -ne $projectVersion -or $assembly.Version -ne $projectVersion) {
+            throw "Version mismatch: project=$projectVersion manifest=$($packageManifest.AssemblyVersion) DLL=$($assembly.Version)"
+          }
+
           Write-Host "Testing package verified:"
           Get-Item "latest.zip" | Format-List Name, Length
           Get-FileHash "latest.zip" -Algorithm SHA256
@@ -105,9 +112,9 @@ jobs:
           tag_name: testing-v${{ steps.version.outputs.value }}
           name: Guildhest Looper v${{ steps.version.outputs.value }} (Testing)
           target_commitish: testing
-          body_path: RELEASE_NOTES_v1.2.14.md
+          body_path: RELEASE_NOTES_v1.2.15.md
           files: latest.zip
           prerelease: true
-          overwrite_files: true
+          overwrite_files: false
           make_latest: false
           fail_on_unmatched_files: true

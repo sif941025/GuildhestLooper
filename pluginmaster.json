@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Poetics-only equipment planner and exchange.",
-    "Description": "Poetics farming and equipment exchange for five augmented gear series: Ironworks, Shire, Scaevan, Cryptlurker and Credendum. The planner only includes equipment directly purchasable with Allagan Tomestones of Poetics (item ID 28); scrip, seal and other-currency gear is excluded. Saved plans are migrated to the built-in vendors Auriana, Hismena, Enna, Aymark and Cihanti.",
-    "Changelog": "v0.0.25: Restricts gear planning and purchasing to the supported augmented Poetics gear series only: Ironworks, Shire, Scaevan, Cryptlurker and Credendum. Only Allagan Tomestones of Poetics (currency item ID 28) are supported. Search results exclude gear bought with scrips, seals or other currencies. Existing saved plans are cleaned on load: valid Poetics gear is retained and routed to its built-in NPC; unsupported/non-Poetics entries and custom/obsolete vendor profiles are removed. The item list is checked again before automatic and developer purchases.",
+    "Punchline": "Poetics gear planning with automatic vendor interaction and shop menu selection.",
+    "Description": "Poetics-only equipment planning for Ironworks, Shire, Scaevan, Cryptlurker and Credendum. Automatically interacts with built-in Poetics vendors, selects the correct Poetics exchange menu, and opens the live Item Exchange page before purchase. Supports Allagan Tomestones of Poetics only; other-currency gear is excluded.",
+    "Changelog": "v0.0.26: Adds an Open selected vendor's Poetics shop action. The plugin finds the live built-in vendor NPC in interaction range, interacts with it, reads the game's SelectString/SelectIconString menu, and selects the matching Poetics exchange route (DoW, DoM, Other or Special Arms) for the first enabled missing gear item. It retries interaction without line-of-sight checking if needed, then waits for InclusionShop and its live offers. Auriana's travel anchor is set precisely from the supplied nearby player world position (63.04196, 31.288046, -737.54913), map 22.76207, 6.73461. Purchases still use the game's native confirmation dialog.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.25.0",
-    "TestingAssemblyVersion": "0.0.25.0",
+    "AssemblyVersion": "0.0.26.0",
+    "TestingAssemblyVersion": "0.0.26.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.25/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.25/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.25/poetics-factory-latest.zip",
-    "LastUpdate": 1797314428,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.26/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.26/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.26/poetics-factory-latest.zip",
+    "LastUpdate": 1797315679,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.25: Restricts gear planning and purchasing to the supported augmented Poetics gear series only: Ironworks, Shire, Scaevan, Cryptlurker and Credendum. Only Allagan Tomestones of Poetics (currency item ID 28) are supported. Search results exclude gear bought with scrips, seals or other currencies. Existing saved plans are cleaned on load: valid Poetics gear is retained and routed to its built-in NPC; unsupported/non-Poetics entries and custom/obsolete vendor profiles are removed. The item list is checked again before automatic and developer purchases."
+    "TestingChangelog": "v0.0.26: Adds an Open selected vendor's Poetics shop action. The plugin finds the live built-in vendor NPC in interaction range, interacts with it, reads the game's SelectString/SelectIconString menu, and selects the matching Poetics exchange route (DoW, DoM, Other or Special Arms) for the first enabled missing gear item. It retries interaction without line-of-sight checking if needed, then waits for InclusionShop and its live offers. Auriana's travel anchor is set precisely from the supplied nearby player world position (63.04196, 31.288046, -737.54913), map 22.76207, 6.73461. Purchases still use the game's native confirmation dialog."
   }
 ]

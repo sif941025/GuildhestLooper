@@ -115,3 +115,36 @@ button{font:inherit}
 @media(max-width:480px){.nav-links{gap:9px}.nav-links a{font-size:9px}.wordmark{font-size:10px}.language-button{padding:5px 7px}.intro h1{font-size:39px}.intro-meta{font-size:8px;gap:8px}.plugin-card{padding:19px}.plugin-card h3{font-size:20px}.plugin-card-actions{gap:12px}.plugin-card-actions .button{min-height:42px;padding-inline:14px}.plugin-card-actions .plain-link{padding-block:8px}.detail-title-row{align-items:flex-start}.detail-title-row h1{font-size:26px}.detail-icon{width:51px;height:51px}.detail-actions{gap:10px}.detail-actions .button{min-height:42px}.dependency-row{font-size:9px}.dependency-row strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 .wordmark-logo{display:block;width:28px;height:28px;min-width:28px;max-width:28px;min-height:28px;max-height:28px;flex:0 0 28px;object-fit:cover;object-position:center;border:1px solid #81918c;border-radius:0;overflow:hidden}
+/* Website refinement: clearer hierarchy, touch targets and mobile spacing. */
+:root{--shadow-soft:0 10px 28px rgba(35,42,45,.045)}
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.plugin-card,.detail-feature,.detail-note,.repository-box>code,.button{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.plugin-card{box-shadow:0 1px 0 rgba(35,42,45,.02)}
+.plugin-card:hover{border-color:#b9c9c4;box-shadow:var(--shadow-soft);transform:translateY(-2px)}
+.plugin-card-actions .button:focus-visible,.plain-link:focus-visible,.nav-links a:focus-visible,.language-button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.detail-header{padding-top:39px}
+.detail-feature{padding-right:10px}
+.detail-feature:hover{background:rgba(232,239,237,.35)}
+.shared-source{margin-bottom:12px}
+@media(max-width:760px){
+  .topbar{gap:10px}
+  .nav-links{gap:12px}
+  .intro{padding-top:58px}
+  .plugins-section,.install-section{padding-top:48px}
+  .detail-main{padding-top:22px}
+  .detail-header{padding:32px 0}
+  .detail-section{padding:36px 0}
+}
+@media(max-width:480px){
+  .topbar{padding-inline:13px}
+  .nav-links{gap:8px}
+  .nav-links a{font-size:9px}
+  .wordmark{gap:7px;letter-spacing:.08em}
+  .wordmark-logo{width:24px;height:24px;min-width:24px;max-width:24px;min-height:24px;max-height:24px;flex-basis:24px}
+  .intro h1{line-height:1.08}
+  .plugin-card{padding:18px}
+  .detail-meta{gap:7px}
+  .detail-actions{align-items:stretch}
+  .detail-actions .button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){.plugin-card,.detail-feature,.detail-note,.repository-box>code,.button{transition:none}}

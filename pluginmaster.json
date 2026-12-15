@@ -31,23 +31,23 @@
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
     "Description": "Poetics-only equipment planner and exchange for Ironworks (Lv.50), Shire (Lv.60), Scaevan (Lv.70), Cryptlurker (Lv.80) and Credendum (Lv.90). Built-in NPC profiles and travel locations. The vendor dialogue must match the item's exact job/weapon route and item level; ambiguous or legacy routes are rejected. Normal purchases and Developer Mode one-item tests click the native Exchange confirmation once and verify the inventory increase.",
-    "Changelog": "v0.0.33: Hardened the level 60/70/80/90 vendor menu routing: exact item-level and job/weapon matches are required, and legacy or ambiguous options are never selected as fallbacks. Keeps Auriana's verified level-50 DoW/DoM route. All five built-in vendors remain configured. Native Exchange confirmation is clicked once and success is verified by inventory increase. Other four vendors still require live in-game validation.",
+    "Changelog": "v0.0.34: Fixed vendor interaction/open-shop path when a level profile has no enabled purchase item by using a representative Poetics item only to choose its menu route (never added or purchased). Chooses the nearest targetable NPC, ignores target-mode restrictions, bypasses LOS after range validation, and retries interaction up to four attempts. Strict exact item-level menu routing remains.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.33.0",
-    "TestingAssemblyVersion": "0.0.33.0",
+    "AssemblyVersion": "0.0.34.0",
+    "TestingAssemblyVersion": "0.0.34.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.33/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.33/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.33/poetics-factory-latest.zip",
-    "LastUpdate": 1797322755,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.34/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.34/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.34/poetics-factory-latest.zip",
+    "LastUpdate": 1797323528,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.33: Hardened the level 60/70/80/90 vendor menu routing: exact item-level and job/weapon matches are required, and legacy or ambiguous options are never selected as fallbacks. Keeps Auriana's verified level-50 DoW/DoM route. All five built-in vendors remain configured. Native Exchange confirmation is clicked once and success is verified by inventory increase. Other four vendors still require live in-game validation."
+    "TestingChangelog": "v0.0.34: Fixed vendor interaction/open-shop path when a level profile has no enabled purchase item by using a representative Poetics item only to choose its menu route (never added or purchased). Chooses the nearest targetable NPC, ignores target-mode restrictions, bypasses LOS after range validation, and retries interaction up to four attempts. Strict exact item-level menu routing remains."
   }
 ]

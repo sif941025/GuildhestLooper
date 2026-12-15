@@ -1,10 +1,12 @@
 using System.Globalization;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using Dalamud.Memory;
 using Dalamud.Configuration;
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.Command;
 using Dalamud.Game.Text;
@@ -15,7 +17,6 @@ using Dalamud.Plugin.Services;
 using Dalamud.Bindings.ImGui;
 using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
@@ -53,6 +54,7 @@ public sealed class Plugin : IDalamudPlugin
         IPluginLog log,
         ICondition condition,
         IObjectTable objectTable,
+        ITargetManager targetManager,
         IPartyList partyList,
         IClientState clientState,
         IGameGui gameGui,
@@ -103,11 +105,38 @@ public sealed class Plugin : IDalamudPlugin
             configuration.Version = 6;
             RequestConfigurationSave();
         }
+
+        if (configuration.Version < 7)
+        {
+            // BossMod AI now handles approach movement; turn off native forward Auto-run
+            // so it does not compete with the AI. This was previously enabled by default.
+            configuration.AutoRunAfterTenSeconds = false;
+
+            // Move the untouched stock re-queue delay from 3s to 1s while preserving custom values.
+            if (configuration.RequeueDelaySeconds == 3)
+                configuration.RequeueDelaySeconds = 1;
+
+            configuration.Version = 7;
+            RequestConfigurationSave();
+        }
+
+        if (configuration.Version < 8)
+        {
+            configuration.UseVnavBossApproach = true;
+            configuration.Version = 8;
+            RequestConfigurationSave();
+        }
+
+        RestoreStatisticsBackup(configuration, pluginInterface, log);
+        SaveStatisticsBackup(configuration, pluginInterface, log);
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
+        var vnav = new VnavIntegration(pluginInterface, log);
         controller = new DutyLoopController(
             combatPlugins,
+            vnav,
             condition,
             objectTable,
+            targetManager,
             partyList,
             clientState,
             gameGui,
@@ -120,7 +149,8 @@ public sealed class Plugin : IDalamudPlugin
             }),
             message => NativeChatSender.TrySendPartyMessage(message, log),
             configuration,
-            RequestConfigurationSave);
+            RequestConfigurationSave,
+            PersistStatistics);
         mainWindow = new MainWindow(controller);
         windowSystem.AddWindow(mainWindow);
 
@@ -215,6 +245,56 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
+    private void PersistStatistics()
+    {
+        SaveStatisticsBackup(configuration, pluginInterface, log);
+        RequestConfigurationSave();
+        FlushConfigurationSave(force: true);
+    }
+
+    private static string GetStatisticsBackupPath(IDalamudPluginInterface pluginInterface)
+        => Path.Combine(pluginInterface.GetPluginConfigDirectory(), "statistics-backup.json");
+
+    private static void RestoreStatisticsBackup(PluginConfiguration configuration, IDalamudPluginInterface pluginInterface, IPluginLog log)
+    {
+        try
+        {
+            var path = GetStatisticsBackupPath(pluginInterface);
+            if (!File.Exists(path))
+                return;
+
+            var json = File.ReadAllText(path);
+            var backup = JsonSerializer.Deserialize<Dictionary<string, CharacterStatistics>>(json);
+            if (backup is { Count: > 0 })
+            {
+                configuration.Characters = backup;
+                log.Information("Restored per-character statistics from the independent backup ({Count} characters).", backup.Count);
+            }
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to restore the Guildhest Looper statistics backup; keeping Dalamud's saved configuration.");
+        }
+    }
+
+    private static void SaveStatisticsBackup(PluginConfiguration configuration, IDalamudPluginInterface pluginInterface, IPluginLog log)
+    {
+        try
+        {
+            var path = GetStatisticsBackupPath(pluginInterface);
+            var directory = Path.GetDirectoryName(path)!;
+            Directory.CreateDirectory(directory);
+            var temporaryPath = path + ".tmp";
+            var json = JsonSerializer.Serialize(configuration.Characters);
+            File.WriteAllText(temporaryPath, json);
+            File.Move(temporaryPath, path, true);
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex, "Failed to write the independent Guildhest Looper statistics backup.");
+        }
+    }
+
     private void OnCommand(string command, string args) => mainWindow.IsOpen = !mainWindow.IsOpen;
     private void OpenMainUi() => mainWindow.IsOpen = true;
     private void OnDutyCompleted(IDutyStateEventArgs args) => controller.OnDutyCompleted();
@@ -250,26 +330,31 @@ internal sealed class DutyLoopController
     private readonly CombatPluginIntegration combatPlugins;
     private readonly ICondition condition;
     private readonly IObjectTable objectTable;
+    private readonly ITargetManager targetManager;
     private readonly IGameGui gameGui;
+    private ulong lastForcedBossTargetId;
     private readonly IPluginLog log;
-    private readonly NativeAutoRun nativeAutoRun;
+    private readonly VnavIntegration vnav;
     private readonly NativeDutyExit nativeDutyExit;
     private readonly AutoCommendation commendation;
     private readonly Func<string, bool> sendPartyMessage;
     private readonly PluginConfiguration configuration;
     private readonly Action saveConfiguration;
+    private readonly Action saveStatistics;
     private readonly IClientState clientState;
 
     private CharacterStatistics? currentCharacterStatistics;
     private ulong currentContentId;
     private DateTime lastQueueRequestUtc = DateTime.MinValue;
     private DateTime requeueAtUtc = DateTime.MinValue;
-    private DateTime dutyEnteredAtUtc = DateTime.MinValue;
     private DateTime lastConfirmAttemptUtc = DateTime.MinValue;
     private DateTime leaveDutyAtUtc = DateTime.MinValue;
     private DateTime lastLeaveAttemptUtc = DateTime.MinValue;
     private bool wasInDuty;
-    private bool autoRunTriggered;
+    private ulong vnavApproachTargetId;
+    private bool vnavApproachCompleted;
+    private DateTime vnavNextAttemptUtc = DateTime.MinValue;
+    private DateTime vnavMoveStartedAtUtc = DateTime.MinValue;
     private bool confirmClickedForCurrentPop;
     private bool rewardScreenSeen;
     private bool dutyCompletionReported;
@@ -281,17 +366,20 @@ internal sealed class DutyLoopController
     private DateTime nextResumeAttemptUtc = DateTime.MinValue;
     private DateTime lastResumeWarningUtc = DateTime.MinValue;
     private ulong logoutContentId;
+    private DateTime entryMessageSendAtUtc = DateTime.MinValue;
+    private DateTime completionMessageSendAtUtc = DateTime.MinValue;
 
     public bool Enabled { get; private set; }
-    public bool AutoRunEnabled
+    public bool VnavBossApproachEnabled
     {
-        get => configuration.AutoRunAfterTenSeconds;
-        set { configuration.AutoRunAfterTenSeconds = value; saveConfiguration(); }
-    }
-    public int AutoRunDelaySeconds
-    {
-        get => Math.Clamp(configuration.AutoRunDelaySeconds, 5, 15);
-        set { configuration.AutoRunDelaySeconds = Math.Clamp(value, 5, 15); saveConfiguration(); }
+        get => configuration.UseVnavBossApproach;
+        set
+        {
+            configuration.UseVnavBossApproach = value;
+            if (!value)
+                StopVnavBossApproach();
+            saveConfiguration();
+        }
     }
     public bool AutoAcceptDutyPop
     {
@@ -301,7 +389,7 @@ internal sealed class DutyLoopController
     public int RequeueDelaySeconds
     {
         get => configuration.RequeueDelaySeconds;
-        set { configuration.RequeueDelaySeconds = Math.Clamp(value, 3, 120); saveConfiguration(); }
+        set { configuration.RequeueDelaySeconds = Math.Clamp(value, 1, 120); saveConfiguration(); }
     }
     public bool AutoCommendationEnabled
     {
@@ -361,13 +449,25 @@ internal sealed class DutyLoopController
     }
     public string CommendationStatus => commendation.Status;
     public string BossModStatus => combatPlugins.BossModStatus;
-    public string RsrStatus => combatPlugins.RsrStatus;
     public string DependencyWarning => combatPlugins.DependencyWarning;
     public bool BossModReady => combatPlugins.BossModReady;
-    public bool RsrReady => combatPlugins.RsrReady;
-    public bool DependenciesReady => combatPlugins.DependenciesReady;
+    public string VnavStatus { get { vnav.RefreshStatus(); return vnav.Status; } }
+    public bool VnavReady => vnav.IsAvailable;
+    public bool DependenciesReady => combatPlugins.DependenciesReady && (!VnavBossApproachEnabled || vnav.IsAvailable);
     public string Status { get; private set; } = "Stopped";
     public int CompletedRuns => currentCharacterStatistics?.CompletedRuns ?? 0;
+
+    public void ResetCurrentCharacterStatistics()
+    {
+        if (currentCharacterStatistics == null)
+            return;
+
+        currentCharacterStatistics.CompletedRuns = 0;
+        currentCharacterStatistics.TotalCommendations = 0;
+        // Keep the game-wide commendation baseline so resetting does not count old commendations again.
+        saveStatistics();
+        log.Information("Reset statistics for the current character.");
+    }
     public int TotalCommendations => currentCharacterStatistics?.TotalCommendations ?? 0;
     public double AverageCommendationsReceivedPerDuty => CompletedRuns > 0
         ? (double)TotalCommendations / CompletedRuns
@@ -375,8 +475,10 @@ internal sealed class DutyLoopController
 
     public DutyLoopController(
         CombatPluginIntegration combatPlugins,
+        VnavIntegration vnav,
         ICondition condition,
         IObjectTable objectTable,
+        ITargetManager targetManager,
         IPartyList partyList,
         IClientState clientState,
         IGameGui gameGui,
@@ -385,18 +487,21 @@ internal sealed class DutyLoopController
         Action<string> echoMessage,
         Func<string, bool> sendPartyMessage,
         PluginConfiguration configuration,
-        Action saveConfiguration)
+        Action saveConfiguration,
+        Action saveStatistics)
     {
         this.combatPlugins = combatPlugins;
         this.condition = condition;
         this.objectTable = objectTable;
+        this.targetManager = targetManager;
         this.gameGui = gameGui;
         this.log = log;
         this.clientState = clientState;
         this.sendPartyMessage = sendPartyMessage;
         this.configuration = configuration;
         this.saveConfiguration = saveConfiguration;
-        nativeAutoRun = new NativeAutoRun(sigScanner, log);
+        this.saveStatistics = saveStatistics;
+        this.vnav = vnav;
         nativeDutyExit = new NativeDutyExit(log);
         commendation = new AutoCommendation(sigScanner, partyList, objectTable, clientState, log, echoMessage);
     }
@@ -407,12 +512,18 @@ internal sealed class DutyLoopController
         {
             var wasEnabled = Enabled;
             Enabled = false;
+            vnav.RequestStop();
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
             combatPlugins.Restore();
             lastQueueRequestUtc = DateTime.MinValue;
             requeueAtUtc = DateTime.MinValue;
             lastConfirmAttemptUtc = DateTime.MinValue;
             lastLeaveAttemptUtc = DateTime.MinValue;
             confirmClickedForCurrentPop = false;
+            entryMessageSendAtUtc = DateTime.MinValue;
+            completionMessageSendAtUtc = DateTime.MinValue;
+            lastForcedBossTargetId = 0;
+            ResetVnavApproachState();
             waitingForLogin = false;
             resumeAfterLoginPending = false;
             logoutStartedAtUtc = DateTime.MinValue;
@@ -438,6 +549,14 @@ internal sealed class DutyLoopController
             return;
         }
 
+        if (VnavBossApproachEnabled && !vnav.IsAvailable)
+        {
+            Enabled = false;
+            Status = "Cannot start: vnavmesh is not loaded";
+            log.Warning("Guildhest Looper start blocked because VNAV boss approach is enabled but vnavmesh IPC is unavailable.");
+            return;
+        }
+
         if (!combatPlugins.TryEnableForLoop(out var activationMessage))
         {
             Enabled = false;
@@ -453,14 +572,13 @@ internal sealed class DutyLoopController
         lastLeaveAttemptUtc = DateTime.MinValue;
         confirmClickedForCurrentPop = false;
         wasInDuty = condition[ConditionFlag.BoundByDuty];
-        autoRunTriggered = false;
+        ResetVnavApproachState();
         rewardScreenSeen = false;
         dutyCompletionReported = false;
         leaveDutyRequested = false;
         leaveDutyAtUtc = DateTime.MinValue;
-        dutyEnteredAtUtc = wasInDuty ? DateTime.UtcNow : DateTime.MinValue;
         commendation.ResetDuty();
-        Status = wasInDuty ? "Already in a duty; waiting for Auto-run" : "Ready to queue";
+        Status = wasInDuty ? "Already in a duty; VNAV will approach the Boss" : "Ready to queue";
         nextCombatPluginCheckUtc = DateTime.UtcNow.AddSeconds(3);
         log.Information("Guildhest Looper started. {CombatStatus}", activationMessage);
     }
@@ -482,6 +600,11 @@ internal sealed class DutyLoopController
 
         waitingForLogin = true;
         resumeAfterLoginPending = false;
+        vnav.RequestStop();
+        combatPlugins.SetVnavMovementSuppressed(false, out _);
+        ResetVnavApproachState();
+        entryMessageSendAtUtc = DateTime.MinValue;
+        completionMessageSendAtUtc = DateTime.MinValue;
         logoutStartedAtUtc = DateTime.UtcNow;
         logoutContentId = currentContentId;
 
@@ -503,7 +626,6 @@ internal sealed class DutyLoopController
         var pausedDuration = logoutStartedAtUtc == DateTime.MinValue ? TimeSpan.Zero : now - logoutStartedAtUtc;
         ShiftDeadline(ref lastQueueRequestUtc, pausedDuration);
         ShiftDeadline(ref requeueAtUtc, pausedDuration);
-        ShiftDeadline(ref dutyEnteredAtUtc, pausedDuration);
         ShiftDeadline(ref lastConfirmAttemptUtc, pausedDuration);
         ShiftDeadline(ref leaveDutyAtUtc, pausedDuration);
         ShiftDeadline(ref lastLeaveAttemptUtc, pausedDuration);
@@ -555,9 +677,16 @@ internal sealed class DutyLoopController
             return false;
         }
 
+        if (VnavBossApproachEnabled && !vnav.IsAvailable)
+        {
+            Status = "Reconnected — waiting for vnavmesh";
+            nextResumeAttemptUtc = now.AddSeconds(3);
+            return false;
+        }
+
         if (!combatPlugins.TryEnableForLoop(out var activationMessage))
         {
-            Status = $"Reconnected — waiting for BossMod / RSR: {activationMessage}";
+            Status = $"Reconnected — waiting for BossMod autorotation / AI: {activationMessage}";
             nextResumeAttemptUtc = now.AddSeconds(3);
             if (lastResumeWarningUtc == DateTime.MinValue || now - lastResumeWarningUtc >= TimeSpan.FromSeconds(15))
             {
@@ -575,8 +704,8 @@ internal sealed class DutyLoopController
         {
             // Do not count a disconnected/abandoned duty as completed. The server may have removed the character from it.
             wasInDuty = false;
-            dutyEnteredAtUtc = DateTime.MinValue;
-            autoRunTriggered = false;
+            vnav.RequestStop();
+            ResetVnavApproachState();
             rewardScreenSeen = false;
             dutyCompletionReported = false;
             leaveDutyRequested = false;
@@ -592,8 +721,7 @@ internal sealed class DutyLoopController
         {
             // The character reappeared inside a duty. Adopt the state without sending a duplicate entry greeting.
             wasInDuty = true;
-            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
-            autoRunTriggered = false;
+            ResetVnavApproachState();
             rewardScreenSeen = false;
             dutyCompletionReported = false;
             leaveDutyRequested = false;
@@ -615,10 +743,8 @@ internal sealed class DutyLoopController
         }
         else
         {
-            // Auto-run can stop when the game reconnects even though we were already inside the duty.
-            // Re-check it immediately; UpdateAutoRun will leave it alone if it is still active.
-            autoRunTriggered = false;
-            dutyEnteredAtUtc = now.AddSeconds(-AutoRunDelaySeconds);
+            // Reacquire the Boss and restart VNAV navigation after reconnect.
+            ResetVnavApproachState();
             Status = "Reconnected — resumed the active duty";
         }
 
@@ -654,6 +780,36 @@ internal sealed class DutyLoopController
         }
     }
 
+    private void ScheduleConfiguredPartyMessage(bool enabled, string message, string eventName)
+    {
+        if (!enabled || string.IsNullOrWhiteSpace(NormalizeChatText(message)))
+            return;
+
+        var delaySeconds = Random.Shared.Next(1, 4);
+        var sendAt = DateTime.UtcNow.AddSeconds(delaySeconds);
+        if (eventName == "duty-entry")
+            entryMessageSendAtUtc = sendAt;
+        else
+            completionMessageSendAtUtc = sendAt;
+
+        log.Information("Scheduled configured party message for {EventName} in {Delay}s.", eventName, delaySeconds);
+    }
+
+    private void UpdateScheduledPartyMessages(DateTime now)
+    {
+        if (entryMessageSendAtUtc != DateTime.MinValue && now >= entryMessageSendAtUtc)
+        {
+            entryMessageSendAtUtc = DateTime.MinValue;
+            SendConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
+        }
+
+        if (completionMessageSendAtUtc != DateTime.MinValue && now >= completionMessageSendAtUtc)
+        {
+            completionMessageSendAtUtc = DateTime.MinValue;
+            ScheduleConfiguredPartyMessage(CompletionMessageEnabled, CompletionMessage, "duty-completion");
+        }
+    }
+
     private void StartPostDutyAutomation(DateTime now)
     {
         if (rewardScreenSeen)
@@ -668,6 +824,7 @@ internal sealed class DutyLoopController
     public unsafe void Update()
     {
         var now = DateTime.UtcNow;
+        vnav.Tick();
 
         if (!clientState.IsLoggedIn)
         {
@@ -701,6 +858,8 @@ internal sealed class DutyLoopController
             return;
         }
 
+        UpdateScheduledPartyMessages(now);
+
         if (now >= nextCombatPluginCheckUtc)
         {
             if (!combatPlugins.EnsureLoopModes(out var reason))
@@ -731,8 +890,7 @@ internal sealed class DutyLoopController
             if (!wasInDuty)
             {
                 wasInDuty = true;
-                dutyEnteredAtUtc = now;
-                autoRunTriggered = false;
+                ResetVnavApproachState();
                 confirmClickedForCurrentPop = false;
                 lastQueueRequestUtc = DateTime.MinValue;
                 lastLeaveAttemptUtc = DateTime.MinValue;
@@ -742,11 +900,12 @@ internal sealed class DutyLoopController
                 leaveDutyAtUtc = DateTime.MinValue;
                 commendation.ResetDuty();
                 Status = "Duty in progress";
-                SendConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
-                log.Information("Entered duty; the {Delay}s Auto-run timer has started.", AutoRunDelaySeconds);
+                ScheduleConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
+                log.Information("Entered duty; VNAV boss approach will start when the Boss and navmesh are ready.");
             }
 
-            UpdateAutoRun(now);
+            var boss = UpdateBossTargetLock();
+            UpdateVnavBossApproach(now, boss);
             UpdatePostDutyAutomation(now);
             return;
         }
@@ -754,13 +913,13 @@ internal sealed class DutyLoopController
         if (wasInDuty)
         {
             wasInDuty = false;
+            lastForcedBossTargetId = 0;
+            StopVnavBossApproach();
             if (currentCharacterStatistics != null)
             {
                 currentCharacterStatistics.CompletedRuns++;
-                saveConfiguration();
+                saveStatistics();
             }
-            dutyEnteredAtUtc = DateTime.MinValue;
-            autoRunTriggered = false;
             rewardScreenSeen = false;
             dutyCompletionReported = false;
             leaveDutyRequested = false;
@@ -832,7 +991,7 @@ internal sealed class DutyLoopController
             configuration.Characters[key] = statistics;
             currentCharacterStatistics = statistics;
             currentContentId = contentId;
-            saveConfiguration();
+            saveStatistics();
             log.Information("Initialized statistics for character {ContentId}; baseline: {Count}.", key, currentCount);
             return;
         }
@@ -845,7 +1004,7 @@ internal sealed class DutyLoopController
         {
             statistics.LastKnownPlayerCommendations = currentCount;
             statistics.HasCommendationBaseline = true;
-            saveConfiguration();
+            saveStatistics();
             return;
         }
 
@@ -859,54 +1018,205 @@ internal sealed class DutyLoopController
             }
 
             statistics.LastKnownPlayerCommendations = currentCount;
-            saveConfiguration();
+            saveStatistics();
         }
         else if (currentCount < statistics.LastKnownPlayerCommendations)
         {
             var previousCount = statistics.LastKnownPlayerCommendations;
             statistics.LastKnownPlayerCommendations = currentCount;
-            saveConfiguration();
+            saveStatistics();
             log.Warning("Player commendation baseline reset from {Previous} to {Current}.", previousCount, currentCount);
         }
     }
 
-    private unsafe void UpdateAutoRun(DateTime now)
+    private IBattleNpc? UpdateBossTargetLock()
     {
-        if (!AutoRunEnabled || autoRunTriggered || dutyEnteredAtUtc == DateTime.MinValue)
-            return;
+        var boss = objectTable
+            .OfType<IBattleNpc>()
+            .Where(npc =>
+                npc.IsTargetable &&
+                !npc.IsDead &&
+                npc.MaxHp > 0 &&
+                npc.BattleNpcKind is not (
+                    BattleNpcSubKind.BNpcPart or
+                    BattleNpcSubKind.Pet or
+                    BattleNpcSubKind.Buddy or
+                    BattleNpcSubKind.Player or
+                    BattleNpcSubKind.RaceChocobo or
+                    BattleNpcSubKind.LovmMinion or
+                    BattleNpcSubKind.NpcPartyMember))
+            .OrderByDescending(npc => npc.MaxHp)
+            .ThenBy(npc => npc.CurrentDistance)
+            .FirstOrDefault();
 
-        var delaySeconds = AutoRunDelaySeconds;
-        if (now - dutyEnteredAtUtc < TimeSpan.FromSeconds(delaySeconds))
+        if (boss == null)
         {
-            var remaining = Math.Max(0, delaySeconds - (int)(now - dutyEnteredAtUtc).TotalSeconds);
-            Status = $"In duty: Auto-run starts in {remaining}s";
+            lastForcedBossTargetId = 0;
+            return null;
+        }
+
+        var bossId = boss.GameObjectId;
+        if (targetManager.Target?.GameObjectId == bossId)
+        {
+            lastForcedBossTargetId = bossId;
+            return boss;
+        }
+
+        targetManager.Target = boss;
+        if (lastForcedBossTargetId != bossId)
+            log.Information("Boss target lock acquired: {Name} (max HP: {MaxHp}, object ID: {ObjectId}).",
+                boss.Name.TextValue, boss.MaxHp, bossId);
+
+        lastForcedBossTargetId = bossId;
+        return boss;
+    }
+
+    private void UpdateVnavBossApproach(DateTime now, IBattleNpc? boss)
+    {
+        if (!VnavBossApproachEnabled)
+        {
+            if (vnav.IsOwnedMovement || vnavApproachTargetId != 0)
+                StopVnavBossApproach();
             return;
         }
 
-        autoRunTriggered = true;
-        if (objectTable.LocalPlayer == null)
+        if (boss == null)
         {
-            Status = "Auto-run failed: player data is not ready";
-            log.Warning("Auto-run due, but local player was unavailable.");
+            if (vnav.IsOwnedMovement || vnavApproachTargetId != 0)
+                StopVnavBossApproach();
+            Status = "Duty in progress; waiting for a valid Boss target";
             return;
         }
 
-        if (InputManager.IsAutoRunning())
+        var bossId = boss.GameObjectId;
+        if (vnavApproachTargetId != bossId)
         {
-            Status = "Auto-run is already active; leaving it enabled";
+            if (vnav.IsOwnedMovement)
+            {
+                vnav.RequestStop();
+                if (vnav.IsOwnedMovement)
+                {
+                    Status = "VNAV is stopping the previous route before switching Boss targets";
+                    return;
+                }
+            }
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
+            vnavApproachTargetId = bossId;
+            vnavApproachCompleted = false;
+            vnavNextAttemptUtc = now;
+            vnavMoveStartedAtUtc = DateTime.MinValue;
+            log.Information("VNAV boss approach target changed to {Name} (object ID: {ObjectId}).", boss.Name.TextValue, bossId);
+        }
+
+        var player = objectTable.LocalPlayer;
+        if (player == null)
+        {
+            Status = "VNAV waiting for local player data";
             return;
         }
 
-        if (nativeAutoRun.TryEnable(delaySeconds, out var resultMessage))
+        var stopRange = Math.Clamp(boss.HitboxRadius + player.HitboxRadius + 1.25f, 3f, 8f);
+        var distance = Vector3.Distance(player.Position, boss.Position);
+
+        if (distance <= stopRange + 0.75f)
         {
-            Status = resultMessage;
-            log.Information("Native Auto-run activation: {Result}.", resultMessage);
+            if (vnav.IsOwnedMovement)
+            {
+                vnav.RequestStop();
+                if (vnav.IsOwnedMovement)
+                {
+                    Status = "VNAV is stopping at the Boss approach range";
+                    return;
+                }
+            }
+            vnavApproachCompleted = true;
+            if (!combatPlugins.SetVnavMovementSuppressed(false, out var resumeMovementMessage))
+            {
+                Status = $"At Boss range, but BossMod movement could not be restored: {resumeMovementMessage}";
+                return;
+            }
+            Status = "At Boss approach range — BossMod AI controls combat movement";
+            return;
+        }
+
+        if (vnavApproachCompleted && distance > stopRange + 2f)
+            vnavApproachCompleted = false;
+        if (vnavApproachCompleted)
+            return;
+
+        if (vnav.IsOwnedMovement && vnav.IsMoving)
+        {
+            Status = $"VNAV pathfinding to Boss ({distance:F1}y away)";
+            return;
+        }
+
+        if (vnav.IsOwnedMovement && !vnav.IsMoving)
+        {
+            if (vnavMoveStartedAtUtc != DateTime.MinValue && now - vnavMoveStartedAtUtc < TimeSpan.FromSeconds(2))
+            {
+                Status = "VNAV is preparing the Boss route...";
+                return;
+            }
+            vnav.ForgetOwnedMovement();
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
+            vnavNextAttemptUtc = now.AddSeconds(2);
+            log.Warning("VNAV route ended before reaching the Boss; another path request will be attempted.");
+        }
+
+        if (vnav.IsMoving)
+        {
+            Status = "VNAV is busy with another route; waiting before approaching the Boss";
+            return;
+        }
+
+        if (now < vnavNextAttemptUtc)
+            return;
+
+        if (!vnav.IsNavmeshReady)
+        {
+            Status = "Waiting for VNAV navmesh to load for this duty";
+            vnavNextAttemptUtc = now.AddSeconds(1);
+            return;
+        }
+
+        if (!combatPlugins.SetVnavMovementSuppressed(true, out var suppressMessage))
+        {
+            Status = $"Could not hand movement to VNAV: {suppressMessage}";
+            log.Warning("VNAV boss approach blocked because BossMod movement could not be suppressed: {Reason}", suppressMessage);
+            vnavNextAttemptUtc = now.AddSeconds(3);
+            return;
+        }
+
+        if (vnav.TryMoveCloseTo(boss.Position, stopRange, out var moveMessage))
+        {
+            vnavMoveStartedAtUtc = now;
+            Status = $"VNAV navigating to Boss ({distance:F1}y away)";
+            log.Information("Started VNAV approach to Boss {Name}; stop range: {Range:F1}y.", boss.Name.TextValue, stopRange);
         }
         else
         {
-            Status = $"Auto-run failed: {resultMessage}";
-            log.Warning("Native Auto-run activation failed: {Result}.", resultMessage);
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
+            Status = $"VNAV could not start Boss pathfinding: {moveMessage}";
+            log.Warning("VNAV could not start Boss approach: {Reason}", moveMessage);
+            vnavNextAttemptUtc = now.AddSeconds(3);
         }
+    }
+
+    private void StopVnavBossApproach()
+    {
+        if (vnav.IsOwnedMovement)
+            vnav.RequestStop();
+
+        combatPlugins.SetVnavMovementSuppressed(false, out _);
+        ResetVnavApproachState();
+    }
+
+    private void ResetVnavApproachState()
+    {
+        vnavApproachTargetId = 0;
+        vnavApproachCompleted = false;
+        vnavNextAttemptUtc = DateTime.MinValue;
+        vnavMoveStartedAtUtc = DateTime.MinValue;
     }
 
     private unsafe void UpdatePostDutyAutomation(DateTime now)
@@ -970,12 +1280,12 @@ internal sealed class DutyLoopController
 
     private unsafe void QueueUnderTheArmor(DateTime now)
     {
-        if (!combatPlugins.EnsureRsrActive(out var combatMessage))
+        if (!combatPlugins.EnsureLoopModes(out var combatMessage))
         {
-            log.Warning("Duty queue blocked because Rotation Solver Reborn could not be activated: {Reason}", combatMessage);
+            log.Warning("Duty queue blocked because BossMod autorotation or AI could not be activated: {Reason}", combatMessage);
             SetEnabled(false);
             combatPlugins.ReportActivationFailure(combatMessage);
-            Status = "Stopped: Rotation Solver Reborn could not be activated";
+            Status = "Stopped: BossMod autorotation or AI could not be activated";
             return;
         }
 
@@ -1270,79 +1580,6 @@ internal sealed unsafe class AutoCommendation
     }
 }
 
-internal sealed unsafe class NativeAutoRun
-{
-    private const string ToggleCallSignature = "48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 5C 24 ?? 33 C0 48 83 C4 28 C3 83 E0 FE";
-    private readonly ISigScanner sigScanner;
-    private readonly IPluginLog log;
-    private bool resolveAttempted;
-    private nint moveController;
-    private delegate* unmanaged<nint, byte> toggleAutoMove;
-
-    public NativeAutoRun(ISigScanner sigScanner, IPluginLog log)
-    {
-        this.sigScanner = sigScanner;
-        this.log = log;
-    }
-
-    public bool TryEnable(int delaySeconds, out string message)
-    {
-        if (InputManager.IsAutoRunning())
-        {
-            message = "Auto-run is already active; leaving it enabled";
-            return true;
-        }
-
-        if (Control.GetLocalPlayer() == null)
-        {
-            message = "Player character is not ready";
-            return false;
-        }
-
-        if (!Resolve())
-        {
-            message = "Could not locate the native Auto-run function";
-            return false;
-        }
-
-        var nativeResult = toggleAutoMove(moveController);
-        var isRunning = InputManager.IsAutoRunning();
-        if (isRunning || nativeResult != 0)
-        {
-            message = isRunning ? $"Auto-run activated after {delaySeconds}s" : $"Native Auto-run function invoked (configured delay: {delaySeconds}s)";
-            return true;
-        }
-
-        message = "The native Auto-run function was called, but the game does not report Auto-run as active";
-        return false;
-    }
-
-    private bool Resolve()
-    {
-        if (resolveAttempted)
-            return toggleAutoMove != null;
-
-        resolveAttempted = true;
-        if (!sigScanner.TryScanText(ToggleCallSignature, out var callSite))
-        {
-            log.Warning("Could not locate native Auto-run toggle signature.");
-            return false;
-        }
-
-        moveController = callSite + 7 + Marshal.ReadInt32(callSite + 3);
-        toggleAutoMove = (delegate* unmanaged<nint, byte>)(callSite + 12 + Marshal.ReadInt32(callSite + 8));
-        if (moveController == 0 || toggleAutoMove == null)
-        {
-            moveController = 0;
-            toggleAutoMove = null;
-            return false;
-        }
-
-        log.Information("Native Auto-run function resolved.");
-        return true;
-    }
-}
-
 internal sealed unsafe class NativeDutyExit
 {
     private const int LeaveDutyCommand = 819;
@@ -1373,14 +1610,13 @@ internal sealed class MainWindow : Window
     private static readonly Vector4 GoodColor = new(0.35f, 0.86f, 0.52f, 1f);
     private static readonly Vector4 WarningColor = new(1.00f, 0.66f, 0.25f, 1f);
     private static readonly Vector4 MutedColor = new(0.62f, 0.66f, 0.73f, 1f);
-
     private readonly DutyLoopController controller;
     private List<string> preferredTargets;
     private string newPreferredTarget = string.Empty;
     private string entryMessage;
     private string completionMessage;
 
-    public MainWindow(DutyLoopController controller) : base("Guildhest Looper")
+    public MainWindow(DutyLoopController controller) : base("公會令循環器")
     {
         this.controller = controller;
         preferredTargets = controller.PreferredCommendationTargets.ToList();
@@ -1395,66 +1631,36 @@ internal sealed class MainWindow : Window
         DrawHeader();
         DrawRuntimePanel();
         DrawDependencyPanel();
-
         if (ImGui.BeginTabBar("##GuildhestLooperTabs"))
         {
-            if (ImGui.BeginTabItem("Overview"))
-            {
-                DrawOverviewTab();
-                ImGui.EndTabItem();
-            }
-
-            if (ImGui.BeginTabItem("Automation"))
-            {
-                DrawAutomationTab();
-                ImGui.EndTabItem();
-            }
-
-            if (ImGui.BeginTabItem("Commendation"))
-            {
-                DrawCommendationTab();
-                ImGui.EndTabItem();
-            }
-
-            if (ImGui.BeginTabItem("Messages"))
-            {
-                DrawMessagesTab();
-                ImGui.EndTabItem();
-            }
-
-            if (ImGui.BeginTabItem("Statistics"))
-            {
-                DrawStatisticsTab();
-                ImGui.EndTabItem();
-            }
-
+            if (ImGui.BeginTabItem("總覽")) { DrawOverviewTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("自動化")) { DrawAutomationTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("推薦隊員")) { DrawCommendationTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("隊伍訊息")) { DrawMessagesTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("統計資料")) { DrawStatisticsTab(); ImGui.EndTabItem(); }
             ImGui.EndTabBar();
         }
-
         ImGui.Separator();
-        ImGui.TextDisabled("Guildhest Looper  •  /ghl  •  Settings are saved automatically per Dalamud profile.");
+        ImGui.TextDisabled("公會令循環器  •  /ghl  •  設定會自動儲存於目前的 Dalamud 設定檔。");
     }
 
     private void DrawHeader()
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.3  |  STABLE");
-        ImGui.Text("Under the Armor  ·  Duty Finder automation");
+        ImGui.TextDisabled("v1.2.13  |  測試版");
+        ImGui.Text("裝甲之下（Under the Armor）  ·  任務搜尋器自動化");
         ImGui.Separator();
     }
 
     private void DrawRuntimePanel()
     {
         ImGui.BeginChild("##RuntimePanel", new Vector2(0, 104), true);
-        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor,
-            controller.Enabled ? "LOOP ACTIVE" : "LOOP STOPPED");
+        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor, controller.Enabled ? "循環執行中" : "循環已停止");
         ImGui.SameLine();
-        var buttonLabel = controller.Enabled ? "Stop loop" : "Start loop";
-        if (ImGui.Button(buttonLabel, new Vector2(150, 34)))
+        if (ImGui.Button(controller.Enabled ? "停止循環" : "開始循環", new Vector2(150, 34)))
             controller.SetEnabled(!controller.Enabled);
-
-        ImGui.TextWrapped(controller.Status);
+        ImGui.TextWrapped(TranslateStatus(controller.Status));
         ImGui.EndChild();
     }
 
@@ -1462,33 +1668,28 @@ internal sealed class MainWindow : Window
     {
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
-
         ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("BOSSMOD");
-        ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
-            controller.BossModReady ? "READY" : "UNAVAILABLE");
-        ImGui.TextWrapped(controller.BossModStatus);
+        ImGui.TextDisabled("BOSSMOD — 職業循環 + AI");
+        ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor, controller.BossModReady ? "就緒" : "無法使用");
+        ImGui.TextWrapped(TranslateStatus(controller.BossModStatus));
         ImGui.EndChild();
-
         ImGui.SameLine();
-
-        ImGui.BeginChild("##RsrCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("ROTATION SOLVER REBORN");
-        ImGui.TextColored(controller.RsrReady ? GoodColor : WarningColor,
-            controller.RsrReady ? "READY" : "UNAVAILABLE");
-        ImGui.TextWrapped(controller.RsrStatus);
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("VNAVMESH 尋路");
+        ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
+            !controller.VnavBossApproachEnabled ? "選用／未啟用" : controller.VnavReady ? "就緒" : "無法使用");
+        ImGui.TextWrapped(TranslateStatus(controller.VnavStatus));
         ImGui.EndChild();
-
         if (!string.IsNullOrWhiteSpace(controller.DependencyWarning))
         {
             ImGui.Spacing();
-            ImGui.TextColored(WarningColor, "Dependency notice");
+            ImGui.TextColored(WarningColor, "相依插件提示");
             ImGui.PushTextWrapPos();
-            ImGui.TextWrapped(controller.DependencyWarning);
+            ImGui.TextWrapped(TranslateStatus(controller.DependencyWarning));
             ImGui.PopTextWrapPos();
             ImGui.TextDisabled(controller.DependenciesReady
-                ? "The loop remains stopped. Resolve the warning, then enable it again."
-                : "Enable and load both combat plugins before starting the duty loop.");
+                ? "循環目前仍為停止狀態。請排除提示中的問題後再重新啟動。"
+                : "請安裝、啟用並載入原版 BossMod/VBM，並確認 VBM Default 與 VBM AI 預設存在。");
         }
     }
 
@@ -1502,20 +1703,16 @@ internal sealed class MainWindow : Window
     private void DrawOverviewTab()
     {
         ImGui.Spacing();
-        DrawSection("At a glance", "Current automation state and the next queue cycle.");
-
-        DrawInfoRow("Duty", "Under the Armor");
-        DrawInfoRow("Queue method", "Standard Duty Finder");
-        DrawInfoRow("Re-queue delay", $"{controller.RequeueDelaySeconds} seconds");
-
+        DrawSection("目前狀態", "查看自動化狀態與下一輪排隊流程。");
+        DrawInfoRow("任務", "裝甲之下（Under the Armor）");
+        DrawInfoRow("排隊方式", "標準任務搜尋器");
+        DrawInfoRow("重新排隊間隔", $"{controller.RequeueDelaySeconds} 秒");
         ImGui.Spacing();
-        DrawSection("Quick status", "The loop requires both combat integrations to be ready.");
-        ImGui.BulletText($"BossMod: {controller.BossModStatus}");
-        ImGui.BulletText($"Rotation Solver Reborn: {controller.RsrStatus}");
-        if (!controller.DependenciesReady)
-            ImGui.TextColored(WarningColor, "Combat dependencies are not ready.");
-        else
-            ImGui.TextColored(GoodColor, "Combat dependencies ready.");
+        DrawSection("相依插件狀態", "循環需要 BossMod VBM 職業循環與 AI 功能正常運作。");
+        ImGui.BulletText($"BossMod VBM：{TranslateStatus(controller.BossModStatus)}");
+        ImGui.BulletText($"VNAV 尋路：{TranslateStatus(controller.VnavStatus)}");
+        ImGui.TextColored(controller.DependenciesReady ? GoodColor : WarningColor,
+            controller.DependenciesReady ? "必要相依功能已就緒。" : "BossMod 或 VNAV 相依功能尚未就緒。");
     }
 
     private static void DrawInfoRow(string label, string value)
@@ -1528,59 +1725,38 @@ internal sealed class MainWindow : Window
     private void DrawAutomationTab()
     {
         ImGui.Spacing();
-        DrawSection("Duty cycle", "Control how the plugin accepts, enters, and repeats duties.");
-
+        DrawSection("任務循環", "設定插件如何接受、進入並重複進行任務。");
         var enabled = controller.AutoAcceptDutyPop;
-        if (ImGui.Checkbox("Automatically accept the Duty Finder popup", ref enabled))
-            controller.AutoAcceptDutyPop = enabled;
-
+        if (ImGui.Checkbox("自動接受任務搜尋器的進本確認", ref enabled)) controller.AutoAcceptDutyPop = enabled;
         ImGui.Spacing();
         var requeueDelay = controller.RequeueDelaySeconds;
         ImGui.SetNextItemWidth(180);
-        if (ImGui.InputInt("Re-queue delay after leaving duty (seconds)", ref requeueDelay))
-            controller.RequeueDelaySeconds = requeueDelay;
-        ImGui.TextDisabled("Default: 3 seconds. Minimum: 3 seconds. Maximum: 120 seconds.");
-
+        if (ImGui.InputInt("離開任務後重新排隊間隔（秒）", ref requeueDelay)) controller.RequeueDelaySeconds = requeueDelay;
+        ImGui.TextDisabled("預設：1 秒。最短：1 秒。最長：120 秒。");
         ImGui.Spacing();
-        DrawSection("Auto-run", "Use the game's native Auto-run after entering a duty.");
-
-        var autoRun = controller.AutoRunEnabled;
-        if (ImGui.Checkbox("Enable Auto-run after entering a duty", ref autoRun))
-            controller.AutoRunEnabled = autoRun;
-
-        var autoRunDelay = controller.AutoRunDelaySeconds;
-        ImGui.SetNextItemWidth(180);
-        if (ImGui.InputInt("Auto-run delay (seconds)", ref autoRunDelay, 1, 1))
-            controller.AutoRunDelaySeconds = autoRunDelay;
-        ImGui.TextDisabled("Allowed range: 5–15 seconds.");
-
+        DrawSection("VNAV Boss 尋路", "使用導航網格接近 Boss，抵達攻擊距離後將戰鬥移動控制權交還給 BossMod AI。");
+        var vnavApproach = controller.VnavBossApproachEnabled;
+        if (ImGui.Checkbox("進入任務後使用 VNAV 自動接近 Boss", ref vnavApproach)) controller.VnavBossApproachEnabled = vnavApproach;
+        ImGui.TextDisabled("會停在 Boss 與玩家碰撞判定範圍之外；不使用遊戲內建的向前自動奔跑。");
         ImGui.Spacing();
-        DrawSection("Duty exit", "Optionally leave after the duty completion screen is detected.");
-
+        DrawSection("自動離開任務", "偵測到任務完成畫面後，可選擇延遲自動離開。");
         var autoLeave = controller.AutoLeaveAfterDuty;
-        if (ImGui.Checkbox("Automatically leave after duty completion", ref autoLeave))
-            controller.AutoLeaveAfterDuty = autoLeave;
-
+        if (ImGui.Checkbox("任務完成後自動離開", ref autoLeave)) controller.AutoLeaveAfterDuty = autoLeave;
         var exitDelay = controller.ExitDelaySeconds;
         ImGui.SetNextItemWidth(180);
-        if (ImGui.InputInt("Leave delay (seconds)", ref exitDelay))
-            controller.ExitDelaySeconds = exitDelay;
-        ImGui.TextDisabled("The countdown begins when duty completion is detected.");
+        if (ImGui.InputInt("離開延遲（秒）", ref exitDelay)) controller.ExitDelaySeconds = exitDelay;
+        ImGui.TextDisabled("倒數會在偵測到任務完成時開始。");
     }
 
     private void DrawCommendationTab()
     {
         ImGui.Spacing();
-        DrawSection("Automatic commendation", "Choose a preferred party member or let role-based fallback select an eligible player.");
-
+        DrawSection("自動推薦隊員", "指定優先推薦的隊員，或讓插件依職能自動選擇符合條件的玩家。");
         var autoCommendation = controller.AutoCommendationEnabled;
-        if (ImGui.Checkbox("Automatically commend a party member", ref autoCommendation))
-            controller.AutoCommendationEnabled = autoCommendation;
-
+        if (ImGui.Checkbox("自動推薦一名隊伍成員", ref autoCommendation)) controller.AutoCommendationEnabled = autoCommendation;
         ImGui.Spacing();
-        ImGui.Text("Priority list (top to bottom)");
-        ImGui.TextDisabled("The first eligible player in this list receives the commendation.");
-
+        ImGui.Text("推薦優先清單（由上而下）");
+        ImGui.TextDisabled("清單中第一位符合條件的玩家會收到推薦。");
         for (var i = 0; i < preferredTargets.Count; i++)
         {
             ImGui.PushID(i);
@@ -1591,20 +1767,19 @@ internal sealed class MainWindow : Window
                 preferredTargets[i] = target;
                 controller.SetPreferredCommendationTargets(preferredTargets);
             }
-
-            if (ImGui.SmallButton("Up") && i > 0)
+            if (ImGui.SmallButton("上移") && i > 0)
             {
                 (preferredTargets[i - 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i - 1]);
                 controller.SetPreferredCommendationTargets(preferredTargets);
             }
             ImGui.SameLine();
-            if (ImGui.SmallButton("Down") && i < preferredTargets.Count - 1)
+            if (ImGui.SmallButton("下移") && i < preferredTargets.Count - 1)
             {
                 (preferredTargets[i + 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i + 1]);
                 controller.SetPreferredCommendationTargets(preferredTargets);
             }
             ImGui.SameLine();
-            if (ImGui.SmallButton("Remove"))
+            if (ImGui.SmallButton("移除"))
             {
                 preferredTargets.RemoveAt(i);
                 controller.SetPreferredCommendationTargets(preferredTargets);
@@ -1613,53 +1788,40 @@ internal sealed class MainWindow : Window
             }
             ImGui.PopID();
         }
-
         ImGui.SetNextItemWidth(-110);
         ImGui.InputText("##NewPriorityTarget", ref newPreferredTarget, 128);
         ImGui.SameLine();
-        if (ImGui.Button("Add player") && !string.IsNullOrWhiteSpace(newPreferredTarget) && preferredTargets.Count < 7)
+        if (ImGui.Button("新增玩家") && !string.IsNullOrWhiteSpace(newPreferredTarget) && preferredTargets.Count < 7)
         {
-            if (!preferredTargets.Contains(newPreferredTarget.Trim(), StringComparer.OrdinalIgnoreCase))
-                preferredTargets.Add(newPreferredTarget.Trim());
+            if (!preferredTargets.Contains(newPreferredTarget.Trim(), StringComparer.OrdinalIgnoreCase)) preferredTargets.Add(newPreferredTarget.Trim());
             newPreferredTarget = string.Empty;
             controller.SetPreferredCommendationTargets(preferredTargets);
         }
-
         ImGui.Spacing();
-        ImGui.TextWrapped("Enter character names or Content IDs. If none of the listed players is eligible, the original role fallback is used: DPS → DPS, tanks → healers, healers → tanks. If no matching role is available, another eligible party member is selected.");
-
+        ImGui.TextWrapped("可輸入角色名稱或 Content ID。若清單中沒有人符合推薦條件，將使用職能備援規則：輸出職優先推薦輸出職、坦克優先推薦治療職、治療職優先推薦坦克。若沒有符合職能的玩家，則改選其他符合條件的隊員。");
         ImGui.Spacing();
-        ImGui.TextColored(AccentColor, "Current status");
-        ImGui.TextWrapped(controller.CommendationStatus);
+        ImGui.TextColored(AccentColor, "目前推薦狀態");
+        ImGui.TextWrapped(TranslateStatus(controller.CommendationStatus));
     }
 
     private void DrawMessagesTab()
     {
         ImGui.Spacing();
-        DrawSection("Party messages", "Optional messages are sent once in party chat (/p) for each duty.");
-
+        DrawSection("隊伍頻道訊息", "可選擇在每次進入或完成任務時，向隊伍頻道（/p）傳送一次訊息。");
         var entryEnabled = controller.EntryMessageEnabled;
-        if (ImGui.Checkbox("Send a greeting when entering a duty", ref entryEnabled))
-            controller.EntryMessageEnabled = entryEnabled;
-
-        ImGui.Text("Entry message");
+        if (ImGui.Checkbox("進入任務時傳送問候訊息", ref entryEnabled)) controller.EntryMessageEnabled = entryEnabled;
+        ImGui.Text("進本訊息");
         ImGui.SetNextItemWidth(-1);
-        if (ImGui.InputText("##EntryMessage", ref entryMessage, 256))
-            controller.EntryMessage = entryMessage;
-
+        if (ImGui.InputText("##EntryMessage", ref entryMessage, 256)) controller.EntryMessage = entryMessage;
         ImGui.Spacing();
         var completionEnabled = controller.CompletionMessageEnabled;
-        if (ImGui.Checkbox("Send a thank-you message when the duty completes", ref completionEnabled))
-            controller.CompletionMessageEnabled = completionEnabled;
-
-        ImGui.Text("Completion message");
+        if (ImGui.Checkbox("任務完成時傳送感謝訊息", ref completionEnabled)) controller.CompletionMessageEnabled = completionEnabled;
+        ImGui.Text("完成訊息");
         ImGui.SetNextItemWidth(-1);
-        if (ImGui.InputText("##CompletionMessage", ref completionMessage, 256))
-            controller.CompletionMessage = completionMessage;
-
+        if (ImGui.InputText("##CompletionMessage", ref completionMessage, 256)) controller.CompletionMessage = completionMessage;
         ImGui.Spacing();
-        ImGui.Text("Message presets");
-        if (ImGui.Button("Apply English"))
+        ImGui.Text("訊息範本");
+        if (ImGui.Button("套用英文範本"))
         {
             entryMessage = "Hello! Thanks in advance!";
             completionMessage = "Thanks for the run! Good game, everyone!";
@@ -1667,46 +1829,115 @@ internal sealed class MainWindow : Window
             controller.CompletionMessage = completionMessage;
         }
         ImGui.SameLine();
-        if (ImGui.Button("Apply Japanese"))
+        if (ImGui.Button("套用日文範本"))
         {
             entryMessage = "よろしくお願いします！";
             completionMessage = "ありがとうございました！お疲れ様でした！";
             controller.EntryMessage = entryMessage;
             controller.CompletionMessage = completionMessage;
         }
-        ImGui.TextDisabled("Choose a preset to fill both fields, then edit either message freely.");
+        ImGui.TextDisabled("選擇範本後會填入兩個欄位，你仍可自由修改訊息內容。");
     }
 
     private void DrawStatisticsTab()
     {
         ImGui.Spacing();
-        DrawSection("Character statistics", "Counters are stored separately for each character.");
-
+        DrawSection("角色統計資料", "統計數據會依照不同角色分開保存。");
         ImGui.BeginChild("##CompletedRunsCard", new Vector2(0, 82), true);
-        ImGui.TextDisabled("COMPLETED DUTIES");
+        ImGui.TextDisabled("已完成任務場數");
         ImGui.TextColored(AccentColor, controller.CompletedRuns.ToString(CultureInfo.InvariantCulture));
         ImGui.EndChild();
-
         ImGui.BeginChild("##CommendationsCard", new Vector2(0, 82), true);
-        ImGui.TextDisabled("COMMENDATIONS RECEIVED BY THIS PLUGIN");
+        ImGui.TextDisabled("由本插件期間取得的最優隊員推薦數");
         ImGui.TextColored(AccentColor, controller.TotalCommendations.ToString(CultureInfo.InvariantCulture));
         ImGui.EndChild();
-
         ImGui.BeginChild("##AverageCommendationsCard", new Vector2(0, 82), true);
-        ImGui.TextDisabled("AVERAGE COMMENDATIONS RECEIVED PER DUTY");
+        ImGui.TextDisabled("每場平均取得推薦數");
         ImGui.TextColored(AccentColor, controller.AverageCommendationsReceivedPerDuty.ToString("F2", CultureInfo.InvariantCulture));
-        ImGui.TextDisabled($"{controller.TotalCommendations} received ÷ {controller.CompletedRuns} completed duties");
+        ImGui.TextDisabled($"{controller.TotalCommendations} 次推薦 ÷ {controller.CompletedRuns} 場已完成任務");
         ImGui.EndChild();
+        ImGui.Spacing();
+        if (ImGui.Button("重設目前角色統計資料")) ImGui.OpenPopup("確認重設統計資料");
+        if (ImGui.BeginPopupModal("確認重設統計資料", ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            ImGui.TextWrapped("確定要重設此角色的已完成任務場數與推薦數嗎？此操作無法復原。");
+            ImGui.Spacing();
+            if (ImGui.Button("確認重設", new Vector2(130, 0)))
+            {
+                controller.ResetCurrentCharacterStatistics();
+                ImGui.CloseCurrentPopup();
+            }
+            ImGui.SameLine();
+            if (ImGui.Button("取消", new Vector2(100, 0))) ImGui.CloseCurrentPopup();
+            ImGui.EndPopup();
+        }
+    }
+
+    private static string TranslateStatus(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return value;
+        var exact = value switch
+        {
+            "Stopped" => "已停止",
+            "Ready to queue" => "已就緒，等待排隊",
+            "Loading area..." => "正在載入區域……",
+            "Duty in progress" => "任務進行中",
+            "Already in a duty; VNAV will approach the Boss" => "已在任務中；VNAV 將自動接近 Boss",
+            "Auto-commendation is ready" => "自動推薦功能已就緒",
+            "Waiting for duty results" => "等待任務結算",
+            "Auto-commendation is disabled in PvP" => "PvP 狀態下不支援自動推薦",
+            "Commendation functions are unavailable; skipping" => "推薦功能目前無法使用，略過本次推薦",
+            "Waiting for eligible commendation candidates" => "等待符合條件的推薦對象",
+            "No eligible party members found" => "找不到符合條件的隊伍成員",
+            "Could not find an eligible player" => "找不到符合條件的玩家",
+            "Leave-duty command sent" => "已送出離開任務指令",
+            "The game rejected the leave command; retrying in 2s" => "遊戲拒絕離開任務指令，將於 2 秒後重試",
+            "Commence button clicked" => "已點擊開始任務",
+            "VNAV is stopping the previous route before switching Boss targets" => "VNAV 正在停止上一條路線，準備切換 Boss 目標",
+            "VNAV waiting for local player data" => "VNAV 正在等待玩家資料載入",
+            "VNAV is stopping at the Boss approach range" => "VNAV 正在 Boss 接近距離外停止",
+            "At Boss approach range — BossMod AI controls combat movement" => "已抵達 Boss 接近距離；戰鬥移動交由 BossMod AI 控制",
+            "VNAV is preparing the Boss route..." => "VNAV 正在準備前往 Boss 的路線……",
+            "VNAV is busy with another route; waiting before approaching the Boss" => "VNAV 正在執行其他路線，等待完成後再接近 Boss",
+            "Waiting for VNAV navmesh to load for this duty" => "等待此任務的 VNAV 導航網格載入",
+            "Checking..." => "檢查中……",
+            "Not loaded / preset IPC unavailable" => "未載入／預設 IPC 無法使用",
+            _ => value
+        };
+        if (exact != value) return exact;
+        if (value.StartsWith("Enabled — waiting for character login", StringComparison.Ordinal)) return "已啟用，等待角色登入";
+        if (value.StartsWith("Cannot start: vnavmesh", StringComparison.Ordinal)) return "無法啟動：尚未載入 vnavmesh";
+        if (value.StartsWith("Cannot start: required combat plugins", StringComparison.Ordinal)) return "無法啟動：必要戰鬥插件未就緒或無法啟用";
+        if (value.StartsWith("Logged out / disconnected", StringComparison.Ordinal)) return "角色已登出／斷線，等待同一角色重新連線";
+        if (value.StartsWith("Reconnected —", StringComparison.Ordinal)) return "已重新連線：" + value["Reconnected —".Length..].Trim();
+        if (value.StartsWith("Stopped:", StringComparison.Ordinal)) return "已停止：" + value["Stopped:".Length..].Trim();
+        if (value.StartsWith("Stopped —", StringComparison.Ordinal)) return "已停止：" + value["Stopped —".Length..].Trim();
+        if (value.StartsWith("Re-queueing in ", StringComparison.Ordinal)) return "將於 " + value["Re-queueing in ".Length..].Replace("s", " 秒後重新排隊");
+        if (value.StartsWith("Duty completed. Re-queueing in ", StringComparison.Ordinal)) return "任務完成，將於 " + value["Duty completed. Re-queueing in ".Length..].Replace("s", " 秒後重新排隊");
+        if (value.StartsWith("Duty matched;", StringComparison.Ordinal)) return value.Contains("waiting to accept", StringComparison.Ordinal) ? "已配對到任務，等待自動接受" : "已配對到任務，請手動接受";
+        if (value.StartsWith("Accepted;", StringComparison.Ordinal)) return "已接受任務，等待進入副本";
+        if (value == "In queue...") return "排隊中……";
+        if (value.StartsWith("Queue request sent", StringComparison.Ordinal)) return "已送出排隊請求，等待遊戲回應……";
+        if (value.StartsWith("VNAV pathfinding to Boss", StringComparison.Ordinal)) return value.Replace("VNAV pathfinding to Boss", "VNAV 正在尋路接近 Boss");
+        if (value.StartsWith("VNAV navigating to Boss", StringComparison.Ordinal)) return value.Replace("VNAV navigating to Boss", "VNAV 正在前往 Boss");
+        if (value.StartsWith("Commendation given to: ", StringComparison.Ordinal)) return "已推薦隊員：" + value["Commendation given to: ".Length..];
+        if (value.StartsWith("Available —", StringComparison.Ordinal)) return "可用 —" + value["Available —".Length..];
+        if (value.StartsWith("Loaded —", StringComparison.Ordinal)) return "已載入 —" + value["Loaded —".Length..];
+        if (value == "READY") return "就緒";
+        if (value == "UNAVAILABLE") return "無法使用";
+        return value;
     }
 }
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 6;
-    public bool AutoRunAfterTenSeconds { get; set; } = true;
+    public int Version { get; set; } = 8;
+    // Legacy fields retained for backwards-compatible profile deserialization; native Auto-run is no longer used.
+    public bool AutoRunAfterTenSeconds { get; set; } = false;
     public int AutoRunDelaySeconds { get; set; } = 10;
+    public bool UseVnavBossApproach { get; set; } = true;
     public bool AutoAcceptDutyPop { get; set; } = true;
-    public int RequeueDelaySeconds { get; set; } = 3;
+    public int RequeueDelaySeconds { get; set; } = 1;
     public bool AutoCommendationEnabled { get; set; } = true;
     public string PreferredCommendationTarget { get; set; } = string.Empty;
     public List<string> PreferredCommendationTargets { get; set; } = new();

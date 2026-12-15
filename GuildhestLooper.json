@@ -2,7 +2,7 @@
   "Author": "SIF Shifts",
   "Name": "Guildhest Looper",
   "InternalName": "GuildhestLooper",
-  "AssemblyVersion": "1.2.17.0",
+  "AssemblyVersion": "1.2.18.0",
   "Description": "透過 BossMod/VBM 與 vnavmesh 自動排入並重複進行「裝甲之下」公會令。使用 VNAV 接近最高最大生命值的 Boss，再將戰鬥移動交由 BossMod AI 控制。",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,

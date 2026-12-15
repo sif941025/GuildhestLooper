@@ -1,3 +1,10 @@
+## [1.2.17] - 2026-12-15
+
+- Added a persistent English / Traditional Chinese language selector.
+- Both languages now use the same plugin window, preserving its position and size when switching.
+- Saved language selection across game restarts.
+- Unified the displayed version number using the DLL assembly version.
+
 ## [1.2.12] - 2026-12-14
 
 - Replaced native forward Auto-run with vnavmesh pathfinding to the currently locked Boss.

@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics-only gear planner with threshold-triggered multi-vendor exchange, automatic Currency Exchange page switching, native SelectYesno item-and-price verification, and inventory confirmation. Developer Tools includes a cross-vendor test for the global checked gear list.",
-    "Changelog": "v0.0.37: Fixed the Currency Exchange callback to send the native Int quantity and close flag. Detects the actual item-bearing SelectYesno prompt and verifies item ID, localized item name, Poetics currency and exact total cost before clicking Yes. Zero-cost, duplicate or mismatched offers/prompts are rejected and left unconfirmed. Inventory increase remains required for success.",
+    "Description": "Poetics gear planner and multi-vendor exchange with dual-layout Currency Exchange item detection, automatic page switching, verified SelectYesno purchase confirmation, and live Developer Tools diagnostics.",
+    "Changelog": "v0.0.38: Fixed no-purchase stalls after Currency Exchange page selection by reading both ShopExchangeCurrency AtkValue layouts (standard 1066/456/1310 and shifted -2: 1064/454/1308). Chooses the layout that contains the expected Item ID and scores valid game gear rows; the matching callback index follows that layout. Vendor opener timeouts now log the expected Item ID and parsed offers; auto-purchasing stops explicitly instead of silently skipping an unresolved Currency Exchange item. Developer Tools now shows vendor opener, purchase engine and shop reader status. v0.0.37 SelectYesno price verification remains.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.37.0",
-    "TestingAssemblyVersion": "0.0.37.0",
+    "AssemblyVersion": "0.0.38.0",
+    "TestingAssemblyVersion": "0.0.38.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.37/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.37/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.37/poetics-factory-latest.zip",
-    "LastUpdate": 1797326495,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.38/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.38/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.38/poetics-factory-latest.zip",
+    "LastUpdate": 1797328433,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.37: Fixed the Currency Exchange callback to send the native Int quantity and close flag. Detects the actual item-bearing SelectYesno prompt and verifies item ID, localized item name, Poetics currency and exact total cost before clicking Yes. Zero-cost, duplicate or mismatched offers/prompts are rejected and left unconfirmed. Inventory increase remains required for success."
+    "TestingChangelog": "v0.0.38: Fixed no-purchase stalls after Currency Exchange page selection by reading both ShopExchangeCurrency AtkValue layouts (standard 1066/456/1310 and shifted -2: 1064/454/1308). Chooses the layout that contains the expected Item ID and scores valid game gear rows; the matching callback index follows that layout. Vendor opener timeouts now log the expected Item ID and parsed offers; auto-purchasing stops explicitly instead of silently skipping an unresolved Currency Exchange item. Developer Tools now shows vendor opener, purchase engine and shop reader status. v0.0.37 SelectYesno price verification remains."
   }
 ]

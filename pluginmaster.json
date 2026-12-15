@@ -43,12 +43,12 @@
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.26/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.26/poetics-factory-latest.zip",
     "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.26/poetics-factory-latest.zip",
-    "LastUpdate": 1797315679,
+    "LastUpdate": 1797315896,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.26: Adds an Open selected vendor's Poetics shop action. The plugin finds the live built-in vendor NPC in interaction range, interacts with it, reads the game's SelectString/SelectIconString menu, and selects the matching Poetics exchange route (DoW, DoM, Other or Special Arms) for the first enabled missing gear item. It retries interaction without line-of-sight checking if needed, then waits for InclusionShop and its live offers. Auriana's travel anchor is set precisely from the supplied nearby player world position (63.04196, 31.288046, -737.54913), map 22.76207, 6.73461. Purchases still use the game's native confirmation dialog."
+    "TestingChangelog": "v0.0.26: Adds automatic interaction with built-in Poetics vendors and selects the correct Poetics menu category for the first enabled missing item. Opens InclusionShop before scanning live offers. Auriana's navigation anchor uses the nearby player world position supplied by the user, converted to Mor Dhona map coordinates (22.76207, 6.73461). Purchases still use the native in-game confirmation dialog."
   }
 ]

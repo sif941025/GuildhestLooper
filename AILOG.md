@@ -1,0 +1,27 @@
+# Guildhest Looper — AI Development Log
+
+## 2026-12-15 — v1.2.18 UI refinement
+
+- User supplied a screenshot of the current Guildhest Looper UI and requested a UI optimization.
+- Updated `MainWindow` default size from 760×760 to 860×720.
+- Refined the header hierarchy and reduced redundant subtitle emphasis.
+- Reworked the runtime panel into a compact status/action row with a clearly aligned start/stop button.
+- Increased BossMod and VNAV dependency card height from 96px to 104px and clarified their labels.
+- Applied the same layout changes to English and Traditional Chinese interfaces.
+- Bumped testing assembly version to 1.2.18.0 and updated `GuildhestLooper.json`.
+- Updated the main `pluginmaster.json` testing channel to point to `testing-v1.2.18`.
+
+### Commits
+- UI source: `f827d8c51ef752e28bba0e2bcce180042f978d8f`
+- Testing project version: `4c719535196358183865932e2ac1781eeb30f89b`
+- Testing manifest version: `25f9208af862c6f46cc7ac0ca04639400d0e49e5`
+- Main pluginmaster testing pointer: `2a6bc85c54dc5aa07ce3ff137649b199f4dfe6b8`
+
+### Verification status
+- GitHub Actions testing build run: `49515633009` (verify final result before distributing).
+- Do not promote to stable until the user tests the in-game layout and confirms it.
+
+### Next steps
+1. Confirm GitHub Actions build succeeds and `testing-v1.2.18` release contains `latest.zip`.
+2. User installs/updates through the testing repository and checks the English and Traditional Chinese layouts at their normal Dalamud window size.
+3. If the top cards still clip, revisit minimum window size and dynamic child heights before stable release.

@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "Poetics gear exchange with validated native shop interaction.",
-    "Description": "All five built-in vendor tiers, strict item-level gear matching, automatic Currency Exchange page switching, validated native ButtonClick dispatch with initialized AtkEventData, purchase confirmation and exact currency/inventory verification.",
-    "Changelog": "v0.0.46: Restored v0.0.42's safe native event dispatch after v0.0.44 removed required event validation and AtkEventData. The dispatcher now verifies the owning addon, selects only the unique non-global ButtonClick event, preserves the full AtkEvent and passes a non-null initialized AtkEventData pointer. Retains v0.0.45's IFramework.Update execution context.",
+    "Description": "All five built-in Poetics vendor tiers, strict gear matching, automatic Currency Exchange page switching, validated native ButtonClick dispatch, native purchase confirmation and exact Poetics/inventory verification. Currency Exchange callback return values are diagnostic only; live item-bearing confirmation data is authoritative.",
+    "Changelog": "v0.0.47 testing: Fixed Currency Exchange purchase requests that opened the native item-bearing confirmation dialog while FireCallback returned false. The return value is now diagnostic only; the state machine waits for the live prompt, validates item ID/name/currency/exact price, dispatches the native Yes event and requires both Poetics deduction and inventory increase. Retains v0.0.46 native ButtonClick listener validation and initialized AtkEventData.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.46.0",
-    "TestingAssemblyVersion": "0.0.46.0",
+    "AssemblyVersion": "0.0.47.0",
+    "TestingAssemblyVersion": "0.0.47.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.46/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.46/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.46/poetics-factory-latest.zip",
-    "LastUpdate": 1797338753,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.47/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.47/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.47/poetics-factory-latest.zip",
+    "LastUpdate": 1797340283,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.46: Restored v0.0.42's safe native event dispatch after v0.0.44 removed required event validation and AtkEventData. The dispatcher now verifies the owning addon, selects only the unique non-global ButtonClick event, preserves the full AtkEvent and passes a non-null initialized AtkEventData pointer. Retains v0.0.45's IFramework.Update execution context."
+    "TestingChangelog": "v0.0.47 testing: Fixed Currency Exchange purchase requests that opened the native item-bearing confirmation dialog while FireCallback returned false. The return value is now diagnostic only; the state machine waits for the live prompt, validates item ID/name/currency/exact price, dispatches the native Yes event and requires both Poetics deduction and inventory increase. Retains v0.0.46 native ButtonClick listener validation and initialized AtkEventData."
   }
 ]

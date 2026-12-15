@@ -29,25 +29,25 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Poetics gear exchange with validated native shop interaction.",
-    "Description": "All five built-in Poetics vendor tiers, strict gear matching, automatic Currency Exchange page switching, validated native ButtonClick dispatch, native purchase confirmation and exact Poetics/inventory verification. Currency Exchange callback return values are diagnostic only; live item-bearing confirmation data is authoritative.",
-    "Changelog": "v0.0.47 testing: Fixed Currency Exchange purchase requests that opened the native item-bearing confirmation dialog while FireCallback returned false. The return value is now diagnostic only; the state machine waits for the live prompt, validates item ID/name/currency/exact price, dispatches the native Yes event and requires both Poetics deduction and inventory increase. Retains v0.0.46 native ButtonClick listener validation and initialized AtkEventData.",
+    "Punchline": "Poetics farming with automatic gear exchange and farming resume.",
+    "Description": "All five built-in Poetics vendor tiers, strict gear matching, automatic Currency Exchange page switching, validated native purchase confirmation and exact Poetics/inventory verification. After the Poetics threshold is reached, the plugin completes the selected multi-vendor gear exchange and automatically resumes the previous NPC Support or Party Duty Finder farming mode. Failed or cancelled exchanges remain safely paused.",
+    "Changelog": "v0.0.48 testing: Automatically resumes the previously selected farming mode after all checked missing Poetics gear has been successfully exchanged across the required vendors. No-missing-gear is treated as a successful no-op; failed or cancelled exchange remains paused. Threshold re-arms only after Poetics falls below the configured threshold. Preserves the v0.0.47 in-game verified purchase flow.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.47.0",
-    "TestingAssemblyVersion": "0.0.47.0",
+    "AssemblyVersion": "0.0.48.0",
+    "TestingAssemblyVersion": "0.0.48.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.47/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.47/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.47/poetics-factory-latest.zip",
-    "LastUpdate": 1797340283,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.48/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.48/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.48/poetics-factory-latest.zip",
+    "LastUpdate": 1797348600,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.47 testing: Fixed Currency Exchange purchase requests that opened the native item-bearing confirmation dialog while FireCallback returned false. The return value is now diagnostic only; the state machine waits for the live prompt, validates item ID/name/currency/exact price, dispatches the native Yes event and requires both Poetics deduction and inventory increase. Retains v0.0.46 native ButtonClick listener validation and initialized AtkEventData."
+    "TestingChangelog": "v0.0.48 testing: Automatically resumes the previously selected farming mode after all checked missing Poetics gear has been successfully exchanged across the required vendors. No-missing-gear is treated as a successful no-op; failed or cancelled exchange remains paused. Threshold re-arms only after Poetics falls below the configured threshold. Preserves the v0.0.47 in-game verified purchase flow."
   }
 ]

@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics gear planner and multi-vendor exchange with dual-layout Currency Exchange item detection, verified 16-value SelectYesno purchase confirmation, native Yes dispatch, automatic page switching and live Developer Tools diagnostics.",
-    "Changelog": "v0.0.39: Fixed automatic confirmation of the real 16-value item-bearing SelectYesno dialog (instead of the incorrect 22-value expectation). Validates item ID including the +500,000 collectible encoding, localized item name, currency name with English singular/plural support, and exact total Poetics cost. Clicks the registered Yes-button event and falls back to native SelectYesno callback 0 only after all checks pass. Currency Exchange Armor/Accessories radio tabs now dispatch their actual registered event type rather than requiring ButtonClick.",
+    "Description": "Poetics gear planner and multi-vendor exchange with dual-layout Currency Exchange item detection, native SelectYesno callback confirmation, shop-close-safe purchase verification, reliable Currency Exchange radio tab activation and live Developer Tools diagnostics.",
+    "Changelog": "v0.0.40: Confirmation no longer treats a dispatched UI event as proof that Yes ran. After exact 16-value SelectYesno item ID/name/currency/price validation, it invokes native FireCallbackInt(0) and logs the boolean result. Automatic purchase confirmation/inventory phases continue even if the Currency Exchange shop addon closes after opening the prompt; reports separately if the prompt remains open or closes without an inventory increase. Handles WideString item names. Armor/Accessories radio tabs commit with AtkComponentRadioButton.SetActive().",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.39.0",
-    "TestingAssemblyVersion": "0.0.39.0",
+    "AssemblyVersion": "0.0.40.0",
+    "TestingAssemblyVersion": "0.0.40.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.39/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.39/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.39/poetics-factory-latest.zip",
-    "LastUpdate": 1797329480,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.40/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.40/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.40/poetics-factory-latest.zip",
+    "LastUpdate": 1797330402,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.39: Fixed automatic confirmation of the real 16-value item-bearing SelectYesno dialog (instead of the incorrect 22-value expectation). Validates item ID including the +500,000 collectible encoding, localized item name, currency name with English singular/plural support, and exact total Poetics cost. Clicks the registered Yes-button event and falls back to native SelectYesno callback 0 only after all checks pass. Currency Exchange Armor/Accessories radio tabs now dispatch their actual registered event type rather than requiring ButtonClick."
+    "TestingChangelog": "v0.0.40: Confirmation no longer treats a dispatched UI event as proof that Yes ran. After exact 16-value SelectYesno item ID/name/currency/price validation, it invokes native FireCallbackInt(0) and logs the boolean result. Automatic purchase confirmation/inventory phases continue even if the Currency Exchange shop addon closes after opening the prompt; reports separately if the prompt remains open or closes without an inventory increase. Handles WideString item names. Armor/Accessories radio tabs commit with AtkComponentRadioButton.SetActive()."
   }
 ]

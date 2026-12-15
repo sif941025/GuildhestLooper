@@ -8,7 +8,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 
 **Plugin collection:** [SIF Shifts website](https://sif941025.github.io/GuildhestLooper/) · [Poetics Factory source](https://github.com/sif941025/PoeticsFactory) · [Poetics Factory product page](https://sif941025.github.io/GuildhestLooper/poetics-factory/)
 
-**Latest stable version:** `v1.2.12` · **Testing channel:** no newer testing build; currently uses the stable release · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Latest stable version:** `v1.2.17` · **Testing channel:** `v1.2.17` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -16,7 +16,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 
 | Plugin | Purpose | Current channel |
 |---|---|---|
-| **Guildhest Looper** | Repeated Under the Armor guildhest runs | Stable `v1.2.12` |
+| **Guildhest Looper** | Repeated Under the Armor guildhest runs | Stable `v1.2.17` |
 | [**Poetics Factory**](https://github.com/sif941025/PoeticsFactory) | The Porta Decumana Poetics farming workflow | Testing `v0.0.14` |
 
 ## Features
@@ -67,7 +67,7 @@ Maintainers: run the **Build and publish Dalamud plugin** workflow from the repo
 
 ### Testing builds
 
-There is currently no newer testing build than the stable release. The testing entry in `pluginmaster.json` points to `v1.2.12`, so users who enable Dalamud testing builds receive the same current stable package. Historical testing work is documented in `CHANGELOG.md`.
+The testing entry currently points to `v1.2.17`, the same build as stable. Historical testing work is documented in `CHANGELOG.md`.
 
 ## Build from source
 
@@ -84,7 +84,7 @@ Open the plugin window with `/ghl`. Configure queue delay, VNAV Boss approach, c
 
 ## Version history
 
-See [CHANGELOG.md](CHANGELOG.md) and [v1.0.2 release notes](RELEASE_NOTES_v1.0.2.md).
+See [CHANGELOG.md](CHANGELOG.md), [v1.2.17 release notes](RELEASE_NOTES_v1.2.17.md), and [older release notes](RELEASE_NOTES_v1.0.2.md).
 
 ## License
 

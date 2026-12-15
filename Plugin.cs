@@ -127,6 +127,19 @@ public sealed class Plugin : IDalamudPlugin
             RequestConfigurationSave();
         }
 
+        if (configuration.Version < 9)
+        {
+            configuration.Language ??= "en";
+            configuration.Version = 9;
+            RequestConfigurationSave();
+        }
+
+        if (configuration.Language != "en" && configuration.Language != "zh-TW")
+        {
+            configuration.Language = "en";
+            RequestConfigurationSave();
+        }
+
         RestoreStatisticsBackup(configuration, pluginInterface, log);
         SaveStatisticsBackup(configuration, pluginInterface, log);
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
@@ -151,7 +164,7 @@ public sealed class Plugin : IDalamudPlugin
             configuration,
             RequestConfigurationSave,
             PersistStatistics);
-        mainWindow = new MainWindow(controller);
+        mainWindow = new MainWindow(controller, configuration, RequestConfigurationSave);
         windowSystem.AddWindow(mainWindow);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
@@ -295,8 +308,14 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
-    private void OnCommand(string command, string args) => mainWindow.IsOpen = !mainWindow.IsOpen;
-    private void OpenMainUi() => mainWindow.IsOpen = true;
+    private void OnCommand(string command, string args)
+    {
+        mainWindow.IsOpen = !mainWindow.IsOpen;
+    }
+    private void OpenMainUi()
+    {
+        mainWindow.IsOpen = true;
+    }
     private void OnDutyCompleted(IDutyStateEventArgs args) => controller.OnDutyCompleted();
     private void OnClientLogin() => controller.OnClientLogin();
     private void OnClientLogout(int type, int code) => controller.OnClientLogout(type, code);
@@ -1604,7 +1623,11 @@ internal sealed unsafe class NativeDutyExit
     }
 }
 
-internal sealed class MainWindow : Window
+
+
+
+
+internal sealed partial class MainWindow : Window
 {
     private static readonly Vector4 AccentColor = new(0.48f, 0.72f, 1.00f, 1f);
     private static readonly Vector4 GoodColor = new(0.35f, 0.86f, 0.52f, 1f);
@@ -1612,14 +1635,18 @@ internal sealed class MainWindow : Window
     private static readonly Vector4 MutedColor = new(0.62f, 0.66f, 0.73f, 1f);
 
     private readonly DutyLoopController controller;
+    private readonly PluginConfiguration configuration;
+    private readonly Action saveConfiguration;
     private List<string> preferredTargets;
     private string newPreferredTarget = string.Empty;
     private string entryMessage;
     private string completionMessage;
 
-    public MainWindow(DutyLoopController controller) : base("Guildhest Looper")
+    public MainWindow(DutyLoopController controller, PluginConfiguration configuration, Action saveConfiguration) : base("Guildhest Looper")
     {
         this.controller = controller;
+        this.configuration = configuration;
+        this.saveConfiguration = saveConfiguration;
         preferredTargets = controller.PreferredCommendationTargets.ToList();
         entryMessage = controller.EntryMessage;
         completionMessage = controller.CompletionMessage;
@@ -1627,7 +1654,15 @@ internal sealed class MainWindow : Window
         SizeCondition = ImGuiCond.FirstUseEver;
     }
 
+
+
     public override void Draw()
+    {
+        DrawLanguageSelector();
+        if (configuration.Language == "zh-TW") DrawTraditionalChinese(); else DrawEnglish();
+    }
+
+    private void DrawEnglish()
     {
         DrawHeader();
         DrawRuntimePanel();
@@ -1672,11 +1707,13 @@ internal sealed class MainWindow : Window
         ImGui.TextDisabled("Guildhest Looper  •  /ghl  •  Settings are saved automatically per Dalamud profile.");
     }
 
+
+
     private void DrawHeader()
     {
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
-        ImGui.TextDisabled("v1.2.12  |  STABLE");
+        ImGui.TextDisabled($"v{typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "?"}  |  TESTING");
         ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }
@@ -1950,9 +1987,359 @@ internal sealed class MainWindow : Window
     }
 }
 
+internal sealed partial class MainWindow
+{
+    private void DrawTraditionalChinese()
+    {
+        ZhDrawHeader();
+        ZhDrawRuntimePanel();
+        ZhDrawDependencyPanel();
+        if (ImGui.BeginTabBar("##GuildhestLooperTabs"))
+        {
+            if (ImGui.BeginTabItem("總覽")) { ZhDrawOverviewTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("自動化")) { ZhDrawAutomationTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("推薦隊員")) { ZhDrawCommendationTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("隊伍訊息")) { ZhDrawMessagesTab(); ImGui.EndTabItem(); }
+            if (ImGui.BeginTabItem("統計資料")) { ZhDrawStatisticsTab(); ImGui.EndTabItem(); }
+            ImGui.EndTabBar();
+        }
+        ImGui.Separator();
+        ImGui.TextDisabled("公會令循環器  •  /ghl  •  設定會自動儲存於目前的 Dalamud 設定檔。");
+    }
+
+    private void DrawLanguageSelector()
+    {
+        ImGui.SetNextItemWidth(180);
+        var languageIndex = configuration.Language == "zh-TW" ? 1 : 0;
+        if (ImGui.BeginCombo("語言 / Language", languageIndex == 0 ? "English" : "繁體中文"))
+        {
+            if (ImGui.Selectable("English", languageIndex == 0))
+            {
+                configuration.Language = "en";
+                saveConfiguration();
+                
+            }
+            if (ImGui.Selectable("繁體中文", languageIndex == 1))
+            {
+                configuration.Language = "zh-TW";
+                saveConfiguration();
+                
+            }
+            ImGui.EndCombo();
+        }
+        ImGui.Separator();
+    }
+
+    private void ZhDrawHeader()
+    {
+        ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
+        ImGui.SameLine();
+        ImGui.TextDisabled($"v{typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "?"}  |  測試版");
+        ImGui.Text("裝甲之下（Under the Armor）  ·  任務搜尋器自動化");
+        ImGui.Separator();
+    }
+
+    private void ZhDrawRuntimePanel()
+    {
+        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 104), true);
+        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor, controller.Enabled ? "循環執行中" : "循環已停止");
+        ImGui.SameLine();
+        if (ImGui.Button(controller.Enabled ? "停止循環" : "開始循環", new Vector2(150, 34)))
+            controller.SetEnabled(!controller.Enabled);
+        ImGui.TextWrapped(ZhTranslateStatus(controller.Status));
+        ImGui.EndChild();
+    }
+
+    private void ZhDrawDependencyPanel()
+    {
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("BOSSMOD — 職業循環 + AI");
+        ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor, controller.BossModReady ? "就緒" : "無法使用");
+        ImGui.TextWrapped(ZhTranslateStatus(controller.BossModStatus));
+        ImGui.EndChild();
+        ImGui.SameLine();
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("VNAVMESH 尋路");
+        ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
+            !controller.VnavBossApproachEnabled ? "選用／未啟用" : controller.VnavReady ? "就緒" : "無法使用");
+        ImGui.TextWrapped(ZhTranslateStatus(controller.VnavStatus));
+        ImGui.EndChild();
+        if (!string.IsNullOrWhiteSpace(controller.DependencyWarning))
+        {
+            ImGui.Spacing();
+            ImGui.TextColored(WarningColor, "相依插件提示");
+            ImGui.PushTextWrapPos();
+            ImGui.TextWrapped(ZhTranslateStatus(controller.DependencyWarning));
+            ImGui.PopTextWrapPos();
+            ImGui.TextDisabled(controller.DependenciesReady
+                ? "循環目前仍為停止狀態。請排除提示中的問題後再重新啟動。"
+                : "請安裝、啟用並載入原版 BossMod/VBM，並確認 VBM Default 與 VBM AI 預設存在。");
+        }
+    }
+
+    private static void ZhDrawSection(string title, string description)
+    {
+        ImGui.TextColored(AccentColor, title);
+        ImGui.TextDisabled(description);
+        ImGui.Separator();
+    }
+
+    private void ZhDrawOverviewTab()
+    {
+        ImGui.Spacing();
+        ZhDrawSection("目前狀態", "查看自動化狀態與下一輪排隊流程。");
+        ZhDrawInfoRow("任務", "裝甲之下（Under the Armor）");
+        ZhDrawInfoRow("排隊方式", "標準任務搜尋器");
+        ZhDrawInfoRow("重新排隊間隔", $"{controller.RequeueDelaySeconds} 秒");
+        ImGui.Spacing();
+        ZhDrawSection("相依插件狀態", "循環需要 BossMod VBM 職業循環與 AI 功能正常運作。");
+        ImGui.BulletText($"BossMod VBM：{ZhTranslateStatus(controller.BossModStatus)}");
+        ImGui.BulletText($"VNAV 尋路：{ZhTranslateStatus(controller.VnavStatus)}");
+        ImGui.TextColored(controller.DependenciesReady ? GoodColor : WarningColor,
+            controller.DependenciesReady ? "必要相依功能已就緒。" : "BossMod 或 VNAV 相依功能尚未就緒。");
+    }
+
+    private static void ZhDrawInfoRow(string label, string value)
+    {
+        ImGui.TextDisabled(label);
+        ImGui.SameLine(190);
+        ImGui.Text(value);
+    }
+
+    private void ZhDrawAutomationTab()
+    {
+        ImGui.Spacing();
+        ZhDrawSection("任務循環", "設定插件如何接受、進入並重複進行任務。");
+        var enabled = controller.AutoAcceptDutyPop;
+        if (ImGui.Checkbox("自動接受任務搜尋器的進本確認", ref enabled)) controller.AutoAcceptDutyPop = enabled;
+        ImGui.Spacing();
+        var requeueDelay = controller.RequeueDelaySeconds;
+        ImGui.SetNextItemWidth(180);
+        if (ImGui.InputInt("離開任務後重新排隊間隔（秒）", ref requeueDelay)) controller.RequeueDelaySeconds = requeueDelay;
+        ImGui.TextDisabled("預設：1 秒。最短：1 秒。最長：120 秒。");
+        ImGui.Spacing();
+        ZhDrawSection("VNAV Boss 尋路", "使用導航網格接近 Boss，抵達攻擊距離後將戰鬥移動控制權交還給 BossMod AI。");
+        var vnavApproach = controller.VnavBossApproachEnabled;
+        if (ImGui.Checkbox("進入任務後使用 VNAV 自動接近 Boss", ref vnavApproach)) controller.VnavBossApproachEnabled = vnavApproach;
+        ImGui.TextDisabled("會停在 Boss 與玩家碰撞判定範圍之外；不使用遊戲內建的向前自動奔跑。");
+        ImGui.Spacing();
+        ZhDrawSection("自動離開任務", "偵測到任務完成畫面後，可選擇延遲自動離開。");
+        var autoLeave = controller.AutoLeaveAfterDuty;
+        if (ImGui.Checkbox("任務完成後自動離開", ref autoLeave)) controller.AutoLeaveAfterDuty = autoLeave;
+        var exitDelay = controller.ExitDelaySeconds;
+        ImGui.SetNextItemWidth(180);
+        if (ImGui.InputInt("離開延遲（秒）", ref exitDelay)) controller.ExitDelaySeconds = exitDelay;
+        ImGui.TextDisabled("倒數會在偵測到任務完成時開始。");
+    }
+
+    private void ZhDrawCommendationTab()
+    {
+        ImGui.Spacing();
+        ZhDrawSection("自動推薦隊員", "指定優先推薦的隊員，或讓插件依職能自動選擇符合條件的玩家。");
+        var autoCommendation = controller.AutoCommendationEnabled;
+        if (ImGui.Checkbox("自動推薦一名隊伍成員", ref autoCommendation)) controller.AutoCommendationEnabled = autoCommendation;
+        ImGui.Spacing();
+        ImGui.Text("推薦優先清單（由上而下）");
+        ImGui.TextDisabled("清單中第一位符合條件的玩家會收到推薦。");
+        for (var i = 0; i < preferredTargets.Count; i++)
+        {
+            ImGui.PushID(i);
+            var target = preferredTargets[i];
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.InputText($"##PriorityTarget{i}", ref target, 128))
+            {
+                preferredTargets[i] = target;
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+            if (ImGui.SmallButton("上移") && i > 0)
+            {
+                (preferredTargets[i - 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i - 1]);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+            ImGui.SameLine();
+            if (ImGui.SmallButton("下移") && i < preferredTargets.Count - 1)
+            {
+                (preferredTargets[i + 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i + 1]);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+            ImGui.SameLine();
+            if (ImGui.SmallButton("移除"))
+            {
+                preferredTargets.RemoveAt(i);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+                ImGui.PopID();
+                break;
+            }
+            ImGui.PopID();
+        }
+        ImGui.SetNextItemWidth(-110);
+        ImGui.InputText("##NewPriorityTarget", ref newPreferredTarget, 128);
+        ImGui.SameLine();
+        if (ImGui.Button("新增玩家") && !string.IsNullOrWhiteSpace(newPreferredTarget) && preferredTargets.Count < 7)
+        {
+            if (!preferredTargets.Contains(newPreferredTarget.Trim(), StringComparer.OrdinalIgnoreCase)) preferredTargets.Add(newPreferredTarget.Trim());
+            newPreferredTarget = string.Empty;
+            controller.SetPreferredCommendationTargets(preferredTargets);
+        }
+        ImGui.Spacing();
+        ImGui.TextWrapped("可輸入角色名稱或 Content ID。若清單中沒有人符合推薦條件，將使用職能備援規則：輸出職優先推薦輸出職、坦克優先推薦治療職、治療職優先推薦坦克。若沒有符合職能的玩家，則改選其他符合條件的隊員。");
+        ImGui.Spacing();
+        ImGui.TextColored(AccentColor, "目前推薦狀態");
+        ImGui.TextWrapped(ZhTranslateStatus(controller.CommendationStatus));
+    }
+
+    private void ZhDrawMessagesTab()
+    {
+        ImGui.Spacing();
+        ZhDrawSection("隊伍頻道訊息", "可選擇在每次進入或完成任務時，向隊伍頻道（/p）傳送一次訊息。");
+        var entryEnabled = controller.EntryMessageEnabled;
+        if (ImGui.Checkbox("進入任務時傳送問候訊息", ref entryEnabled)) controller.EntryMessageEnabled = entryEnabled;
+        ImGui.Text("進本訊息");
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.InputText("##EntryMessage", ref entryMessage, 256)) controller.EntryMessage = entryMessage;
+        ImGui.Spacing();
+        var completionEnabled = controller.CompletionMessageEnabled;
+        if (ImGui.Checkbox("任務完成時傳送感謝訊息", ref completionEnabled)) controller.CompletionMessageEnabled = completionEnabled;
+        ImGui.Text("完成訊息");
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.InputText("##CompletionMessage", ref completionMessage, 256)) controller.CompletionMessage = completionMessage;
+        ImGui.Spacing();
+        ImGui.Text("訊息範本");
+        if (ImGui.Button("套用英文範本"))
+        {
+            entryMessage = "Hello! Thanks in advance!";
+            completionMessage = "Thanks for the run! Good game, everyone!";
+            controller.EntryMessage = entryMessage;
+            controller.CompletionMessage = completionMessage;
+        }
+        ImGui.SameLine();
+        if (ImGui.Button("套用日文範本"))
+        {
+            entryMessage = "よろしくお願いします！";
+            completionMessage = "ありがとうございました！お疲れ様でした！";
+            controller.EntryMessage = entryMessage;
+            controller.CompletionMessage = completionMessage;
+        }
+        ImGui.TextDisabled("選擇範本後會填入兩個欄位，你仍可自由修改訊息內容。");
+    }
+
+    private void ZhDrawStatisticsTab()
+    {
+        ImGui.Spacing();
+        ZhDrawSection("角色統計資料", "統計數據會依照不同角色分開保存。");
+        ImGui.BeginChild("##CompletedRunsCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("已完成任務場數");
+        ImGui.TextColored(AccentColor, controller.CompletedRuns.ToString(CultureInfo.InvariantCulture));
+        ImGui.EndChild();
+        ImGui.BeginChild("##CommendationsCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("由本插件期間取得的最優隊員推薦數");
+        ImGui.TextColored(AccentColor, controller.TotalCommendations.ToString(CultureInfo.InvariantCulture));
+        ImGui.EndChild();
+        ImGui.BeginChild("##AverageCommendationsCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("每場平均取得推薦數");
+        ImGui.TextColored(AccentColor, controller.AverageCommendationsReceivedPerDuty.ToString("F2", CultureInfo.InvariantCulture));
+        ImGui.TextDisabled($"{controller.TotalCommendations} 次推薦 ÷ {controller.CompletedRuns} 場已完成任務");
+        ImGui.EndChild();
+        ImGui.Spacing();
+        if (ImGui.Button("重設目前角色統計資料")) ImGui.OpenPopup("確認重設統計資料");
+        if (ImGui.BeginPopupModal("確認重設統計資料", ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            ImGui.TextWrapped("確定要重設此角色的已完成任務場數與推薦數嗎？此操作無法復原。");
+            ImGui.Spacing();
+            if (ImGui.Button("確認重設", new Vector2(130, 0)))
+            {
+                controller.ResetCurrentCharacterStatistics();
+                ImGui.CloseCurrentPopup();
+            }
+            ImGui.SameLine();
+            if (ImGui.Button("取消", new Vector2(100, 0))) ImGui.CloseCurrentPopup();
+            ImGui.EndPopup();
+        }
+    }
+
+    private static string ZhTranslateStatus(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return value;
+        var exact = value switch
+        {
+            "Stopped" => "已停止",
+            "Ready to queue" => "已就緒，等待排隊",
+            "Loading area..." => "正在載入區域……",
+            "Duty in progress" => "任務進行中",
+            "Already in a duty; VNAV will approach the Boss" => "已在任務中；VNAV 將自動接近 Boss",
+            "Auto-commendation is ready" => "自動推薦功能已就緒",
+            "Could not locate game commendation functions; auto-commendation disabled" => "找不到遊戲內推薦功能；已停用自動推薦",
+            "Waiting for duty results" => "等待任務結算",
+            "Auto-commendation is disabled in PvP" => "PvP 狀態下不支援自動推薦",
+            "Commendation functions are unavailable; skipping" => "推薦功能目前無法使用，略過本次推薦",
+            "Waiting for eligible commendation candidates" => "等待符合條件的推薦對象",
+            "No eligible party members found" => "找不到符合條件的隊伍成員",
+            "Could not find an eligible player" => "找不到符合條件的玩家",
+            "Leave-duty command sent" => "已送出離開任務指令",
+            "The game rejected the leave command; retrying in 2s" => "遊戲拒絕離開任務指令，將於 2 秒後重試",
+            "Commence button clicked" => "已點擊開始任務",
+            "VNAV is stopping the previous route before switching Boss targets" => "VNAV 正在停止上一條路線，準備切換 Boss 目標",
+            "VNAV waiting for local player data" => "VNAV 正在等待玩家資料載入",
+            "VNAV is stopping at the Boss approach range" => "VNAV 正在 Boss 接近距離外停止",
+            "At Boss approach range — BossMod AI controls combat movement" => "已抵達 Boss 接近距離；戰鬥移動交由 BossMod AI 控制",
+            "VNAV is preparing the Boss route..." => "VNAV 正在準備前往 Boss 的路線……",
+            "VNAV is busy with another route; waiting before approaching the Boss" => "VNAV 正在執行其他路線，等待完成後再接近 Boss",
+            "Waiting for VNAV navmesh to load for this duty" => "等待此任務的 VNAV 導航網格載入",
+            "Checking..." => "檢查中……",
+            "Not loaded / preset IPC unavailable" => "未載入／預設 IPC 無法使用",
+            "Detected, but active-preset IPC is unavailable" => "已偵測到 BossMod，但無法使用預設 IPC",
+            "Detected, but VBM Default preset is missing" => "已偵測到 BossMod，但找不到 VBM Default 預設",
+            "Detected, but VBM AI preset is missing" => "已偵測到 BossMod，但找不到 VBM AI 預設",
+            "Failed to activate VBM presets" => "啟用 VBM 預設失敗",
+            "Preset activation could not be verified" => "無法確認 VBM 預設是否成功啟用",
+            "AI configuration IPC unavailable" => "BossMod AI 設定 IPC 無法使用",
+            "Could not force global AI on" => "無法強制啟用 BossMod 全域 AI",
+            "AI auto-target control unavailable" => "BossMod AI 自動選取目標控制項無法使用",
+            "Preset activation unavailable" => "無法使用預設啟用功能",
+            "Not responding" => "沒有回應",
+            "Failed to activate default preset" => "啟用預設循環失敗",
+            "Loaded — navmesh ready" => "已載入 — 導航網格就緒",
+            "Loaded — waiting for duty navmesh" => "已載入 — 等待任務導航網格",
+            "IPC error checking navmesh readiness" => "檢查導航網格狀態時發生 IPC 錯誤",
+            "vnavmesh is not loaded or its movement IPC is unavailable" => "vnavmesh 尚未載入，或移動 IPC 無法使用",
+            "vnavmesh navmesh is still loading for this duty." => "此任務的 vnavmesh 導航網格仍在載入。",
+            "vnavmesh is already executing another route." => "vnavmesh 正在執行其他路線。",
+            "vnavmesh rejected the pathfinding request." => "vnavmesh 拒絕了尋路請求。",
+            "Pathfinding and moving to Boss" => "正在尋路並前往 Boss",
+            "VNAV approach stopped" => "VNAV 接近流程已停止",
+            _ => value
+        };
+        if (exact != value) return exact;
+        if (value.StartsWith("Enabled — waiting for character login", StringComparison.Ordinal)) return "已啟用，等待角色登入";
+        if (value.StartsWith("Cannot start: vnavmesh", StringComparison.Ordinal)) return "無法啟動：尚未載入 vnavmesh";
+        if (value.StartsWith("Cannot start: required combat plugins", StringComparison.Ordinal)) return "無法啟動：必要戰鬥插件未就緒或無法啟用";
+        if (value.StartsWith("Logged out / disconnected", StringComparison.Ordinal)) return "角色已登出／斷線，等待同一角色重新連線";
+        if (value.StartsWith("Reconnected —", StringComparison.Ordinal)) return "已重新連線：" + value["Reconnected —".Length..].Trim();
+        if (value.StartsWith("Stopped:", StringComparison.Ordinal)) return "已停止：" + value["Stopped:".Length..].Trim();
+        if (value.StartsWith("Stopped —", StringComparison.Ordinal)) return "已停止：" + value["Stopped —".Length..].Trim();
+        if (value.StartsWith("Re-queueing in ", StringComparison.Ordinal)) return "將於 " + value["Re-queueing in ".Length..].Replace("s", " 秒後重新排隊");
+        if (value.StartsWith("Duty completed. Re-queueing in ", StringComparison.Ordinal)) return "任務完成，將於 " + value["Duty completed. Re-queueing in ".Length..].Replace("s", " 秒後重新排隊");
+        if (value.StartsWith("Duty matched;", StringComparison.Ordinal)) return value.Contains("waiting to accept", StringComparison.Ordinal) ? "已配對到任務，等待自動接受" : "已配對到任務，請手動接受";
+        if (value.StartsWith("Accepted;", StringComparison.Ordinal)) return "已接受任務，等待進入副本";
+        if (value == "In queue...") return "排隊中……";
+        if (value.StartsWith("Queue request sent", StringComparison.Ordinal)) return "已送出排隊請求，等待遊戲回應……";
+        if (value.StartsWith("VNAV pathfinding to Boss", StringComparison.Ordinal)) return value.Replace("VNAV pathfinding to Boss", "VNAV 正在尋路接近 Boss");
+        if (value.StartsWith("VNAV navigating to Boss", StringComparison.Ordinal)) return value.Replace("VNAV navigating to Boss", "VNAV 正在前往 Boss");
+        if (value.StartsWith("Commendation given to: ", StringComparison.Ordinal)) return "已推薦隊員：" + value["Commendation given to: ".Length..];
+        if (value.StartsWith("Available —", StringComparison.Ordinal)) return "可用 —" + value["Available —".Length..];
+        if (value.StartsWith("Loaded —", StringComparison.Ordinal)) return "已載入 —" + value["Loaded —".Length..];
+        if (value == "READY") return "就緒";
+        if (value == "UNAVAILABLE") return "無法使用";
+        return value;
+    }
+}
+
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 8;
+    public int Version { get; set; } = 9;
+    public string Language { get; set; } = "en";
     // Legacy fields retained for backwards-compatible profile deserialization; native Auto-run is no longer used.
     public bool AutoRunAfterTenSeconds { get; set; } = false;
     public int AutoRunDelaySeconds { get; set; } = 10;

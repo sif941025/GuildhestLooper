@@ -29,25 +29,25 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics gear planner and multi-vendor exchange with native button-event replay, fully-loaded UI checks, bounded safe confirmation retries, exact Poetics deduction and inventory delivery verification, and same-vendor purchase continuation.",
-    "Changelog": "v0.0.44: Simplified the purchase core to one production workflow. Removed Developer Tools, Developer Mode, one-item/live-offer tests and the unfinished Commands tab. Native tab/Yes clicks now replay the event registered on the actual button after the addon is fully loaded. Yes can be retried at most three times only while the prompt remains open and neither currency nor inventory has changed. A purchase is counted only when both the expected Poetics deduction and inventory increase are verified.",
+    "Punchline": "Poetics gear exchange with safer NPC and shop automation.",
+    "Description": "All five built-in vendor tiers, strict item-level gear matching, automatic Currency Exchange page switching, native confirmation and exact currency/inventory verification. v0.0.45 moves game automation and native addon interactions to IFramework.Update; UiBuilder.Draw is reserved for plugin window rendering.",
+    "Changelog": "v0.0.45: Runtime execution-context fix. Inventory/shop polling, vendor navigation, page switching, purchase confirmation and verification now run on IFramework.Update; UiBuilder.Draw only renders the plugin window. Targets the v0.0.44 crash while switching Currency Exchange to Accessories. Compilation and packaging passed; live in-game crash verification remains pending.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.44.0",
-    "TestingAssemblyVersion": "0.0.44.0",
+    "AssemblyVersion": "0.0.45.0",
+    "TestingAssemblyVersion": "0.0.45.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.44/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.44/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.44/poetics-factory-latest.zip",
-    "LastUpdate": 1797337160,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.45/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.45/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.45/poetics-factory-latest.zip",
+    "LastUpdate": 1797338360,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.44: Simplified the purchase core to one production workflow. Removed Developer Tools, Developer Mode, one-item/live-offer tests and the unfinished Commands tab. Native tab/Yes clicks now replay the event registered on the actual button after the addon is fully loaded. Yes can be retried at most three times only while the prompt remains open and neither currency nor inventory has changed. A purchase is counted only when both the expected Poetics deduction and inventory increase are verified."
+    "TestingChangelog": "v0.0.45: Runtime execution-context fix. Inventory/shop polling, vendor navigation, page switching, purchase confirmation and verification now run on IFramework.Update; UiBuilder.Draw only renders the plugin window. Targets the v0.0.44 crash while switching Currency Exchange to Accessories. Compilation and packaging passed; live in-game crash verification remains pending."
   }
 ]

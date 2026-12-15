@@ -24,8 +24,8 @@ button{font:inherit}
 .section-title h2{margin:8px 0 0;font-size:25px;line-height:1.3;font-weight:620;letter-spacing:-.035em}
 .section-count{font:9px var(--mono);letter-spacing:.1em;color:#8a9693;padding-bottom:4px}
 .section-description{max-width:390px;color:var(--muted);font-size:12px;line-height:1.8;margin:0}
-.plugin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.plugin-card{display:flex;flex-direction:column;min-height:445px;padding:25px;border:1px solid var(--line);background:var(--surface)}
+.plugin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plugin-card{display:flex;flex-direction:column;min-height:470px;padding:22px;border:1px solid var(--line);background:var(--surface)}
 .plugin-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
 .plugin-icon{width:56px;height:56px;object-fit:contain;border:1px solid var(--line);background:#f8f8f5;border-radius:7px}
 .plugin-monogram,.detail-monogram{display:grid;place-items:center;background:#e8eeeb;color:var(--accent);font-size:18px;font-weight:700;letter-spacing:-.08em}
@@ -34,7 +34,7 @@ button{font:inherit}
 .plugin-status.testing{color:#82633b;border-color:#e5d6ba;background:#faf7ef}
 .status-dot{width:6px;height:6px;background:currentColor;border-radius:50%}
 .plugin-version,.version-label{font:9px var(--mono);letter-spacing:.1em;color:#7d8987}
-.plugin-card h3{margin:7px 0 10px;font-size:22px;line-height:1.3;letter-spacing:-.035em;font-weight:650}
+.plugin-card h3{margin:7px 0 10px;font-size:21px;line-height:1.3;letter-spacing:-.035em;font-weight:650}
 .plugin-summary{max-width:440px;margin:0;color:var(--muted);font-size:12px;line-height:1.85}
 .plugin-summary strong{color:var(--ink);font-weight:650}
 .feature-list{display:grid;gap:8px;padding:0;margin:22px 0 20px;list-style:none}
@@ -148,3 +148,57 @@ button{font:inherit}
   .detail-actions .button{flex:1 1 auto}
 }
 @media(prefers-reduced-motion:reduce){.plugin-card,.detail-feature,.detail-note,.repository-box>code,.button{transition:none}}
+
+/* Readability pass: increase small UI copy and preserve a comfortable mobile scale. */
+body{font-size:16px}
+.nav-links a,.language-button{font-size:12px}
+.eyebrow{font-size:11px}
+.intro-text{font-size:16px}
+.intro-meta{font-size:10px}
+.section-title h2{font-size:27px}
+.section-count{font-size:10px}
+.plugin-version,.version-label{font-size:10px}
+.plugin-status{font-size:10px}
+.plugin-summary{font-size:14px;line-height:1.8}
+.feature-list{gap:9px}
+.feature-list li{font-size:13px;line-height:1.65}
+.command-label{font-size:9px}
+.plugin-command code{font-size:14px}
+.button{font-size:12px;min-height:42px}
+.plain-link{font-size:12px}
+.repository-label{font-size:10px}
+.repository-box>code{font-size:11px}
+.copy-status,.table-note{font-size:11px}
+.dependency-row{font-size:12px}
+.dependency-row strong{font-size:12px}
+.about-copy p{font-size:14px;line-height:1.85}
+.about-links a{font-size:13px}
+.footer{font-size:9px}
+.detail-title-row h1{font-size:clamp(30px,4vw,42px)}
+.detail-summary{font-size:15px}
+.detail-section h2{font-size:26px}
+.detail-feature h3{font-size:14px}
+.detail-feature p{font-size:13px;line-height:1.8}
+.detail-note strong{font-size:13px}
+.detail-note p{font-size:13px;line-height:1.8}
+.command-panel p{font-size:13px}
+@media(max-width:900px){.plugin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .plugin-grid{grid-template-columns:1fr}
+  .plugin-card{min-height:0;padding:22px}
+  .nav-links a{font-size:11px}
+  .intro-text{font-size:15px}
+  .feature-list li{font-size:13px}
+  .detail-summary{font-size:14px}
+}
+@media(max-width:480px){
+  .nav-links a{font-size:10px}
+  .intro h1{font-size:40px}
+  .intro-text{font-size:15px}
+  .section-title h2{font-size:24px}
+  .plugin-card h3{font-size:22px}
+  .plugin-summary{font-size:14px}
+  .feature-list li{font-size:13px}
+  .detail-title-row h1{font-size:27px}
+  .detail-feature p,.detail-note p{font-size:13px}
+}

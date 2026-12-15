@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Accessible Developer Tools with manual testing for any live Poetics equipment offer.",
-    "Description": "Poetics-only gear planner and automatic exchange for Ironworks, Shire, Scaevan, Cryptlurker and Credendum. Safe front-side vendor approach. Developer Tools are always accessible; manual live-offer testing supports any equipment currently listed by built-in Poetics vendors, including accessories outside the curated planner list. Native purchase confirmation remains manual. Normal automatic purchases stay limited to supported Poetics gear.",
-    "Changelog": "v0.0.29: Developer Tools can now always be opened from the Exchange tab, and Developer Mode can be enabled directly inside the Developer Tools window. Manual live-offer tests allow any equipment currently visible in a built-in Poetics vendor's exchange page, including accessories not yet in the curated planner list. Test purchases remain restricted to equipment in the built-in Poetics vendors and open the game's native confirmation for manual review. Normal search and automatic purchasing remain limited to the curated supported Poetics gear series. Retains v0.0.28 safe front-side vendor approach.",
+    "Punchline": "Reads Poetics Currency Exchange offers and enables manual live equipment tests.",
+    "Description": "Poetics gear planner and exchange automation. Supports both Currency Exchange and InclusionShop shop windows; manual live-offer tests support equipment on the currently selected Weapons, Armor or Accessories tab. Automatic Currency Exchange tab switching is not yet implemented.",
+    "Changelog": "v0.0.30 fixes the shop-window mismatch exposed by Auriana: Poetics vendors use the separate ShopExchangeCurrency addon (Currency Exchange), not InclusionShop. The plugin now reads live Currency Exchange item IDs, costs, row indexes and Poetics balance, and sends the correct native purchase callback. Manual test tools can now list and request one-unit tests from live equipment offers on the currently selected Weapons/Armor/Accessories tab. If the selected item is on another tab, select that tab in-game and scan again. InclusionShop support remains intact; automatic Currency Exchange tab switching is not yet implemented.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.29.0",
-    "TestingAssemblyVersion": "0.0.29.0",
+    "AssemblyVersion": "0.0.30.0",
+    "TestingAssemblyVersion": "0.0.30.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.29/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.29/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.29/poetics-factory-latest.zip",
-    "LastUpdate": 1797318816,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.30/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.30/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.30/poetics-factory-latest.zip",
+    "LastUpdate": 1797319450,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.29: Developer Tools can now always be opened from the Exchange tab, and Developer Mode can be enabled directly inside the Developer Tools window. Manual live-offer tests allow any equipment currently visible in a built-in Poetics vendor's exchange page, including accessories not yet in the curated planner list. Test purchases remain restricted to equipment in the built-in Poetics vendors and open the game's native confirmation for manual review. Normal search and automatic purchasing remain limited to the curated supported Poetics gear series. Retains v0.0.28 safe front-side vendor approach."
+    "TestingChangelog": "v0.0.30 fixes the shop-window mismatch exposed by Auriana: Poetics vendors use the separate ShopExchangeCurrency addon (Currency Exchange), not InclusionShop. The plugin now reads live Currency Exchange item IDs, costs, row indexes and Poetics balance, and sends the correct native purchase callback. Manual test tools can now list and request one-unit tests from live equipment offers on the currently selected Weapons/Armor/Accessories tab. If the selected item is on another tab, select that tab in-game and scan again. InclusionShop support remains intact; automatic Currency Exchange tab switching is not yet implemented."
   }
 ]

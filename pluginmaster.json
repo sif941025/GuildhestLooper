@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "All-five-level Poetics gear purchasing with automatic confirmation and shop-page switching.",
-    "Description": "Poetics-only equipment planning and exchange for Ironworks, Shire, Scaevan, Cryptlurker and Credendum. Automatically travels to Auriana, Hismena, Enna, Aymark or Cihanti; selects the correct DoW/DoM menu and Currency Exchange Weapons, Armor or Accessories page; clicks the native Exchange confirmation; and verifies inventory changes. Developer one-item tests also confirm and verify automatically.",
-    "Changelog": "v0.0.31: Developer Tools test purchases now click the actual native Exchange button once and verify that the requested item quantity appears in inventory. The Currency Exchange Weapons, Armor and Accessories tabs are selected automatically using the game's registered tab events; normal purchase queues run in Weapons -> Armor -> Accessories order. All five built-in Poetics vendor profiles use one shared initial-item selection path, and NPC dialogue routing selects the DoW or DoM exchange from the selected gear's job-category data. Verified each of the five NPC Base IDs and corresponding level-specific Poetics SpecialShop data links. Normal purchases continue to use native confirmation and inventory verification.",
+    "Punchline": "All five Poetics vendor levels with exact item-level routing and automatic purchase confirmation.",
+    "Description": "Poetics-only equipment planner and exchange for Ironworks (Lv.50), Shire (Lv.60), Scaevan (Lv.70), Cryptlurker (Lv.80) and Credendum (Lv.90). Automatically travels to the built-in vendor, selects the exact DoW/DoM or Weapons menu matching the item's item level, switches Currency Exchange Weapons/Armor/Accessories pages, clicks the native Exchange confirmation, and verifies inventory changes. Developer one-item tests also confirm and verify automatically.",
+    "Changelog": "v0.0.32: Developer Tools one-item tests now click the actual native Exchange button and verify the requested inventory increase. Currency Exchange Weapons, Armor and Accessories tabs are selected automatically (Weapons -> Armor -> Accessories). All five built-in vendor NPCs share the same purchase flow. Vendor dialogue routing matches both gear role and exact item level so older shops are not selected by mistake: Shire 270, Scaevan 400, Cryptlurker 530, Credendum 660. The level 50 Ironworks route retains its single DoW/DoM menu behavior. Normal purchases automatically confirm and verify inventory.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.31.0",
-    "TestingAssemblyVersion": "0.0.31.0",
+    "AssemblyVersion": "0.0.32.0",
+    "TestingAssemblyVersion": "0.0.32.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.31/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.31/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.31/poetics-factory-latest.zip",
-    "LastUpdate": 1797321003,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.32/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.32/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.32/poetics-factory-latest.zip",
+    "LastUpdate": 1797321437,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.31: Developer Tools test purchases now click the actual native Exchange button once and verify that the requested item quantity appears in inventory. The Currency Exchange Weapons, Armor and Accessories tabs are selected automatically using the game's registered tab events; normal purchase queues run in Weapons -> Armor -> Accessories order. All five built-in Poetics vendor profiles use one shared initial-item selection path, and NPC dialogue routing selects the DoW or DoM exchange from the selected gear's job-category data. Verified each of the five NPC Base IDs and corresponding level-specific Poetics SpecialShop data links. Normal purchases continue to use native confirmation and inventory verification."
+    "TestingChangelog": "v0.0.32: Developer Tools one-item tests now click the actual native Exchange button and verify the requested inventory increase. Currency Exchange Weapons, Armor and Accessories tabs are selected automatically (Weapons -> Armor -> Accessories). All five built-in vendor NPCs share the same purchase flow. Vendor dialogue routing matches both gear role and exact item level so older shops are not selected by mistake: Shire 270, Scaevan 400, Cryptlurker 530, Credendum 660. The level 50 Ironworks route retains its single DoW/DoM menu behavior. Normal purchases automatically confirm and verify inventory."
   }
 ]

@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics-only equipment planner and exchange for Ironworks (Lv.50), Shire (Lv.60), Scaevan (Lv.70), Cryptlurker (Lv.80) and Credendum (Lv.90). Built-in NPC profiles and travel locations. The vendor dialogue must match the item's exact job/weapon route and item level; ambiguous or legacy routes are rejected. Normal purchases and Developer Mode one-item tests click the native Exchange confirmation once and verify the inventory increase.",
-    "Changelog": "v0.0.34: Fixed vendor interaction/open-shop path when a level profile has no enabled purchase item by using a representative Poetics item only to choose its menu route (never added or purchased). Chooses the nearest targetable NPC, ignores target-mode restrictions, bypasses LOS after range validation, and retries interaction up to four attempts. Strict exact item-level menu routing remains.",
+    "Description": "Poetics-only gear planner with threshold-triggered multi-vendor exchange for checked items, automatic Currency Exchange page switching, native Exchange confirmation and inventory verification. Developer Mode supports an immediate cross-vendor test of checked gear.",
+    "Changelog": "v0.0.35: Added threshold-triggered multi-vendor exchange for every checked, missing Poetics item after the current duty exits. Visits the required Lv.50–90 vendors, switches Weapons / Armor / Accessories and InclusionShop pages, confirms purchases and verifies inventory. Gear-tab Developer Mode can immediately test all checked gear across vendors without waiting for the threshold. Respects the Poetics reserve; farming remains stopped after exchange completion.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.34.0",
-    "TestingAssemblyVersion": "0.0.34.0",
+    "AssemblyVersion": "0.0.35.0",
+    "TestingAssemblyVersion": "0.0.35.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.34/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.34/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.34/poetics-factory-latest.zip",
-    "LastUpdate": 1797323528,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.35/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.35/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.35/poetics-factory-latest.zip",
+    "LastUpdate": 1797324868,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.34: Fixed vendor interaction/open-shop path when a level profile has no enabled purchase item by using a representative Poetics item only to choose its menu route (never added or purchased). Chooses the nearest targetable NPC, ignores target-mode restrictions, bypasses LOS after range validation, and retries interaction up to four attempts. Strict exact item-level menu routing remains."
+    "TestingChangelog": "v0.0.35: Added threshold-triggered multi-vendor exchange for every checked, missing Poetics item after the current duty exits. Visits the required Lv.50–90 vendors, switches Weapons / Armor / Accessories and InclusionShop pages, confirms purchases and verifies inventory. Gear-tab Developer Mode can immediately test all checked gear across vendors without waiting for the threshold. Respects the Poetics reserve; farming remains stopped after exchange completion."
   }
 ]

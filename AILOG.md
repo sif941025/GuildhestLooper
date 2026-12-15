@@ -25,3 +25,16 @@
 1. Confirm GitHub Actions build succeeds and `testing-v1.2.18` release contains `latest.zip`.
 2. User installs/updates through the testing repository and checks the English and Traditional Chinese layouts at their normal Dalamud window size.
 3. If the top cards still clip, revisit minimum window size and dynamic child heights before stable release.
+
+
+## 2026-12-15 — v1.2.19 dependency text clipping fix
+
+- User reported that BossMod/VNAV dependency card text was vertically clipped in the live Dalamud UI.
+- Root cause: dependency child windows were fixed at 104px and explicitly disabled scrollbars, so wrapped status strings could be clipped at the bottom.
+- Increased both dependency card heights to 152px, restored normal child scrolling, and added spacing before the tab bar in both English and Traditional Chinese renderers.
+- Bumped testing version to 1.2.19 and updated testing manifest plus main pluginmaster testing pointer.
+- Source commit: `264cdb842a9dbd82c918fadd7d9543b105aaa7c9`
+- Project version commit: `4b3b5f95fccf903ae2bac4bbc7a6d93f2e3a249b`
+- Manifest commit: `5095e373910ec06d8e41f2924d109cb316f868e7`
+- Pluginmaster pointer commit: `f652e93861a983b32831ed8008ea7e6590e7cc65`
+- Verify the testing build and in-game rendering before promoting to stable.

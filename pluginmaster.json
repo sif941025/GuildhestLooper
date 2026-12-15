@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics gear planner and multi-vendor exchange with complete native AtkEvent ButtonClick dispatch, diagnostic event-chain logging, target-independent purchase confirmation, same-vendor continuation and inventory verification.",
-    "Changelog": "v0.0.42: Fixes the actual synthetic mouse-click payload. Native ButtonClick now passes the complete original AtkEvent to the owning addon's ReceiveEvent without clearing NextEvent, StateFlags or ReturnFlags. Adds diagnostics for every event registered on the target button, including type, addon-listener match, global flag, parameter, selected node and event flags. Applied to Currency Exchange tabs and SelectYesno Yes. Retains v0.0.41 fixes for target-independent confirmation and reopening the same vendor between queued purchases.",
+    "Description": "Poetics gear planner and multi-vendor exchange with native AtkEvent ButtonClick dispatch, exact live Item ID page-readiness detection, diagnostic event-chain logging, target-independent purchase confirmation, same-vendor continuation and inventory verification.",
+    "Changelog": "v0.0.43: Fixes a Currency Exchange page-readiness deadlock. The freshly refreshed live offer list now takes precedence over the radio IsSelected flag: when the exact target Item ID is present, the shop is marked ready and the shared purchase engine can start. Retains v0.0.42's complete native AtkEvent ButtonClick payload for Currency Exchange tabs and SelectYesno Yes, plus event-chain diagnostics.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.42.0",
-    "TestingAssemblyVersion": "0.0.42.0",
+    "AssemblyVersion": "0.0.43.0",
+    "TestingAssemblyVersion": "0.0.43.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.42/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.42/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.42/poetics-factory-latest.zip",
-    "LastUpdate": 1797333166,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.43/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.43/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.43/poetics-factory-latest.zip",
+    "LastUpdate": 1797334862,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.42: Fixes the actual synthetic mouse-click payload. Native ButtonClick now passes the complete original AtkEvent to the owning addon's ReceiveEvent without clearing NextEvent, StateFlags or ReturnFlags. Adds diagnostics for every event registered on the target button, including type, addon-listener match, global flag, parameter, selected node and event flags. Applied to Currency Exchange tabs and SelectYesno Yes. Retains v0.0.41 fixes for target-independent confirmation and reopening the same vendor between queued purchases."
+    "TestingChangelog": "v0.0.43: Fixes a Currency Exchange page-readiness deadlock. The freshly refreshed live offer list now takes precedence over the radio IsSelected flag: when the exact target Item ID is present, the shop is marked ready and the shared purchase engine can start. Retains v0.0.42's complete native AtkEvent ButtonClick payload for Currency Exchange tabs and SelectYesno Yes, plus event-chain diagnostics."
   }
 ]

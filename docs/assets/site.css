@@ -202,3 +202,72 @@ body{font-size:16px}
   .detail-title-row h1{font-size:27px}
   .detail-feature p,.detail-note p{font-size:13px}
 }
+
+/* Featured Windows application, visually separated from Dalamud plugins. */
+.launcher-feature{
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);
+  gap:0;
+  margin-top:42px;
+  border:1px solid #cbd5d1;
+  background:#fff;
+  box-shadow:0 14px 38px rgba(35,42,45,.055);
+}
+.launcher-feature-copy{padding:clamp(28px,4vw,54px);display:flex;flex-direction:column;align-items:flex-start}
+.launcher-kicker{display:flex;align-items:center;gap:9px;color:#52736e;font:600 11px var(--mono);letter-spacing:.11em}
+.launcher-kicker-dot{width:8px;height:8px;border-radius:50%;background:#477c6d;display:inline-block}
+.launcher-title-row{display:flex;align-items:center;gap:19px;margin-top:32px}
+.launcher-mark{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;background:#e9efed;border:1px solid #d9e2df;border-radius:13px;color:#315c57;font-size:26px;font-weight:750;letter-spacing:-.07em}
+.launcher-overline{font:10px var(--mono);letter-spacing:.12em;color:#82908c;margin-bottom:6px}
+.launcher-title-row h2{font-size:clamp(25px,3vw,37px);line-height:1.13;letter-spacing:-.05em;margin:0;font-weight:700;color:#20292a}
+.launcher-description{font-size:16px;line-height:1.9;color:#65716f;max-width:620px;margin:25px 0 0}
+.launcher-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:29px}
+.launcher-download{font-size:15px;min-height:54px;padding:0 24px}
+.launcher-source-link{font-size:13px;font-weight:600;color:#315f5b;text-decoration:none}
+.launcher-source-link:hover{text-decoration:underline}
+.launcher-platform{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:32px}
+.platform-chip{font:10px var(--mono);letter-spacing:.045em;color:#65716f;border:1px solid #e0e6e3;padding:7px 9px;background:#fafbf9}
+.launcher-feature-side{padding:38px clamp(25px,3.4vw,45px);background:#f5f7f4;border-left:1px solid #e0e6e3;display:flex;flex-direction:column}
+.launcher-side-heading{font:600 10px var(--mono);letter-spacing:.13em;color:#73817d;margin-bottom:19px}
+.launcher-benefit{display:grid;grid-template-columns:37px 1fr;gap:12px;padding:17px 0;border-bottom:1px solid #dfe6e2}
+.launcher-benefit-number{font:12px var(--mono);color:#81928d;padding-top:2px}
+.launcher-benefit strong{font-size:15px;color:#283332;font-weight:650}
+.launcher-benefit p{font-size:13px;line-height:1.7;color:#687572;margin:5px 0 0}
+.launcher-security-note{font-size:12px;line-height:1.75;color:#71807b;margin:20px 0 0}
+.plugins-section{padding-top:72px}
+.section-description{font-size:14px;line-height:1.7;color:#74807d;margin:8px 0 0}
+.plugin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.plugin-card{min-height:440px;padding:27px}
+.plugin-card h3{font-size:24px}
+.plugin-summary{font-size:15px;line-height:1.85}
+.feature-list li{font-size:14px}
+@media(max-width:900px){
+ .launcher-feature{grid-template-columns:1fr}
+ .launcher-feature-side{border-left:0;border-top:1px solid #e0e6e3}
+ .launcher-feature-copy{padding:32px}
+ .launcher-feature-side{padding:30px 32px}
+}
+@media(max-width:760px){
+ .launcher-feature{margin-top:30px}
+ .launcher-title-row{gap:14px;margin-top:25px}
+ .launcher-mark{width:60px;height:60px;flex-basis:60px;font-size:22px}
+ .launcher-title-row h2{font-size:27px}
+ .launcher-description{font-size:15px}
+ .launcher-feature-copy{padding:25px 22px}
+ .launcher-feature-side{padding:25px 22px}
+ .launcher-download{width:100%;justify-content:center}
+ .launcher-actions{align-items:stretch;gap:16px;width:100%}
+ .launcher-source-link{text-align:center}
+ .plugin-grid{grid-template-columns:1fr}
+ .plugins-section{padding-top:52px}
+}
+@media(max-width:480px){
+ .launcher-title-row h2{font-size:23px}
+ .launcher-mark{width:54px;height:54px;flex-basis:54px}
+ .launcher-kicker{font-size:9px}
+ .launcher-platform{gap:6px}
+ .platform-chip{font-size:9px}
+ .launcher-benefit strong{font-size:14px}
+ .launcher-benefit p{font-size:13px}
+ .plugin-card{min-height:0}
+}

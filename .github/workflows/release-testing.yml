@@ -13,7 +13,7 @@ on:
       - "VnavIntegration.cs"
       - "README.md"
       - "CHANGELOG.md"
-      - "RELEASE_NOTES_v1.2.15.md"
+      - "RELEASE_NOTES_v1.2.16.md"
       - ".github/workflows/release-testing.yml"
 
 permissions:

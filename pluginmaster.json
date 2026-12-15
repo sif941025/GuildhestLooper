@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Corrected Poetics vendor travel with Lifestream + VNAV.",
-    "Description": "Poetics farming for Party Duty Finder and NPC Duty Support, live Poetics tracking, job/level/slot gear planning, localized item search, automatic exchange, and one-click travel to built-in Poetics vendors using Lifestream and VNAV. Correctly resolves aetheryte positions, including Radz-at-Han. After reaching the NPC, interact with it and open Item Exchange to start purchasing.",
-    "Changelog": "v0.0.23: Fixed nearest-aetheryte discovery by resolving Aetheryte.Level with Lumina's non-generic RowRef.TryGetValue<Level>() API. The previous reflection lookup for ValueNullable silently failed and discarded valid aetherytes, including Radz-at-Han (territory 963). Retains Lifestream transfer to the nearest vendor-area aetheryte followed by VNAV approach to the live NPC, with navmesh readiness checks, arrival detection, timeouts, and stop/logout/profile-change safeguards. After arrival, interact with the NPC and open Item Exchange.",
+    "Punchline": "Poetics vendor travel with MapMarker-based Lifestream routing and VNAV approach.",
+    "Description": "Poetics farming for Party Duty Finder and NPC Duty Support, live Poetics tracking, job/level/slot gear planning, localized item search, automatic exchange, and one-click travel to built-in Poetics vendors using Lifestream and VNAV. Aetheryte world positions are resolved from MapMarker data for reliable nearest-aetheryte routing. After reaching the NPC, interact with it and open Item Exchange to start purchasing.",
+    "Changelog": "v0.0.24: Fixes nearest-aetheryte discovery by reading positions from the game's MapMarker sheet, keyed by the aetheryte row ID. Uses MapMarker DataType 3/4 with Map SizeFactor and offsets to resolve world positions. This replaces the unreliable Aetheryte.Level reference path and includes territory 963 diagnostic counts. Retains Lifestream transfer to the nearest vendor-area aetheryte followed by VNAV approach to the live NPC. After arrival, interact with the NPC and open Item Exchange.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.23.0",
-    "TestingAssemblyVersion": "0.0.23.0",
+    "AssemblyVersion": "0.0.24.0",
+    "TestingAssemblyVersion": "0.0.24.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.23/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.23/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.23/poetics-factory-latest.zip",
-    "LastUpdate": 1797311225,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.24/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.24/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.24/poetics-factory-latest.zip",
+    "LastUpdate": 1797312979,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.23: Fixed nearest-aetheryte discovery by resolving Aetheryte.Level with Lumina's non-generic RowRef.TryGetValue<Level>() API. The previous reflection lookup for ValueNullable silently failed and discarded valid aetherytes, including Radz-at-Han (territory 963). Retains Lifestream transfer to the nearest vendor-area aetheryte followed by VNAV approach to the live NPC, with navmesh readiness checks, arrival detection, timeouts, and stop/logout/profile-change safeguards. After arrival, interact with the NPC and open Item Exchange."
+    "TestingChangelog": "v0.0.24: Fixes nearest-aetheryte discovery by reading positions from the game's MapMarker sheet, keyed by the aetheryte row ID. Uses MapMarker DataType 3/4 with Map SizeFactor and offsets to resolve world positions. This replaces the unreliable Aetheryte.Level reference path and includes territory 963 diagnostic counts. Retains Lifestream transfer to the nearest vendor-area aetheryte followed by VNAV approach to the live NPC. After arrival, interact with the NPC and open Item Exchange."
   }
 ]

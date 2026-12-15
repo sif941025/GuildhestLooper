@@ -31,24 +31,24 @@
     "Name": "Poetics Factory",
     "Punchline": "Localized gear planning and testable Poetics exchanges.",
     "Description": "The Porta Decumana Poetics farming for Party Duty Finder and NPC Duty Support, live Poetics tracking, cutscene-aware VNAV/BossMod hand-off, localized item-name search, job/level/slot gear planning (Lv. 50/60/70/80/90), and Developer Mode tests for the currently open Item Exchange page. Player manually approaches the vendor and confirms native purchase dialogs.",
-    "Changelog": "v0.0.20: Added five built-in primary Poetics gear vendors (Auriana, Hismena, Enna, Aymark and Cihanti) with saved map positions. Gear selections are global and automatically assigned to the correct vendor. The planner identifies augmented Ironworks, Shire, Scaevan, Cryptlurker and Credendum gear by stable Item IDs across client languages, and migrates existing saved gear selections to the built-in vendor profiles.",
+    "Changelog": "v0.0.21: Added five built-in primary Poetics gear vendors (Auriana, Hismena, Enna, Aymark and Cihanti) with saved map positions. Gear selections are global and automatically assigned to the correct vendor. The planner identifies augmented Ironworks, Shire, Scaevan, Cryptlurker and Credendum gear by stable Item IDs across client languages, and migrates existing saved gear selections to the built-in vendor profiles. Known built-in NPCs are preferred over legacy manually recorded profiles.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.20.0",
-    "TestingAssemblyVersion": "0.0.20.0",
+    "AssemblyVersion": "0.0.21.0",
+    "TestingAssemblyVersion": "0.0.21.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.20/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.20/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.20/poetics-factory-latest.zip",
-    "LastUpdate": 1797308660,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.21/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.21/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.21/poetics-factory-latest.zip",
+    "LastUpdate": 1797309121,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.20: Added five built-in primary Poetics gear vendors (Auriana, Hismena, Enna, Aymark and Cihanti) with saved map positions. Gear selections are global and automatically assigned to the correct vendor. The planner identifies augmented Ironworks, Shire, Scaevan, Cryptlurker and Credendum gear by stable Item IDs across client languages, and migrates existing saved gear selections to the built-in vendor profiles."
+    "TestingChangelog": "v0.0.21: Added five built-in primary Poetics gear vendors (Auriana, Hismena, Enna, Aymark and Cihanti) with saved map positions. Gear selections are global and automatically assigned to the correct vendor. The planner identifies augmented Ironworks, Shire, Scaevan, Cryptlurker and Credendum gear by stable Item IDs across client languages, and migrates existing saved gear selections to the built-in vendor profiles. Known built-in NPCs are preferred over legacy manually recorded profiles."
   }
 ]

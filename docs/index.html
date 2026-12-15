@@ -8,7 +8,7 @@
   <meta property="og:title" content="SIF Shifts — FFXIV Plugins">
   <meta property="og:description" content="Two Dalamud plugins for repeatable FFXIV workflows.">
   <link rel="icon" type="image/webp" href="./assets/sif-shifts-logo.webp">
-  <link rel="stylesheet" href="./assets/site.css?v=logo-frame-2">
+  <link rel="stylesheet" href="./assets/site.css?v=20261215-website-1">
   <script defer src="./assets/site.js"></script>
   <title>SIF Shifts — FFXIV Plugins</title>
 </head>
@@ -26,8 +26,8 @@
   <main>
     <section class="intro content-width">
       <div class="eyebrow"><span class="en">FINAL FANTASY XIV · DALAMUD PROJECTS</span><span class="zh">FINAL FANTASY XIV · DALAMUD 插件</span></div>
-      <h1><span class="en">Tools for the way<br>you play FFXIV.</span><span class="zh">為 FFXIV 日常流程<br>打造的實用工具。</span></h1>
-      <p class="intro-text"><span class="en">A small collection of plugins maintained by SIF Shifts. Each plugin has a specific job, its own release channel, and a shared installation source.</span><span class="zh">這裡整理了 SIF Shifts 維護的 FFXIV 插件。每個插件都有自己的用途與發佈版本，並共用同一個安裝來源。</span></p>
+      <h1><span class="en">FFXIV plugins<br>built for specific jobs.</span><span class="zh">專注解決特定需求的<br>FFXIV 插件。</span></h1>
+      <p class="intro-text"><span class="en">Independent Dalamud projects by SIF Shifts. Browse each plugin's features, requirements and current release status.</span><span class="zh">SIF Shifts 維護的獨立 Dalamud 專案。可查看各插件的功能、相依項目與目前發佈狀態。</span></p>
       <div class="intro-meta"><span>DALAMUD API 15</span><span>·</span><span>.NET 10</span><span>·</span><span>WINDOWS</span></div>
     </section>
 
@@ -67,12 +67,12 @@
           </div>
           <div class="plugin-version">VERSION 0.0.14</div>
           <h3>Poetics Factory</h3>
-          <p class="plugin-summary"><span class="en">Automatically farms Allagan Tomestones of Poetics and exchanges them for your selected gear.</span><span class="zh">自動刷取詩學神典石，並將詩學兌換成指定裝備。</span></p>
+          <p class="plugin-summary"><span class="en">A Poetics farming and gear-planning workflow for <strong>The Porta Decumana</strong>, with inventory-aware exchange planning.</span><span class="zh">以<strong>終末神殿</strong>為核心的詩學農場與裝備規劃工具，並提供背包感知的兌換規劃。</span></p>
           <ul class="feature-list">
-            <li><span class="en">Automatic Poetics farming</span><span class="zh">自動刷取詩學神典石</span></li>
-            <li><span class="en">Automatically exchanges selected gear</span><span class="zh">自動兌換指定裝備</span></li>
-            <li><span class="en">Supports player parties and NPC Duty Support</span><span class="zh">支援玩家隊伍與 NPC 支援模式</span></li>
-            <li><span class="en">Configurable gear targets and quantities</span><span class="zh">可設定目標裝備與兌換數量</span></li>
+            <li><span class="en">Party Duty Finder and NPC Duty Support modes</span><span class="zh">支援玩家隊伍與 NPC 支援模式</span></li>
+            <li><span class="en">Localized item search and job/level/slot filters</span><span class="zh">多語系物品搜尋與職業／等級／欄位篩選</span></li>
+            <li><span class="en">Tracks owned items, missing quantities and Poetics cost</span><span class="zh">檢查持有數量、缺少裝備與詩學成本</span></li>
+            <li><span class="en">Exchange testing opens the native confirmation for review</span><span class="zh">兌換測試會開啟遊戲原生確認視窗供檢查</span></li>
           </ul>
           <div class="plugin-command"><span class="command-label"><span class="en">IN-GAME COMMAND</span><span class="zh">遊戲內指令</span></span><code>/pf</code></div>
           <div class="plugin-card-actions">
@@ -101,9 +101,9 @@
       <div class="dependency-table-wrap">
         <div class="eyebrow"><span class="en">DEPENDENCIES</span><span class="zh">相依插件</span></div>
         <div class="dependency-row dependency-heading"><span><span class="en">PLUGIN</span><span class="zh">插件</span></span><span><span class="en">REQUIRED</span><span class="zh">必要項目</span></span><span><span class="en">OPTIONAL</span><span class="zh">選用項目</span></span></div>
-        <div class="dependency-row"><strong>Guildhest Looper</strong><span>BossMod / VBM</span><span>vnavmesh (when VNAV approach is enabled)</span></div>
+        <div class="dependency-row"><strong>Guildhest Looper</strong><span>BossMod / VBM</span><span>vnavmesh (only when VNAV approach is enabled)</span></div>
         <div class="dependency-row"><strong>Poetics Factory</strong><span>BossMod / VBM · vnavmesh · TextAdvance</span><span>NightmareXIV Stylist</span></div>
-        <p class="table-note"><span class="en">Install, enable and load the required plugins before starting automation. Rotation Solver Reborn and AutoDuty are not required by these projects.</span><span class="zh">啟動自動化前，請先安裝、啟用並載入必要插件。這兩個專案都不需要 Rotation Solver Reborn 或 AutoDuty。</span></p>
+        <p class="table-note"><span class="en">Required integrations must be installed, enabled and loaded. Guildhest Looper only needs vnavmesh when its VNAV approach option is enabled. Rotation Solver Reborn and AutoDuty are not required.</span><span class="zh">必要相依插件必須完成安裝、啟用並載入。Guildhest Looper 只有在啟用 VNAV 接近功能時才需要 vnavmesh；不需要 Rotation Solver Reborn 或 AutoDuty。</span></p>
       </div>
     </section>
 

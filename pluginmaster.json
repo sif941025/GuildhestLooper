@@ -8,22 +8,22 @@
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.2.12.0",
-    "TestingAssemblyVersion": "1.2.12.0",
+    "TestingAssemblyVersion": "1.2.13.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.12/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.12/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.12/latest.zip",
-    "LastUpdate": 1797244049,
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.13/latest.zip",
+    "LastUpdate": 1797325012,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.12: Testing channel matches the stable release.",
+    "TestingChangelog": "v1.2.13（測試版）：以 v1.2.12 穩定版為基礎，將插件視窗、設定、狀態提示與統計介面全面翻譯為繁體中文；不變更自動化核心邏輯。",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   },
   {

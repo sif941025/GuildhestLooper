@@ -8,16 +8,17 @@
   <meta property="og:title" content="SIF Shifts — FFXIV Tools & Plugins">
   <meta property="og:description" content="Three independent FFXIV projects by SIF Shifts.">
   <link rel="icon" type="image/webp" href="./assets/sif-shifts-logo.webp">
-  <link rel="stylesheet" href="./assets/site.css?v=20261215-website-2">
+  <link rel="stylesheet" href="./assets/site.css?v=20261215-website-3">
   <script defer src="./assets/site.js"></script>
-  <title>SIF Shifts — FFXIV Plugins</title>
+  <title>SIF Shifts — FFXIV Tools & Plugins</title>
 </head>
 <body>
   <header class="topbar">
     <a class="wordmark" href="./" aria-label="SIF Shifts home"><img class="wordmark-logo" src="./assets/sif-shifts-logo.webp" alt="" width="28" height="28"><span>SIF SHIFTS</span></a>
     <nav class="nav-links" aria-label="Main navigation">
-      <a href="#plugins"><span class="en">Plugins</span><span class="zh">插件</span></a>
-      <a href="#installation"><span class="en">Installation</span><span class="zh">安裝</span></a>
+      <a href="#launcher"><span class="en">Launcher</span><span class="zh">啟動器工具</span></a>
+      <a href="#plugins"><span class="en">Dalamud Plugins</span><span class="zh">Dalamud 插件</span></a>
+      <a href="#installation"><span class="en">Repository</span><span class="zh">插件來源</span></a>
       <a href="https://github.com/sif941025/GuildhestLooper"><span class="en">Source</span><span class="zh">原始碼</span></a>
     </nav>
     <button class="language-button" type="button" data-language-toggle>繁中</button>
@@ -27,14 +28,38 @@
     <section class="intro content-width">
       <div class="eyebrow"><span class="en">FINAL FANTASY XIV · TOOLS & PLUGINS</span><span class="zh">FINAL FANTASY XIV · 工具與插件</span></div>
       <h1><span class="en">Tools for your<br>FFXIV workflow.</span><span class="zh">讓 FFXIV 日常流程<br>更順手的工具。</span></h1>
-      <p class="intro-text"><span class="en">Three independent projects by SIF Shifts, covering in-game automation, Poetics gear planning and XIVLauncher account workflows.</span><span class="zh">SIF Shifts 維護的三個獨立專案，涵蓋遊戲內自動化、詩學裝備規劃，以及 XIVLauncher 帳號管理流程。</span></p>
+      <p class="intro-text"><span class="en">A Windows companion for XIVLauncher, alongside two Dalamud plugins for in-game workflows.</span><span class="zh">以 XIVLauncher Windows 輔助工具為主，另外提供兩款改善遊戲內流程的 Dalamud 插件。</span></p>
       <div class="intro-meta"><span>DALAMUD API 15</span><span>·</span><span>.NET 10</span><span>·</span><span>WINDOWS</span></div>
+    </section>
+
+    <section class="content-width launcher-feature" id="launcher">
+      <div class="launcher-feature-copy">
+        <div class="launcher-kicker"><span class="launcher-kicker-dot"></span><span class="en">FEATURED · WINDOWS APPLICATION</span><span class="zh">主推工具 · WINDOWS 桌面程式</span></div>
+        <div class="launcher-title-row">
+          <div class="launcher-mark" aria-hidden="true"><span>LE</span></div>
+          <div><div class="launcher-overline">XIVLAUNCHER COMPANION</div><h2>FFXIV Launcher Enhancer</h2></div>
+        </div>
+        <p class="launcher-description"><span class="en">Take control of your XIVLauncher workflow. Switch accounts, choose how the game starts, manage OTP codes and keep track of game processes — all from one Windows application.</span><span class="zh">讓 XIVLauncher 的使用流程更順手。從同一個 Windows 程式管理帳號切換、遊戲啟動模式、OTP 驗證碼與遊戲程序。</span></p>
+        <div class="launcher-actions">
+          <a class="button button-dark launcher-download" href="https://github.com/sif941025/FFXIVLauncherEnhancer/releases/latest"><span class="en">Download for Windows</span><span class="zh">下載 Windows 版</span><span class="external-icon" aria-hidden="true"></span></a>
+          <a class="launcher-source-link" href="https://github.com/sif941025/FFXIVLauncherEnhancer"><span class="en">View source code</span><span class="zh">查看原始碼</span><span class="external-icon" aria-hidden="true"></span></a>
+        </div>
+        <div class="launcher-platform"><span class="platform-chip">WINDOWS 10 / 11</span><span class="platform-chip">64-BIT</span><span class="platform-chip">XIVLAUNCHER REQUIRED</span></div>
+      </div>
+      <div class="launcher-feature-side">
+        <div class="launcher-side-heading"><span class="en">WHAT IT DOES</span><span class="zh">主要功能</span></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">01</span><div><strong><span class="en">Account switching</span><span class="zh">多帳號切換</span></strong><p><span class="en">Choose from accounts already saved in XIVLauncher.</span><span class="zh">直接選擇 XIVLauncher 已保存的帳號。</span></p></div></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">02</span><div><strong><span class="en">Flexible launch modes</span><span class="zh">彈性啟動模式</span></strong><p><span class="en">Start normally, without Dalamud, or with all plugins disabled.</span><span class="zh">選擇一般啟動、停用 Dalamud 或停用所有插件。</span></p></div></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">03</span><div><strong><span class="en">Per-account OTP</span><span class="zh">各帳號獨立 OTP</span></strong><p><span class="en">Generate and fill TOTP codes, protected by Windows Credential Manager.</span><span class="zh">產生並填入 TOTP 驗證碼，密鑰由 Windows Credential Manager 保護。</span></p></div></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">04</span><div><strong><span class="en">Safe process management</span><span class="zh">安全管理遊戲程序</span></strong><p><span class="en">Track game processes by account and verify process identity before closing.</span><span class="zh">依帳號追蹤遊戲程序，關閉前會再次核對程序身分。</span></p></div></div>
+        <p class="launcher-security-note"><span class="en">Your XIVLauncher passwords stay with XIVLauncher. Enhancer does not read or store them.</span><span class="zh">帳號密碼仍由 XIVLauncher 管理；Enhancer 不會讀取或保存密碼。</span></p>
+      </div>
     </section>
 
     <section class="content-width plugins-section" id="plugins">
       <div class="section-title">
-        <div><div class="eyebrow"><span class="en">PROJECT COLLECTION</span><span class="zh">專案一覽</span></div><h2><span class="en">Three tools. Three different jobs.</span><span class="zh">三個工具，各自解決不同需求。</span></h2></div>
-        <span class="section-count">03 PROJECTS</span>
+        <div><div class="eyebrow"><span class="en">DALAMUD PLUGINS</span><span class="zh">DALAMUD 插件</span></div><h2><span class="en">In-game tools</span><span class="zh">遊戲內輔助工具</span></h2><p class="section-description"><span class="en">Two Dalamud plugins designed for different FFXIV activities.</span><span class="zh">兩款針對不同 FFXIV 遊戲流程設計的 Dalamud 插件。</span></p></div>
+        <span class="section-count">02 PLUGINS</span>
       </div>
 
       <div class="plugin-grid">
@@ -82,25 +107,7 @@
           </div>
         </article>
 
-        <article class="plugin-card">
-          <div class="plugin-card-head">
-            <div class="plugin-icon plugin-monogram" aria-hidden="true">LE</div>
-            <div class="plugin-status"><span class="en">WINDOWS TOOL</span><span class="zh">Windows 工具</span></div>
-          </div>
-          <div class="plugin-version"><span class="en">XIVLAUNCHER COMPANION</span><span class="zh">XIVLAUNCHER 輔助工具</span></div>
-          <h3>FFXIV Launcher Enhancer</h3>
-          <p class="plugin-summary"><span class="en">A Windows companion for XIVLauncher, focused on account switching, launch modes, OTP and game-process management.</span><span class="zh">搭配 XIVLauncher 使用的 Windows 輔助工具，集中管理帳號切換、啟動模式、OTP 與遊戲程序。</span></p>
-          <ul class="feature-list">
-            <li><span class="en">Switch between saved XIVLauncher accounts</span><span class="zh">切換 XIVLauncher 已保存的帳號</span></li>
-            <li><span class="en">Choose Dalamud and plugin launch modes</span><span class="zh">選擇 Dalamud 與插件啟動模式</span></li>
-            <li><span class="en">Per-account OTP with Windows Credential Manager</span><span class="zh">使用 Windows Credential Manager 管理各帳號 OTP</span></li>
-            <li><span class="en">Identify and manage tracked FFXIV processes safely</span><span class="zh">安全辨識及管理已追蹤的 FFXIV 程序</span></li>
-          </ul>
-          <div class="plugin-card-actions">
-            <a class="button button-dark" href="https://github.com/sif941025/FFXIVLauncherEnhancer/releases/latest"><span class="en">Download latest</span><span class="zh">下載最新版</span><span class="external-icon" aria-hidden="true"></span></a>
-            <a class="plain-link" href="https://github.com/sif941025/FFXIVLauncherEnhancer"><span class="en">Source code</span><span class="zh">原始碼</span> <span class="external-icon" aria-hidden="true"></span></a>
-          </div>
-        </article>
+
       </div>
     </section>
 
@@ -133,6 +140,6 @@
     </section>
   </main>
 
-  <footer class="footer content-width"><span>© SIF SHIFTS</span><span>FINAL FANTASY XIV · DALAMUD</span><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>
+  <footer class="footer content-width"><span>© SIF SHIFTS</span><span>FINAL FANTASY XIV · TOOLS & PLUGINS</span><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>
 </body>
 </html>

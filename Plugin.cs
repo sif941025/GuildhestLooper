@@ -35,6 +35,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windowSystem = new("GuildhestLooper");
     private readonly DutyLoopController controller;
     private readonly MainWindow mainWindow;
+    private readonly TraditionalChineseMainWindow chineseMainWindow;
     private readonly PluginConfiguration configuration;
     private readonly Mutex configurationSaveMutex;
 
@@ -127,6 +128,19 @@ public sealed class Plugin : IDalamudPlugin
             RequestConfigurationSave();
         }
 
+        if (configuration.Version < 9)
+        {
+            configuration.Language ??= "en";
+            configuration.Version = 9;
+            RequestConfigurationSave();
+        }
+
+        if (configuration.Language != "en" && configuration.Language != "zh-TW")
+        {
+            configuration.Language = "en";
+            RequestConfigurationSave();
+        }
+
         RestoreStatisticsBackup(configuration, pluginInterface, log);
         SaveStatisticsBackup(configuration, pluginInterface, log);
         var combatPlugins = new CombatPluginIntegration(pluginInterface, log);
@@ -151,8 +165,18 @@ public sealed class Plugin : IDalamudPlugin
             configuration,
             RequestConfigurationSave,
             PersistStatistics);
-        mainWindow = new MainWindow(controller);
+        mainWindow = new MainWindow(controller, configuration, RequestConfigurationSave, () =>
+        {
+            mainWindow.IsOpen = false;
+            chineseMainWindow.IsOpen = true;
+        });
+        chineseMainWindow = new TraditionalChineseMainWindow(controller, configuration, RequestConfigurationSave, () =>
+        {
+            chineseMainWindow.IsOpen = false;
+            mainWindow.IsOpen = true;
+        });
         windowSystem.AddWindow(mainWindow);
+        windowSystem.AddWindow(chineseMainWindow);
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
@@ -295,8 +319,16 @@ public sealed class Plugin : IDalamudPlugin
         }
     }
 
-    private void OnCommand(string command, string args) => mainWindow.IsOpen = !mainWindow.IsOpen;
-    private void OpenMainUi() => mainWindow.IsOpen = true;
+    private void OnCommand(string command, string args)
+    {
+        if (configuration.Language == "zh-TW") chineseMainWindow.IsOpen = !chineseMainWindow.IsOpen;
+        else mainWindow.IsOpen = !mainWindow.IsOpen;
+    }
+    private void OpenMainUi()
+    {
+        if (configuration.Language == "zh-TW") chineseMainWindow.IsOpen = true;
+        else mainWindow.IsOpen = true;
+    }
     private void OnDutyCompleted(IDutyStateEventArgs args) => controller.OnDutyCompleted();
     private void OnClientLogin() => controller.OnClientLogin();
     private void OnClientLogout(int type, int code) => controller.OnClientLogout(type, code);
@@ -1610,15 +1642,22 @@ internal sealed class MainWindow : Window
     private static readonly Vector4 GoodColor = new(0.35f, 0.86f, 0.52f, 1f);
     private static readonly Vector4 WarningColor = new(1.00f, 0.66f, 0.25f, 1f);
     private static readonly Vector4 MutedColor = new(0.62f, 0.66f, 0.73f, 1f);
+
     private readonly DutyLoopController controller;
+    private readonly PluginConfiguration configuration;
+    private readonly Action saveConfiguration;
+    private readonly Action switchLanguage;
     private List<string> preferredTargets;
     private string newPreferredTarget = string.Empty;
     private string entryMessage;
     private string completionMessage;
 
-    public MainWindow(DutyLoopController controller) : base("公會令循環器")
+    public MainWindow(DutyLoopController controller, PluginConfiguration configuration, Action saveConfiguration, Action switchLanguage) : base("Guildhest Looper")
     {
         this.controller = controller;
+        this.configuration = configuration;
+        this.saveConfiguration = saveConfiguration;
+        this.switchLanguage = switchLanguage;
         preferredTargets = controller.PreferredCommendationTargets.ToList();
         entryMessage = controller.EntryMessage;
         completionMessage = controller.CompletionMessage;
@@ -1628,6 +1667,382 @@ internal sealed class MainWindow : Window
 
     public override void Draw()
     {
+        DrawLanguageSelector();
+        DrawHeader();
+        DrawRuntimePanel();
+        DrawDependencyPanel();
+
+        if (ImGui.BeginTabBar("##GuildhestLooperTabs"))
+        {
+            if (ImGui.BeginTabItem("Overview"))
+            {
+                DrawOverviewTab();
+                ImGui.EndTabItem();
+            }
+
+            if (ImGui.BeginTabItem("Automation"))
+            {
+                DrawAutomationTab();
+                ImGui.EndTabItem();
+            }
+
+            if (ImGui.BeginTabItem("Commendation"))
+            {
+                DrawCommendationTab();
+                ImGui.EndTabItem();
+            }
+
+            if (ImGui.BeginTabItem("Messages"))
+            {
+                DrawMessagesTab();
+                ImGui.EndTabItem();
+            }
+
+            if (ImGui.BeginTabItem("Statistics"))
+            {
+                DrawStatisticsTab();
+                ImGui.EndTabItem();
+            }
+
+            ImGui.EndTabBar();
+        }
+
+        ImGui.Separator();
+        ImGui.TextDisabled("Guildhest Looper  •  /ghl  •  Settings are saved automatically per Dalamud profile.");
+    }
+
+    private void DrawLanguageSelector()
+    {
+        ImGui.SetNextItemWidth(180);
+        var languageIndex = configuration.Language == "zh-TW" ? 1 : 0;
+        if (ImGui.BeginCombo("Language", languageIndex == 0 ? "English" : "繁體中文"))
+        {
+            if (ImGui.Selectable("English", languageIndex == 0))
+            {
+                configuration.Language = "en";
+                saveConfiguration();
+                switchLanguage();
+            }
+            if (ImGui.Selectable("繁體中文", languageIndex == 1))
+            {
+                configuration.Language = "zh-TW";
+                saveConfiguration();
+                switchLanguage();
+            }
+            ImGui.EndCombo();
+        }
+        ImGui.Separator();
+    }
+
+    private void DrawHeader()
+    {
+        ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
+        ImGui.SameLine();
+        ImGui.TextDisabled("v1.2.12  |  STABLE");
+        ImGui.Text("Under the Armor  ·  Duty Finder automation");
+        ImGui.Separator();
+    }
+
+    private void DrawRuntimePanel()
+    {
+        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 104), true);
+        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor,
+            controller.Enabled ? "LOOP ACTIVE" : "LOOP STOPPED");
+        ImGui.SameLine();
+        var buttonLabel = controller.Enabled ? "Stop loop" : "Start loop";
+        if (ImGui.Button(buttonLabel, new Vector2(150, 34)))
+            controller.SetEnabled(!controller.Enabled);
+
+        ImGui.TextWrapped(controller.Status);
+        ImGui.EndChild();
+    }
+
+    private void DrawDependencyPanel()
+    {
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("BOSSMOD — AUTOROTATION + AI");
+        ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
+            controller.BossModReady ? "READY" : "UNAVAILABLE");
+        ImGui.TextWrapped(controller.BossModStatus);
+        ImGui.EndChild();
+
+        ImGui.SameLine();
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("VNAVMESH");
+        ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
+            !controller.VnavBossApproachEnabled ? "OPTIONAL / OFF" : controller.VnavReady ? "READY" : "UNAVAILABLE");
+        ImGui.TextWrapped(controller.VnavStatus);
+        ImGui.EndChild();
+
+        if (!string.IsNullOrWhiteSpace(controller.DependencyWarning))
+        {
+            ImGui.Spacing();
+            ImGui.TextColored(WarningColor, "Dependency notice");
+            ImGui.PushTextWrapPos();
+            ImGui.TextWrapped(controller.DependencyWarning);
+            ImGui.PopTextWrapPos();
+            ImGui.TextDisabled(controller.DependenciesReady
+                ? "The loop remains stopped. Resolve the warning, then enable it again."
+                : "Install, enable, and load the original BossMod/VBM plugin with VBM Default and VBM AI presets.");
+        }
+    }
+
+    private static void DrawSection(string title, string description)
+    {
+        ImGui.TextColored(AccentColor, title);
+        ImGui.TextDisabled(description);
+        ImGui.Separator();
+    }
+
+    private void DrawOverviewTab()
+    {
+        ImGui.Spacing();
+        DrawSection("At a glance", "Current automation state and the next queue cycle.");
+
+        DrawInfoRow("Duty", "Under the Armor");
+        DrawInfoRow("Queue method", "Standard Duty Finder");
+        DrawInfoRow("Re-queue delay", $"{controller.RequeueDelaySeconds} seconds");
+
+        ImGui.Spacing();
+        DrawSection("Quick status", "The loop requires BossMod VBM autorotation and AI to be ready.");
+        ImGui.BulletText($"BossMod VBM: {controller.BossModStatus}");
+        ImGui.BulletText($"VNAV: {controller.VnavStatus}");
+
+        if (!controller.DependenciesReady)
+            ImGui.TextColored(WarningColor, "BossMod combat integration is not ready.");
+        else
+            ImGui.TextColored(GoodColor, "BossMod autorotation and AI ready.");
+    }
+
+    private static void DrawInfoRow(string label, string value)
+    {
+        ImGui.TextDisabled(label);
+        ImGui.SameLine(190);
+        ImGui.Text(value);
+    }
+
+    private void DrawAutomationTab()
+    {
+        ImGui.Spacing();
+        DrawSection("Duty cycle", "Control how the plugin accepts, enters, and repeats duties.");
+
+        var enabled = controller.AutoAcceptDutyPop;
+        if (ImGui.Checkbox("Automatically accept the Duty Finder popup", ref enabled))
+            controller.AutoAcceptDutyPop = enabled;
+
+        ImGui.Spacing();
+        var requeueDelay = controller.RequeueDelaySeconds;
+        ImGui.SetNextItemWidth(180);
+        if (ImGui.InputInt("Re-queue delay after leaving duty (seconds)", ref requeueDelay))
+            controller.RequeueDelaySeconds = requeueDelay;
+        ImGui.TextDisabled("Default: 1 second. Minimum: 1 second. Maximum: 120 seconds.");
+
+        ImGui.Spacing();
+        DrawSection("Boss approach (VNAV)", "Use navmesh pathfinding to approach the Boss, then hand combat movement back to BossMod AI.");
+
+        var vnavApproach = controller.VnavBossApproachEnabled;
+        if (ImGui.Checkbox("Use VNAV to approach the Boss after entering a duty", ref vnavApproach))
+            controller.VnavBossApproachEnabled = vnavApproach;
+        ImGui.TextDisabled("Stops outside the Boss and player hitboxes. Native forward Auto-run is not used.");
+
+        ImGui.Spacing();
+        DrawSection("Duty exit", "Optionally leave after the duty completion screen is detected.");
+
+        var autoLeave = controller.AutoLeaveAfterDuty;
+        if (ImGui.Checkbox("Automatically leave after duty completion", ref autoLeave))
+            controller.AutoLeaveAfterDuty = autoLeave;
+
+        var exitDelay = controller.ExitDelaySeconds;
+        ImGui.SetNextItemWidth(180);
+        if (ImGui.InputInt("Leave delay (seconds)", ref exitDelay))
+            controller.ExitDelaySeconds = exitDelay;
+        ImGui.TextDisabled("The countdown begins when duty completion is detected.");
+    }
+
+    private void DrawCommendationTab()
+    {
+        ImGui.Spacing();
+        DrawSection("Automatic commendation", "Choose a preferred party member or let role-based fallback select an eligible player.");
+
+        var autoCommendation = controller.AutoCommendationEnabled;
+        if (ImGui.Checkbox("Automatically commend a party member", ref autoCommendation))
+            controller.AutoCommendationEnabled = autoCommendation;
+
+        ImGui.Spacing();
+        ImGui.Text("Priority list (top to bottom)");
+        ImGui.TextDisabled("The first eligible player in this list receives the commendation.");
+
+        for (var i = 0; i < preferredTargets.Count; i++)
+        {
+            ImGui.PushID(i);
+            var target = preferredTargets[i];
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.InputText($"##PriorityTarget{i}", ref target, 128))
+            {
+                preferredTargets[i] = target;
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+
+            if (ImGui.SmallButton("Up") && i > 0)
+            {
+                (preferredTargets[i - 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i - 1]);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+            ImGui.SameLine();
+            if (ImGui.SmallButton("Down") && i < preferredTargets.Count - 1)
+            {
+                (preferredTargets[i + 1], preferredTargets[i]) = (preferredTargets[i], preferredTargets[i + 1]);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+            }
+            ImGui.SameLine();
+            if (ImGui.SmallButton("Remove"))
+            {
+                preferredTargets.RemoveAt(i);
+                controller.SetPreferredCommendationTargets(preferredTargets);
+                ImGui.PopID();
+                break;
+            }
+            ImGui.PopID();
+        }
+
+        ImGui.SetNextItemWidth(-110);
+        ImGui.InputText("##NewPriorityTarget", ref newPreferredTarget, 128);
+        ImGui.SameLine();
+        if (ImGui.Button("Add player") && !string.IsNullOrWhiteSpace(newPreferredTarget) && preferredTargets.Count < 7)
+        {
+            if (!preferredTargets.Contains(newPreferredTarget.Trim(), StringComparer.OrdinalIgnoreCase))
+                preferredTargets.Add(newPreferredTarget.Trim());
+            newPreferredTarget = string.Empty;
+            controller.SetPreferredCommendationTargets(preferredTargets);
+        }
+
+        ImGui.Spacing();
+        ImGui.TextWrapped("Enter character names or Content IDs. If none of the listed players is eligible, the original role fallback is used: DPS → DPS, tanks → healers, healers → tanks. If no matching role is available, another eligible party member is selected.");
+
+        ImGui.Spacing();
+        ImGui.TextColored(AccentColor, "Current status");
+        ImGui.TextWrapped(controller.CommendationStatus);
+    }
+
+    private void DrawMessagesTab()
+    {
+        ImGui.Spacing();
+        DrawSection("Party messages", "Optional messages are sent once in party chat (/p) for each duty.");
+
+        var entryEnabled = controller.EntryMessageEnabled;
+        if (ImGui.Checkbox("Send a greeting when entering a duty", ref entryEnabled))
+            controller.EntryMessageEnabled = entryEnabled;
+
+        ImGui.Text("Entry message");
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.InputText("##EntryMessage", ref entryMessage, 256))
+            controller.EntryMessage = entryMessage;
+
+        ImGui.Spacing();
+        var completionEnabled = controller.CompletionMessageEnabled;
+        if (ImGui.Checkbox("Send a thank-you message when the duty completes", ref completionEnabled))
+            controller.CompletionMessageEnabled = completionEnabled;
+
+        ImGui.Text("Completion message");
+        ImGui.SetNextItemWidth(-1);
+        if (ImGui.InputText("##CompletionMessage", ref completionMessage, 256))
+            controller.CompletionMessage = completionMessage;
+
+        ImGui.Spacing();
+        ImGui.Text("Message presets");
+        if (ImGui.Button("Apply English"))
+        {
+            entryMessage = "Hello! Thanks in advance!";
+            completionMessage = "Thanks for the run! Good game, everyone!";
+            controller.EntryMessage = entryMessage;
+            controller.CompletionMessage = completionMessage;
+        }
+        ImGui.SameLine();
+        if (ImGui.Button("Apply Japanese"))
+        {
+            entryMessage = "よろしくお願いします！";
+            completionMessage = "ありがとうございました！お疲れ様でした！";
+            controller.EntryMessage = entryMessage;
+            controller.CompletionMessage = completionMessage;
+        }
+        ImGui.TextDisabled("Choose a preset to fill both fields, then edit either message freely.");
+    }
+
+    private void DrawStatisticsTab()
+    {
+        ImGui.Spacing();
+        DrawSection("Character statistics", "Counters are stored separately for each character.");
+
+        ImGui.BeginChild("##CompletedRunsCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("COMPLETED DUTIES");
+        ImGui.TextColored(AccentColor, controller.CompletedRuns.ToString(CultureInfo.InvariantCulture));
+        ImGui.EndChild();
+
+        ImGui.BeginChild("##CommendationsCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("COMMENDATIONS RECEIVED BY THIS PLUGIN");
+        ImGui.TextColored(AccentColor, controller.TotalCommendations.ToString(CultureInfo.InvariantCulture));
+        ImGui.EndChild();
+
+        ImGui.BeginChild("##AverageCommendationsCard", new Vector2(0, 82), true);
+        ImGui.TextDisabled("AVERAGE COMMENDATIONS RECEIVED PER DUTY");
+        ImGui.TextColored(AccentColor, controller.AverageCommendationsReceivedPerDuty.ToString("F2", CultureInfo.InvariantCulture));
+        ImGui.TextDisabled($"{controller.TotalCommendations} received ÷ {controller.CompletedRuns} completed duties");
+        ImGui.EndChild();
+
+        ImGui.Spacing();
+        if (ImGui.Button("Reset current character statistics"))
+            ImGui.OpenPopup("Confirm statistics reset");
+
+        if (ImGui.BeginPopupModal("Confirm statistics reset", ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            ImGui.TextWrapped("Are you sure you want to reset this character's completed duties and commendations? This action cannot be undone.");
+            ImGui.Spacing();
+            if (ImGui.Button("Confirm reset", new Vector2(130, 0)))
+            {
+                controller.ResetCurrentCharacterStatistics();
+                ImGui.CloseCurrentPopup();
+            }
+            ImGui.SameLine();
+            if (ImGui.Button("Cancel", new Vector2(100, 0)))
+                ImGui.CloseCurrentPopup();
+            ImGui.EndPopup();
+        }
+    }
+}
+
+internal sealed class TraditionalChineseMainWindow : Window
+{
+    private static readonly Vector4 AccentColor = new(0.48f, 0.72f, 1.00f, 1f);
+    private static readonly Vector4 GoodColor = new(0.35f, 0.86f, 0.52f, 1f);
+    private static readonly Vector4 WarningColor = new(1.00f, 0.66f, 0.25f, 1f);
+    private static readonly Vector4 MutedColor = new(0.62f, 0.66f, 0.73f, 1f);
+    private readonly DutyLoopController controller;
+    private readonly PluginConfiguration configuration;
+    private readonly Action saveConfiguration;
+    private readonly Action switchLanguage;
+    private List<string> preferredTargets;
+    private string newPreferredTarget = string.Empty;
+    private string entryMessage;
+    private string completionMessage;
+
+    public TraditionalChineseMainWindow(DutyLoopController controller, PluginConfiguration configuration, Action saveConfiguration, Action switchLanguage) : base("公會令循環器")
+    {
+        this.controller = controller;
+        this.configuration = configuration;
+        this.saveConfiguration = saveConfiguration;
+        this.switchLanguage = switchLanguage;
+        preferredTargets = controller.PreferredCommendationTargets.ToList();
+        entryMessage = controller.EntryMessage;
+        completionMessage = controller.CompletionMessage;
+        Size = new Vector2(760, 760);
+        SizeCondition = ImGuiCond.FirstUseEver;
+    }
+
+    public override void Draw()
+    {
+        DrawLanguageSelector();
         DrawHeader();
         DrawRuntimePanel();
         DrawDependencyPanel();
@@ -1642,6 +2057,29 @@ internal sealed class MainWindow : Window
         }
         ImGui.Separator();
         ImGui.TextDisabled("公會令循環器  •  /ghl  •  設定會自動儲存於目前的 Dalamud 設定檔。");
+    }
+
+    private void DrawLanguageSelector()
+    {
+        ImGui.SetNextItemWidth(180);
+        var languageIndex = configuration.Language == "zh-TW" ? 1 : 0;
+        if (ImGui.BeginCombo("語言 / Language", languageIndex == 0 ? "English" : "繁體中文"))
+        {
+            if (ImGui.Selectable("English", languageIndex == 0))
+            {
+                configuration.Language = "en";
+                saveConfiguration();
+                switchLanguage();
+            }
+            if (ImGui.Selectable("繁體中文", languageIndex == 1))
+            {
+                configuration.Language = "zh-TW";
+                saveConfiguration();
+                switchLanguage();
+            }
+            ImGui.EndCombo();
+        }
+        ImGui.Separator();
     }
 
     private void DrawHeader()
@@ -1952,7 +2390,8 @@ internal sealed class MainWindow : Window
 
 internal sealed class PluginConfiguration : IPluginConfiguration
 {
-    public int Version { get; set; } = 8;
+    public int Version { get; set; } = 9;
+    public string Language { get; set; } = "en";
     // Legacy fields retained for backwards-compatible profile deserialization; native Auto-run is no longer used.
     public bool AutoRunAfterTenSeconds { get; set; } = false;
     public int AutoRunDelaySeconds { get; set; } = 10;

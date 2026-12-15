@@ -8,7 +8,7 @@
   <meta property="og:title" content="SIF Shifts — FFXIV Tools & Plugins">
   <meta property="og:description" content="Three independent FFXIV projects by SIF Shifts.">
   <link rel="icon" type="image/webp" href="./assets/sif-shifts-logo.webp">
-  <link rel="stylesheet" href="./assets/site.css?v=20261215-website-3">
+  <link rel="stylesheet" href="./assets/site.css?v=20261215-website-4">
   <script defer src="./assets/site.js"></script>
   <title>SIF Shifts — FFXIV Tools & Plugins</title>
 </head>
@@ -36,10 +36,10 @@
       <div class="launcher-feature-copy">
         <div class="launcher-kicker"><span class="launcher-kicker-dot"></span><span class="en">FEATURED · WINDOWS APPLICATION</span><span class="zh">主推工具 · WINDOWS 桌面程式</span></div>
         <div class="launcher-title-row">
-          <div class="launcher-mark" aria-hidden="true"><span>LE</span></div>
+          <img class="launcher-app-icon" src="./assets/ffxiv-launcher-enhancer-icon.png" alt="FFXIV Launcher Enhancer app icon" width="76" height="76">
           <div><div class="launcher-overline">XIVLAUNCHER COMPANION</div><h2>FFXIV Launcher Enhancer</h2></div>
         </div>
-        <p class="launcher-description"><span class="en">Take control of your XIVLauncher workflow. Switch accounts, choose how the game starts, manage OTP codes and keep track of game processes — all from one Windows application.</span><span class="zh">讓 XIVLauncher 的使用流程更順手。從同一個 Windows 程式管理帳號切換、遊戲啟動模式、OTP 驗證碼與遊戲程序。</span></p>
+        <p class="launcher-description"><span class="en">Take control of your XIVLauncher workflow. Switch accounts, choose launch modes, use optional OTP automation or enter codes manually, isolate Dalamud profiles and manage game processes — all from one Windows application.</span><span class="zh">讓 XIVLauncher 的使用流程更順手。從同一個 Windows 程式管理帳號切換、遊戲啟動模式、選擇自動或手動 OTP、管理獨立 Dalamud 設定檔與遊戲程序。</span></p>
         <div class="launcher-actions">
           <a class="button button-dark launcher-download" href="https://github.com/sif941025/FFXIVLauncherEnhancer/releases/latest"><span class="en">Download for Windows</span><span class="zh">下載 Windows 版</span><span class="external-icon" aria-hidden="true"></span></a>
           <a class="launcher-source-link" href="https://github.com/sif941025/FFXIVLauncherEnhancer"><span class="en">View source code</span><span class="zh">查看原始碼</span><span class="external-icon" aria-hidden="true"></span></a>
@@ -50,8 +50,10 @@
         <div class="launcher-side-heading"><span class="en">WHAT IT DOES</span><span class="zh">主要功能</span></div>
         <div class="launcher-benefit"><span class="launcher-benefit-number">01</span><div><strong><span class="en">Account switching</span><span class="zh">多帳號切換</span></strong><p><span class="en">Choose from accounts already saved in XIVLauncher.</span><span class="zh">直接選擇 XIVLauncher 已保存的帳號。</span></p></div></div>
         <div class="launcher-benefit"><span class="launcher-benefit-number">02</span><div><strong><span class="en">Flexible launch modes</span><span class="zh">彈性啟動模式</span></strong><p><span class="en">Start normally, without Dalamud, or with all plugins disabled.</span><span class="zh">選擇一般啟動、停用 Dalamud 或停用所有插件。</span></p></div></div>
-        <div class="launcher-benefit"><span class="launcher-benefit-number">03</span><div><strong><span class="en">Per-account OTP</span><span class="zh">各帳號獨立 OTP</span></strong><p><span class="en">Generate and fill TOTP codes, protected by Windows Credential Manager.</span><span class="zh">產生並填入 TOTP 驗證碼，密鑰由 Windows Credential Manager 保護。</span></p></div></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">03</span><div><strong><span class="en">Per-account OTP</span><span class="zh">各帳號獨立 OTP</span></strong><p><span class="en">Optionally save a secret for automatic TOTP entry, or enter each code manually in XIVLauncher.</span><span class="zh">可選擇安全保存密鑰以自動產生並填入 TOTP，也能完全不保存密鑰、直接手動輸入驗證碼。</span></p></div></div>
         <div class="launcher-benefit"><span class="launcher-benefit-number">04</span><div><strong><span class="en">Safe process management</span><span class="zh">安全管理遊戲程序</span></strong><p><span class="en">Track game processes by account and verify process identity before closing.</span><span class="zh">依帳號追蹤遊戲程序，關閉前會再次核對程序身分。</span></p></div></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">05</span><div><strong><span class="en">Independent Dalamud profiles</span><span class="zh">獨立 Dalamud 設定檔</span></strong><p><span class="en">Keep separate plugin environments per account, or continue using the shared XIVLauncher setup.</span><span class="zh">依帳號使用獨立插件環境，也能繼續沿用 XIVLauncher 共用設定。</span></p></div></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">06</span><div><strong><span class="en">Custom shortcuts and Beta channel</span><span class="zh">自訂捷徑與測試版通道</span></strong><p><span class="en">Customize built-in and personal website shortcuts; install Beta separately and update it with one click.</span><span class="zh">自訂內建及個人網站捷徑；測試版可獨立安裝並一鍵更新。</span></p></div></div>
         <p class="launcher-security-note"><span class="en">Your XIVLauncher passwords stay with XIVLauncher. Enhancer does not read or store them.</span><span class="zh">帳號密碼仍由 XIVLauncher 管理；Enhancer 不會讀取或保存密碼。</span></p>
       </div>
     </section>
@@ -65,7 +67,7 @@
       <div class="plugin-grid">
         <article class="plugin-card">
           <div class="plugin-card-head">
-            <img class="plugin-icon" src="https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png" alt="Guildhest Looper icon" width="56" height="56">
+            <img class="plugin-icon" src="./assets/guildhest-looper-icon.png" alt="Guildhest Looper icon" width="56" height="56">
             <div class="plugin-status stable"><span class="status-dot"></span><span class="en">STABLE</span><span class="zh">穩定版</span></div>
           </div>
           <div class="plugin-version">VERSION 1.2.12</div>

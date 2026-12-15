@@ -271,3 +271,8 @@ body{font-size:16px}
  .launcher-benefit p{font-size:13px}
  .plugin-card{min-height:0}
 }
+
+/* Custom application artwork. */
+.launcher-app-icon{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border:1px solid #d9e2df;border-radius:13px;background:#e9efed}
+@media(max-width:760px){.launcher-app-icon{width:60px;height:60px;flex-basis:60px}}
+@media(max-width:480px){.launcher-app-icon{width:54px;height:54px;flex-basis:54px}}

@@ -43,13 +43,16 @@ button{font:inherit}
 .plugin-command{display:flex;align-items:center;gap:13px;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:auto}
 .command-label{font:8px var(--mono);color:#87928f;letter-spacing:.1em}
 .plugin-command code{font:12px var(--mono);color:var(--accent)}
-.plugin-card-actions{display:flex;align-items:center;gap:15px;margin-top:15px}
+.plugin-card-actions{display:flex;align-items:center;gap:15px;margin-top:15px;flex-wrap:wrap}
 .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:0 13px;border-radius:4px;font-size:10px;font-weight:650;transition:background .15s,border-color .15s}
 .button-dark{background:#29383a;border:1px solid #29383a;color:#fff}
 .button-dark:hover{background:#3c5658;border-color:#3c5658}
 .button-outline{border:1px solid var(--line);background:transparent;color:var(--ink)}
 .button-outline:hover{border-color:var(--accent)}
 .plain-link{font-size:10px;color:var(--accent);font-weight:650}
+.external-icon{display:inline-block;position:relative;width:12px;height:12px;flex:0 0 12px;margin-left:3px;vertical-align:-1px;color:currentColor}
+.external-icon:before{content:"";position:absolute;left:1px;bottom:1px;width:8px;height:8px;border:1.4px solid currentColor;border-top:0;border-right:0;border-radius:1px}
+.external-icon:after{content:"";position:absolute;right:0;top:0;width:7px;height:7px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor}
 .card-note{margin:11px 0 0;color:#896b43;font-size:9px;line-height:1.5}
 .install-section{padding-bottom:68px}
 .install-panel{display:grid;grid-template-columns:1.12fr .88fr;border:1px solid var(--line);background:var(--surface)}
@@ -89,7 +92,7 @@ button{font:inherit}
 .detail-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
 .version-date{font:8px var(--mono);letter-spacing:.07em;color:#84908d}
 .detail-summary{max-width:710px;margin:23px 0 0;color:var(--muted);font-size:13px;line-height:1.9}
-.detail-actions{display:flex;align-items:center;gap:9px;margin-top:21px}
+.detail-actions{display:flex;align-items:center;gap:9px;margin-top:21px;flex-wrap:wrap}
 .detail-section{padding:48px 0;border-bottom:1px solid var(--line)}
 .detail-section h2{margin:7px 0 22px;font-size:23px;letter-spacing:-.035em;font-weight:630}
 .detail-feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
@@ -109,7 +112,6 @@ button{font:inherit}
 .shared-source{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 0 35px}
 .shared-source strong{display:block;margin-top:5px;font-size:12px;font-weight:650}
 @media(max-width:760px){.content-width{width:calc(100% - 36px)}.topbar{height:60px;padding:0 18px}.nav-links{gap:13px}.nav-links a{font-size:10px}.intro{padding:66px 0 50px}.intro h1{font-size:44px}.section-title{display:block}.section-count{display:block;margin-top:12px}.section-description{margin-top:12px}.plugin-grid{grid-template-columns:1fr}.plugin-card{min-height:0}.install-panel{grid-template-columns:1fr}.repository-box{border-left:0;border-top:1px solid var(--line)}.about-section{grid-template-columns:1fr;gap:19px}.detail-lower{grid-template-columns:1fr}.detail-feature-grid{grid-template-columns:1fr}.dependency-row{grid-template-columns:1fr 1fr;gap:5px 12px}.dependency-heading span:last-child{display:none}.dependency-row>*:last-child{grid-column:2}.footer{flex-wrap:wrap}.shared-source{align-items:flex-start;flex-direction:column}}
-@media(max-width:480px){.nav-links{gap:9px}.nav-links a{font-size:9px}.wordmark{font-size:10px}.language-button{padding:5px 7px}.intro h1{font-size:39px}.intro-meta{font-size:8px;gap:8px}.plugin-card{padding:19px}.plugin-card h3{font-size:20px}.detail-title-row{align-items:flex-start}.detail-title-row h1{font-size:26px}.detail-icon{width:51px;height:51px}.detail-actions{flex-wrap:wrap}.dependency-row{font-size:9px}.dependency-row strong{font-size:9px}}
+@media(max-width:480px){.nav-links{gap:9px}.nav-links a{font-size:9px}.wordmark{font-size:10px}.language-button{padding:5px 7px}.intro h1{font-size:39px}.intro-meta{font-size:8px;gap:8px}.plugin-card{padding:19px}.plugin-card h3{font-size:20px}.plugin-card-actions{gap:12px}.plugin-card-actions .button{min-height:42px;padding-inline:14px}.plugin-card-actions .plain-link{padding-block:8px}.detail-title-row{align-items:flex-start}.detail-title-row h1{font-size:26px}.detail-icon{width:51px;height:51px}.detail-actions{gap:10px}.detail-actions .button{min-height:42px}.dependency-row{font-size:9px}.dependency-row strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
-
 .wordmark-logo{display:block;width:28px;height:28px;min-width:28px;max-width:28px;min-height:28px;max-height:28px;flex:0 0 28px;object-fit:cover;object-position:center;border:1px solid #81918c;border-radius:0;overflow:hidden}

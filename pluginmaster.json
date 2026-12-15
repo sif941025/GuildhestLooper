@@ -29,25 +29,25 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Poetics gear exchange with safer NPC and shop automation.",
-    "Description": "All five built-in vendor tiers, strict item-level gear matching, automatic Currency Exchange page switching, native confirmation and exact currency/inventory verification. v0.0.45 moves game automation and native addon interactions to IFramework.Update; UiBuilder.Draw is reserved for plugin window rendering.",
-    "Changelog": "v0.0.45: Runtime execution-context fix. Inventory/shop polling, vendor navigation, page switching, purchase confirmation and verification now run on IFramework.Update; UiBuilder.Draw only renders the plugin window. Targets the v0.0.44 crash while switching Currency Exchange to Accessories. Compilation and packaging passed; live in-game crash verification remains pending.",
+    "Punchline": "Poetics gear exchange with validated native shop interaction.",
+    "Description": "All five built-in vendor tiers, strict item-level gear matching, automatic Currency Exchange page switching, validated native ButtonClick dispatch with initialized AtkEventData, purchase confirmation and exact currency/inventory verification.",
+    "Changelog": "v0.0.46: Restored v0.0.42's safe native event dispatch after v0.0.44 removed required event validation and AtkEventData. The dispatcher now verifies the owning addon, selects only the unique non-global ButtonClick event, preserves the full AtkEvent and passes a non-null initialized AtkEventData pointer. Retains v0.0.45's IFramework.Update execution context.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.45.0",
-    "TestingAssemblyVersion": "0.0.45.0",
+    "AssemblyVersion": "0.0.46.0",
+    "TestingAssemblyVersion": "0.0.46.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.45/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.45/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.45/poetics-factory-latest.zip",
-    "LastUpdate": 1797338360,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.46/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.46/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.46/poetics-factory-latest.zip",
+    "LastUpdate": 1797338753,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.45: Runtime execution-context fix. Inventory/shop polling, vendor navigation, page switching, purchase confirmation and verification now run on IFramework.Update; UiBuilder.Draw only renders the plugin window. Targets the v0.0.44 crash while switching Currency Exchange to Accessories. Compilation and packaging passed; live in-game crash verification remains pending."
+    "TestingChangelog": "v0.0.46: Restored v0.0.42's safe native event dispatch after v0.0.44 removed required event validation and AtkEventData. The dispatcher now verifies the owning addon, selects only the unique non-global ButtonClick event, preserves the full AtkEvent and passes a non-null initialized AtkEventData pointer. Retains v0.0.45's IFramework.Update execution context."
   }
 ]

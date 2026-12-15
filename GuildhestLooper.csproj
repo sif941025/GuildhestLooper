@@ -9,6 +9,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>enable</ImplicitUsings>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
-    <IconUrl>https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon.png</IconUrl>
+    <IconUrl>https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.2.12.png</IconUrl>
   </PropertyGroup>
 </Project>

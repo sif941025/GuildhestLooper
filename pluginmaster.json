@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics gear planner and multi-vendor exchange with dual-layout Currency Exchange detection, exact native ButtonClick dispatch for tabs and Yes, target-independent confirmation, same-vendor reopen between queued purchases, and inventory verification.",
-    "Changelog": "v0.0.41: Fixed Currency Exchange Armor / Accessories tabs and SelectYesno Yes to dispatch only the exact native ButtonClick event registered on the owning addon (KeyboundPilot/ Dalamud click pattern); callback 0 is only a fallback. Removed per-tick NPC Target requirement after a purchase request so FFXIV can clear target while opening confirmation. When the Currency Exchange closes after a verified purchase, automatically reopens the same vendor for the next queued item. Developer Tools clarifies global checked-gear uses Automatic Purchase engine; Developer Purchase status is only for single-item tests.",
+    "Description": "Poetics gear planner and multi-vendor exchange with complete native AtkEvent ButtonClick dispatch, diagnostic event-chain logging, target-independent purchase confirmation, same-vendor continuation and inventory verification.",
+    "Changelog": "v0.0.42: Fixes the actual synthetic mouse-click payload. Native ButtonClick now passes the complete original AtkEvent to the owning addon's ReceiveEvent without clearing NextEvent, StateFlags or ReturnFlags. Adds diagnostics for every event registered on the target button, including type, addon-listener match, global flag, parameter, selected node and event flags. Applied to Currency Exchange tabs and SelectYesno Yes. Retains v0.0.41 fixes for target-independent confirmation and reopening the same vendor between queued purchases.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.41.0",
-    "TestingAssemblyVersion": "0.0.41.0",
+    "AssemblyVersion": "0.0.42.0",
+    "TestingAssemblyVersion": "0.0.42.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.41/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.41/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.41/poetics-factory-latest.zip",
-    "LastUpdate": 1797332301,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.42/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.42/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.42/poetics-factory-latest.zip",
+    "LastUpdate": 1797333166,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.41: Fixed Currency Exchange Armor / Accessories tabs and SelectYesno Yes to dispatch only the exact native ButtonClick event registered on the owning addon (KeyboundPilot/ Dalamud click pattern); callback 0 is only a fallback. Removed per-tick NPC Target requirement after a purchase request so FFXIV can clear target while opening confirmation. When the Currency Exchange closes after a verified purchase, automatically reopens the same vendor for the next queued item. Developer Tools clarifies global checked-gear uses Automatic Purchase engine; Developer Purchase status is only for single-item tests."
+    "TestingChangelog": "v0.0.42: Fixes the actual synthetic mouse-click payload. Native ButtonClick now passes the complete original AtkEvent to the owning addon's ReceiveEvent without clearing NextEvent, StateFlags or ReturnFlags. Adds diagnostics for every event registered on the target button, including type, addon-listener match, global flag, parameter, selected node and event flags. Applied to Currency Exchange tabs and SelectYesno Yes. Retains v0.0.41 fixes for target-independent confirmation and reopening the same vendor between queued purchases."
   }
 ]

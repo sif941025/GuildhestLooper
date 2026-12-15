@@ -1667,6 +1667,7 @@ internal sealed partial class MainWindow : Window
         DrawHeader();
         DrawRuntimePanel();
         DrawDependencyPanel();
+        ImGui.Spacing();
 
         if (ImGui.BeginTabBar("##GuildhestLooperTabs"))
         {
@@ -1740,7 +1741,7 @@ internal sealed partial class MainWindow : Window
     {
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
-        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 152), true);
         ImGui.TextDisabled("COMBAT  /  BOSSMOD VBM");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
             controller.BossModReady ? "READY" : "UNAVAILABLE");
@@ -1748,7 +1749,7 @@ internal sealed partial class MainWindow : Window
         ImGui.EndChild();
 
         ImGui.SameLine();
-        ImGui.BeginChild("##VnavCard", new Vector2(0, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 152), true);
         ImGui.TextDisabled("NAVIGATION  /  VNAVMESH");
         ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
             !controller.VnavBossApproachEnabled ? "OPTIONAL / OFF" : controller.VnavReady ? "READY" : "UNAVAILABLE");

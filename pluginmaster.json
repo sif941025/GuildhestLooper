@@ -8,14 +8,14 @@
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.2.12.0",
-    "TestingAssemblyVersion": "1.2.15.0",
+    "TestingAssemblyVersion": "1.2.16.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.12/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.12/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.15/latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.16/latest.zip",
     "LastUpdate": 1797325012,
     "Tags": [
       "utility",
@@ -23,7 +23,7 @@
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.15（測試版）：修正測試版發布套件版本識別，延續 v1.2.14 的 Language 語言切換功能；English／繁體中文選擇會儲存於 Dalamud 設定。",
+    "TestingChangelog": "v1.2.16（測試版）：移除雙語雙視窗與語言切換功能，恢復單一英文介面；統一測試版標題與版本標示。",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   },
   {

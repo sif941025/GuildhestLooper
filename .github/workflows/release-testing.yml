@@ -9,6 +9,8 @@ on:
       - "**.cs"
       - "*.csproj"
       - "GuildhestLooper.json"
+      - "CombatPluginIntegration.cs"
+      - "VnavIntegration.cs"
       - "README.md"
       - "CHANGELOG.md"
       - "RELEASE_NOTES_v1.2.3.md"

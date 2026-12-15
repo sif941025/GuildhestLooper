@@ -1654,18 +1654,7 @@ internal sealed partial class MainWindow : Window
         SizeCondition = ImGuiCond.FirstUseEver;
     }
 
-    private void DrawLanguageSelector()
-    {
-        ImGui.SetNextItemWidth(180);
-        var languageIndex = configuration.Language == "zh-TW" ? 1 : 0;
-        if (ImGui.BeginCombo(languageIndex == 0 ? "Language" : "語言 / Language", languageIndex == 0 ? "English" : "繁體中文"))
-        {
-            if (ImGui.Selectable("English", languageIndex == 0) && configuration.Language != "en") { configuration.Language = "en"; saveConfiguration(); }
-            if (ImGui.Selectable("繁體中文", languageIndex == 1) && configuration.Language != "zh-TW") { configuration.Language = "zh-TW"; saveConfiguration(); }
-            ImGui.EndCombo();
-        }
-        ImGui.Separator();
-    }
+
 
     public override void Draw()
     {

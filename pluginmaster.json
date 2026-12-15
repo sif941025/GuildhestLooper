@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics-only gear planner with threshold-triggered multi-vendor exchange for checked items, automatic Currency Exchange page switching, native Exchange confirmation and inventory verification. Developer Mode supports an immediate cross-vendor test of checked gear.",
-    "Changelog": "v0.0.35: Added threshold-triggered multi-vendor exchange for every checked, missing Poetics item after the current duty exits. Visits the required Lv.50–90 vendors, switches Weapons / Armor / Accessories and InclusionShop pages, confirms purchases and verifies inventory. Gear-tab Developer Mode can immediately test all checked gear across vendors without waiting for the threshold. Respects the Poetics reserve; farming remains stopped after exchange completion.",
+    "Description": "Poetics-only gear planner with threshold-triggered multi-vendor exchange for checked items, automatic Currency Exchange page switching, native Exchange confirmation and inventory verification. Developer Tools has a top-level all-vendor test action for the global checked gear list.",
+    "Changelog": "v0.0.36: Moved the prominent global 'TEST ALL CHECKED GEAR — ALL VENDORS' action to the top of Developer Tools, directly under the Developer Mode checkbox. Shows global checked-plan counts, real-currency warning and live multi-vendor progress; changes to a stop button while running. Same action remains available from Gear tab. Underlying v0.0.35 multi-vendor purchase logic unchanged.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.35.0",
-    "TestingAssemblyVersion": "0.0.35.0",
+    "AssemblyVersion": "0.0.36.0",
+    "TestingAssemblyVersion": "0.0.36.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.35/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.35/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.35/poetics-factory-latest.zip",
-    "LastUpdate": 1797324868,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.36/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.36/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.36/poetics-factory-latest.zip",
+    "LastUpdate": 1797325229,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.35: Added threshold-triggered multi-vendor exchange for every checked, missing Poetics item after the current duty exits. Visits the required Lv.50–90 vendors, switches Weapons / Armor / Accessories and InclusionShop pages, confirms purchases and verifies inventory. Gear-tab Developer Mode can immediately test all checked gear across vendors without waiting for the threshold. Respects the Poetics reserve; farming remains stopped after exchange completion."
+    "TestingChangelog": "v0.0.36: Moved the prominent global 'TEST ALL CHECKED GEAR — ALL VENDORS' action to the top of Developer Tools, directly under the Developer Mode checkbox. Shows global checked-plan counts, real-currency warning and live multi-vendor progress; changes to a stop button while running. Same action remains available from Gear tab. Underlying v0.0.35 multi-vendor purchase logic unchanged."
   }
 ]

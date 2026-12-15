@@ -30,24 +30,24 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "All five Poetics vendor tiers with strict item-level routing and automatic Exchange confirmation.",
-    "Description": "Poetics gear planner and multi-vendor exchange with dual-layout Currency Exchange item detection, automatic page switching, verified SelectYesno purchase confirmation, and live Developer Tools diagnostics.",
-    "Changelog": "v0.0.38: Fixed no-purchase stalls after Currency Exchange page selection by reading both ShopExchangeCurrency AtkValue layouts (standard 1066/456/1310 and shifted -2: 1064/454/1308). Chooses the layout that contains the expected Item ID and scores valid game gear rows; the matching callback index follows that layout. Vendor opener timeouts now log the expected Item ID and parsed offers; auto-purchasing stops explicitly instead of silently skipping an unresolved Currency Exchange item. Developer Tools now shows vendor opener, purchase engine and shop reader status. v0.0.37 SelectYesno price verification remains.",
+    "Description": "Poetics gear planner and multi-vendor exchange with dual-layout Currency Exchange item detection, verified 16-value SelectYesno purchase confirmation, native Yes dispatch, automatic page switching and live Developer Tools diagnostics.",
+    "Changelog": "v0.0.39: Fixed automatic confirmation of the real 16-value item-bearing SelectYesno dialog (instead of the incorrect 22-value expectation). Validates item ID including the +500,000 collectible encoding, localized item name, currency name with English singular/plural support, and exact total Poetics cost. Clicks the registered Yes-button event and falls back to native SelectYesno callback 0 only after all checks pass. Currency Exchange Armor/Accessories radio tabs now dispatch their actual registered event type rather than requiring ButtonClick.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.38.0",
-    "TestingAssemblyVersion": "0.0.38.0",
+    "AssemblyVersion": "0.0.39.0",
+    "TestingAssemblyVersion": "0.0.39.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.38/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.38/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.38/poetics-factory-latest.zip",
-    "LastUpdate": 1797328433,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.39/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.39/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.39/poetics-factory-latest.zip",
+    "LastUpdate": 1797329480,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.38: Fixed no-purchase stalls after Currency Exchange page selection by reading both ShopExchangeCurrency AtkValue layouts (standard 1066/456/1310 and shifted -2: 1064/454/1308). Chooses the layout that contains the expected Item ID and scores valid game gear rows; the matching callback index follows that layout. Vendor opener timeouts now log the expected Item ID and parsed offers; auto-purchasing stops explicitly instead of silently skipping an unresolved Currency Exchange item. Developer Tools now shows vendor opener, purchase engine and shop reader status. v0.0.37 SelectYesno price verification remains."
+    "TestingChangelog": "v0.0.39: Fixed automatic confirmation of the real 16-value item-bearing SelectYesno dialog (instead of the incorrect 22-value expectation). Validates item ID including the +500,000 collectible encoding, localized item name, currency name with English singular/plural support, and exact total Poetics cost. Clicks the registered Yes-button event and falls back to native SelectYesno callback 0 only after all checks pass. Currency Exchange Armor/Accessories radio tabs now dispatch their actual registered event type rather than requiring ButtonClick."
   }
 ]

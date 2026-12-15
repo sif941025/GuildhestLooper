@@ -276,3 +276,52 @@ body{font-size:16px}
 .launcher-app-icon{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border:1px solid #d9e2df;border-radius:13px;background:#e9efed}
 @media(max-width:760px){.launcher-app-icon{width:60px;height:60px;flex-basis:60px}}
 @media(max-width:480px){.launcher-app-icon{width:54px;height:54px;flex-basis:54px}}
+
+
+/* Dark interface refresh — TCLauncher-inspired dark surfaces, clear hierarchy and restrained accent lighting. */
+:root{color-scheme:dark;--paper:#101519;--surface:#171f24;--ink:#e5ecee;--muted:#9aa9ad;--line:#2b383e;--accent:#78b9b2;--accent-soft:#203432;--gold:#c6a978;--warning:#d29b70;--shadow-soft:0 14px 34px rgba(0,0,0,.24)}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(72,117,113,.13),transparent 48%),var(--paper);color:var(--ink)}
+.topbar{background:rgba(16,21,25,.92);border-color:var(--line)}
+.wordmark-logo{border-color:#536a6b}
+.nav-links a,.language-button{color:var(--muted)}
+.language-button{background:#151d22;border-color:var(--line);color:var(--ink)}
+.intro{border-color:var(--line)}
+.intro-meta,.section-count,.plugin-version,.version-label,.command-label,.repository-label,.dependency-heading,.footer{color:#819196}
+.plugin-card,.install-panel,.launcher-feature{background:var(--surface);border-color:var(--line);box-shadow:0 14px 38px rgba(0,0,0,.18)}
+.plugin-card:hover{border-color:#496b68;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+.plugin-icon,.detail-icon{background:#202a30;border-color:#35434a}
+.plugin-monogram,.detail-monogram{background:#243633;color:#8ccbc1}
+.plugin-status{background:#20292e;border-color:#38464c;color:#b0bdc0}
+.plugin-status.stable{color:#9bd0a8;border-color:#365542;background:#1b2a23}
+.plugin-status.testing{color:#e0bd83;border-color:#5d4b32;background:#2a241b}
+.plugin-summary strong,.plugin-card h3,.dependency-row strong,.detail-feature h3,.detail-note strong,.launcher-benefit strong{color:var(--ink)}
+.feature-list li{color:#b3c0c2}
+.plugin-command,.dependency-row,.dependency-table-wrap,.about-section,.footer{border-color:var(--line)}
+.button-dark{background:#315e5a;border-color:#477a74;color:#f2fbf9}
+.button-dark:hover{background:#40756f;border-color:#61958e}
+.button-outline{border-color:#435158;color:var(--ink)}
+.plain-link,.launcher-source-link{color:#8bcac1}
+.repository-box{background:#131b20}
+.repository-box>code{background:#0e1418;border-color:#34434a;color:#9bcac3}
+.copy-status{color:#9bd0a8}
+.dependency-row{color:#aab7ba}
+.table-note,.about-copy p,.detail-feature p,.detail-note p,.command-panel p,.plugin-summary,.section-description{color:var(--muted)}
+.about-links a{color:#b7c4c6;border-color:var(--line)}
+.detail-header,.detail-section,.shared-source{border-color:var(--line)}
+.detail-note,.command-panel{background:#182126;border-color:#344148}
+.warning-note{background:#29231c;border-color:#594630}
+.warning-note strong,.card-note{color:#e0b27c}
+.launcher-feature{border-color:#34454a}
+.launcher-feature-copy{background:#171f24}
+.launcher-feature-side{background:#131b20;border-color:#2b383e}
+.launcher-kicker{color:#8bcac1}
+.launcher-overline,.launcher-side-heading,.launcher-benefit-number{color:#82969a}
+.launcher-title-row h2{color:#e7eeee}
+.launcher-description,.launcher-benefit p,.launcher-security-note{color:#a7b5b8}
+.launcher-app-icon{background:#202a30;border-color:#3b4b50}
+.platform-chip{background:#11191d;border-color:#35434a;color:#a9b8ba}
+.launcher-benefit{border-color:#2c3a40}
+.detail-icon{background:#202a30}
+.detail-feature{border-color:var(--line)}
+.detail-feature:hover{background:rgba(120,185,178,.055)}
+@media(max-width:760px){.repository-box{border-top-color:var(--line)}}

@@ -1650,7 +1650,7 @@ internal sealed partial class MainWindow : Window
         preferredTargets = controller.PreferredCommendationTargets.ToList();
         entryMessage = controller.EntryMessage;
         completionMessage = controller.CompletionMessage;
-        Size = new Vector2(760, 760);
+        Size = new Vector2(860, 720);
         SizeCondition = ImGuiCond.FirstUseEver;
     }
 
@@ -1714,20 +1714,24 @@ internal sealed partial class MainWindow : Window
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
         ImGui.TextDisabled($"v{typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "?"}  |  TESTING");
-        ImGui.Text("Under the Armor  ·  Duty Finder automation");
+        ImGui.SameLine();
+        ImGui.TextDisabled("  •  AUTOMATION");
+        ImGui.TextDisabled("UNDER THE ARMOR");
         ImGui.Separator();
     }
 
     private void DrawRuntimePanel()
     {
-        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 104), true);
-        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor,
-            controller.Enabled ? "LOOP ACTIVE" : "LOOP STOPPED");
+        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 88), true);
+        ImGui.TextDisabled("AUTOMATION");
         ImGui.SameLine();
+        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor,
+            controller.Enabled ? "RUNNING" : "STOPPED");
+        ImGui.SameLine();
+        ImGui.SetCursorPosX(Math.Max(ImGui.GetCursorPosX(), ImGui.GetWindowWidth() - 172));
         var buttonLabel = controller.Enabled ? "Stop loop" : "Start loop";
-        if (ImGui.Button(buttonLabel, new Vector2(150, 34)))
+        if (ImGui.Button(buttonLabel, new Vector2(148, 28)))
             controller.SetEnabled(!controller.Enabled);
-
         ImGui.TextWrapped(controller.Status);
         ImGui.EndChild();
     }
@@ -1736,16 +1740,16 @@ internal sealed partial class MainWindow : Window
     {
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
-        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("BOSSMOD — AUTOROTATION + AI");
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("COMBAT  /  BOSSMOD VBM");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
             controller.BossModReady ? "READY" : "UNAVAILABLE");
         ImGui.TextWrapped(controller.BossModStatus);
         ImGui.EndChild();
 
         ImGui.SameLine();
-        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("VNAVMESH");
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("NAVIGATION  /  VNAVMESH");
         ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
             !controller.VnavBossApproachEnabled ? "OPTIONAL / OFF" : controller.VnavReady ? "READY" : "UNAVAILABLE");
         ImGui.TextWrapped(controller.VnavStatus);
@@ -2041,10 +2045,13 @@ internal sealed partial class MainWindow
 
     private void ZhDrawRuntimePanel()
     {
-        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 104), true);
-        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor, controller.Enabled ? "循環執行中" : "循環已停止");
+        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 88), true);
+        ImGui.TextDisabled("自動化狀態");
         ImGui.SameLine();
-        if (ImGui.Button(controller.Enabled ? "停止循環" : "開始循環", new Vector2(150, 34)))
+        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor, controller.Enabled ? "執行中" : "已停止");
+        ImGui.SameLine();
+        ImGui.SetCursorPosX(Math.Max(ImGui.GetCursorPosX(), ImGui.GetWindowWidth() - 172));
+        if (ImGui.Button(controller.Enabled ? "停止循環" : "開始循環", new Vector2(148, 28)))
             controller.SetEnabled(!controller.Enabled);
         ImGui.TextWrapped(ZhTranslateStatus(controller.Status));
         ImGui.EndChild();
@@ -2054,14 +2061,14 @@ internal sealed partial class MainWindow
     {
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
-        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("BOSSMOD — 職業循環 + AI");
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("戰鬥模組  /  BOSSMOD VBM");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor, controller.BossModReady ? "就緒" : "無法使用");
         ImGui.TextWrapped(ZhTranslateStatus(controller.BossModStatus));
         ImGui.EndChild();
         ImGui.SameLine();
-        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("VNAVMESH 尋路");
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("導航模組  /  VNAVMESH");
         ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
             !controller.VnavBossApproachEnabled ? "選用／未啟用" : controller.VnavReady ? "就緒" : "無法使用");
         ImGui.TextWrapped(ZhTranslateStatus(controller.VnavStatus));

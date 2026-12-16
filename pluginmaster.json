@@ -35,20 +35,20 @@
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.54.0",
+    "TestingAssemblyVersion": "0.0.55.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.54/poetics-factory-latest.zip",
-    "LastUpdate": 1797413961,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.55/poetics-factory-latest.zip",
+    "LastUpdate": 1797418784,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.54 testing: Fix Hismena DoM routing for THM/ACN/CNJ/BLU gear (including Item ID 16381); retry stale Currency Exchange page selection; continue multi-item purchases after a shop closes or an item is unavailable; only advance after inventory verification; retry Enna/Rhalgr's Reach VNAV vendor navigation with additional NPC diagnostics. Any skipped selected gear keeps the overall exchange failed so AutoDuty is not resumed prematurely. In-game validation of navigation, page switching and sequential purchases is still required.",
+    "TestingChangelog": "v0.0.55 testing: Adds duty-driven Intelligent Leveling using the game's actual average iLvl and AutoDuty's level-eligible leveling duty requirements. Calculates the minimum Poetics gear upgrades, reuses verified multi-vendor exchange, equips and rechecks actual average iLvl, farms The Porta Decumana (Lv.50) when Poetics are insufficient, and invokes AutoDuty /ad repair between farming runs when durability reaches the configured threshold. AutoDuty must already be in Leveling mode; that selection still requires manual confirmation. Build/package CI passed; in-game validation remains required.",
     "DalamudApiLevel": 15
   }
 ]

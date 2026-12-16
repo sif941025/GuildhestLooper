@@ -30,25 +30,25 @@
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
     "Punchline": "Poetics farming, role-grouped gear planning and AutoDuty Leveling exchange support.",
-    "Description": "Global gear checklist with all-page clearing, solo Duty Support continuation, purchase-count protection and an optional AutoDuty Leveling exchange bridge.",
+    "Description": "Global Poetics gear checklist with verified multi-item exchange, all-page clearing, solo Duty Support continuation, robust vendor navigation and optional AutoDuty Leveling gear exchange.",
     "Changelog": "v0.0.52 testing: Adds clear-all across every gear-planner page, role-grouped job selection, solo Duty Support continuation when no human ContentId is reported, and an opt-in AutoDuty Leveling gear exchange bridge. Requires an active AutoDuty Leveling loop; the plugin cannot verify or switch AutoDuty's mode.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.53.0",
+    "TestingAssemblyVersion": "0.0.54.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.53/poetics-factory-latest.zip",
-    "LastUpdate": 1797412202,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.54/poetics-factory-latest.zip",
+    "LastUpdate": 1797413961,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.53 testing: Adds opt-in Automatic Leveling gear milestone detection for levels 50/60/70/80/90. Pauses AutoDuty at a milestone, waits for the current duty and queue to clear, then runs verified multi-vendor exchange for selected missing gear for the active job and tier only. Does not yet auto-farm Poetics when the balance is insufficient; in-game validation is required.",
+    "TestingChangelog": "v0.0.54 testing: Fix Hismena DoM routing for THM/ACN/CNJ/BLU gear (including Item ID 16381); retry stale Currency Exchange page selection; continue multi-item purchases after a shop closes or an item is unavailable; only advance after inventory verification; retry Enna/Rhalgr's Reach VNAV vendor navigation with additional NPC diagnostics. Any skipped selected gear keeps the overall exchange failed so AutoDuty is not resumed prematurely. In-game validation of navigation, page switching and sequential purchases is still required.",
     "DalamudApiLevel": 15
   }
 ]

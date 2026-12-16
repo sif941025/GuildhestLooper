@@ -29,25 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Poetics farming with automatic gear exchange and farming resume.",
-    "Description": "All five built-in Poetics vendor tiers, strict gear matching, automatic Currency Exchange page switching, validated native purchase confirmation and exact Poetics/inventory verification. After the Poetics threshold is reached, the plugin completes the selected multi-vendor gear exchange and automatically resumes the previous NPC Support or Party Duty Finder farming mode. Failed or cancelled exchanges remain safely paused.",
-    "Changelog": "v0.0.48 testing: Automatically resumes the previously selected farming mode after all checked missing Poetics gear has been successfully exchanged across the required vendors. No-missing-gear is treated as a successful no-op; failed or cancelled exchange remains paused. Threshold re-arms only after Poetics falls below the configured threshold. Preserves the v0.0.47 in-game verified purchase flow.",
+    "Punchline": "Poetics farming with gear exchange and automatic resume.",
+    "Description": "All five built-in Poetics vendor tiers, strict gear matching, validated native purchase confirmation and exact Poetics/inventory verification. Threshold farming resumes only after an explicit successful multi-vendor exchange or a no-work result; failed or cancelled exchanges remain paused.",
+    "Changelog": "v0.0.49 testing: The farming controller now uses explicit multi-vendor outcomes (running, completed, no work, failed) instead of matching user-facing status wording. Preserves the v0.0.48 farm/exchange/resume loop and the v0.0.47 in-game verified purchase flow.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.48.0",
-    "TestingAssemblyVersion": "0.0.48.0",
+    "AssemblyVersion": "0.0.49.0",
+    "TestingAssemblyVersion": "0.0.49.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.48/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.48/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.48/poetics-factory-latest.zip",
-    "LastUpdate": 1797348600,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.49/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.49/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.49/poetics-factory-latest.zip",
+    "LastUpdate": 1797380227,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.48 testing: Automatically resumes the previously selected farming mode after all checked missing Poetics gear has been successfully exchanged across the required vendors. No-missing-gear is treated as a successful no-op; failed or cancelled exchange remains paused. Threshold re-arms only after Poetics falls below the configured threshold. Preserves the v0.0.47 in-game verified purchase flow."
+    "TestingChangelog": "v0.0.49 testing: The farming controller now uses explicit multi-vendor outcomes (running, completed, no work, failed) instead of matching user-facing status wording. Preserves the v0.0.48 farm/exchange/resume loop and the v0.0.47 in-game verified purchase flow.",
+    "DalamudApiLevel": 15
   }
 ]

@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Poetics farming with gear exchange and automatic resume.",
-    "Description": "All five built-in Poetics vendor tiers, strict gear matching, validated native purchase confirmation and exact Poetics/inventory verification. Threshold farming resumes only after an explicit successful multi-vendor exchange or a no-work result; failed or cancelled exchanges remain paused.",
-    "Changelog": "v0.0.49 testing: The farming controller now uses explicit multi-vendor outcomes (running, completed, no work, failed) instead of matching user-facing status wording. Preserves the v0.0.48 farm/exchange/resume loop and the v0.0.47 in-game verified purchase flow.",
+    "Punchline": "Poetics farming with gear quantities and owned-gear protection.",
+    "Description": "Poetics farming and verified gear exchange. Start during verified solo runs, bulk select filtered gear, set remaining quantities, and protect against duplicate owned gear by default.",
+    "Changelog": "v0.0.50 testing: continue inside a verified solo Porta Decumana run; bulk-select or clear the current gear filters; set remaining copies to acquire; verified purchases decrement the count. Owned-gear protection defaults on (one normal gear copy, two rings) and can be disabled for extras.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.49.0",
-    "TestingAssemblyVersion": "0.0.49.0",
+    "AssemblyVersion": "0.0.50.0",
+    "TestingAssemblyVersion": "0.0.50.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.49/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.49/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.49/poetics-factory-latest.zip",
-    "LastUpdate": 1797380227,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.50/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.50/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.50/poetics-factory-latest.zip",
+    "LastUpdate": 1797382511,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.49 testing: The farming controller now uses explicit multi-vendor outcomes (running, completed, no work, failed) instead of matching user-facing status wording. Preserves the v0.0.48 farm/exchange/resume loop and the v0.0.47 in-game verified purchase flow.",
+    "TestingChangelog": "v0.0.50 testing: continue inside a verified solo Porta Decumana run; bulk-select or clear the current gear filters; set remaining copies to acquire; verified purchases decrement the count. Owned-gear protection defaults on (one normal gear copy, two rings) and can be disabled for extras.",
     "DalamudApiLevel": 15
   }
 ]

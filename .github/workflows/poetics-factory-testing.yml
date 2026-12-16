@@ -39,6 +39,17 @@ jobs:
           $master = Get-Content "pluginmaster.json" -Raw | ConvertFrom-Json | Where-Object { $_.InternalName -eq "PoeticsFactory" }
           if ($project.Project.PropertyGroup.Version -ne "0.0.14") { throw "Expected embedded mirror v0.0.14." }
           if ($manifest.AssemblyVersion -ne $project.Project.PropertyGroup.AssemblyVersion) { throw "Project and manifest versions differ." }
-          if ($master.AssemblyVersion -ne $manifest.AssemblyVersion) { throw "pluginmaster and manifest versions differ." }
+          if ($null -eq $master) { throw "PoeticsFactory entry is missing from pluginmaster.json." }
+          $legacyVersion = [version]$manifest.AssemblyVersion
+          $publishedVersion = [version]$master.AssemblyVersion
+          if ($publishedVersion -le $legacyVersion) { throw "The shared plugin entry must point to a newer standalone release than the legacy mirror." }
+          if ($master.RepoUrl -ne "https://github.com/sif941025/PoeticsFactory") { throw "The shared entry must use the standalone Poetics Factory repository." }
+          $releaseVersion = $publishedVersion.ToString(3)
+          $expectedReleaseUrl = "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v$releaseVersion/poetics-factory-latest.zip"
+          foreach ($linkName in @("DownloadLinkInstall", "DownloadLinkUpdate", "DownloadLinkTesting")) {
+            if ($master.$linkName -ne $expectedReleaseUrl) { throw "$linkName does not point to the plugin's declared standalone release." }
+          }
+          if ([int]$master.DalamudApiLevel -ne 15 -or [int]$master.TestingDalamudApiLevel -ne 15) { throw "The standalone plugin must declare API level 15 for both channels." }
+          if ($master.IsTestingExclusive -ne $false) { throw "The v0.0.x plugin release must remain available to the shared custom repository." }
           dotnet restore PoeticsFactory/PoeticsFactory.csproj
           dotnet build PoeticsFactory/PoeticsFactory.csproj -c Release --no-restore

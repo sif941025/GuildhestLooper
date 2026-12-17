@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Prepare Poetics gear, then restore AutoDuty's automatic Support/Trust Leveling.",
-    "Description": "Poetics farming, verified incremental gear upgrades, adaptive EXP gear protection and automatic AutoDuty Leveling restoration.",
+    "Punchline": "Take over required gear upgrades when AutoDuty Leveling naturally stops, then restore automatic Support/Trust Leveling.",
+    "Description": "Poetics farming with automatic gear handoff when AutoDuty Leveling ends on an item-level gate, equipped-item verification, adaptive EXP gear protection and automatic Support/Trust restore.",
     "Changelog": "v0.0.52 testing: Adds clear-all across every gear-planner page, role-grouped job selection, solo Duty Support continuation when no human ContentId is reported, and an opt-in AutoDuty Leveling gear exchange bridge. Requires an active AutoDuty Leveling loop; the plugin cannot verify or switch AutoDuty's mode.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.64.0",
+    "TestingAssemblyVersion": "0.0.66.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.64/poetics-factory-latest.zip",
-    "LastUpdate": 1797511181,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.66/poetics-factory-latest.zip",
+    "LastUpdate": 1797516119,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.64 testing: Before stopping AutoDuty, Poetics Factory verifies the required Stop, Run, SetConfig, GetConfig, status and duty-path IPCs. It enables AutoDuty's own PreferTrustOverSupportLeveling option through SetConfig when needed. After a successful Poetics gear exchange, it bootstraps AutoDuty with a current-level eligible duty, calls AutoDuty.Run, then restores the base Leveling mode with SetConfig('leveling','Support') after Run (because Run clears LevelingMode). AutoDuty itself then selects Support or Trust based on its level, Trust roster and own leveling logic. The package passed Windows .NET 10 build and package verification; live game behavior still requires user testing.",
+    "TestingChangelog": "v0.0.66 testing: Intelligent Leveling now observes AutoDuty's Leveling loop after you confirm AutoDuty is configured for Leveling while its loop is active. If that observed loop naturally transitions to IsStopped=true / IsLooping=false while AutoDuty remains configured as Looping with Support/Trust duty mode, and the next level-eligible duty requires a higher unsynced live average iLvl, Poetics Factory takes over after the current duty and Duty Finder queue clear. It preflights Stop/Run/SetConfig recovery IPCs while AutoDuty is still running, adopts an already-stopped loop without sending a duplicate Stop, performs the minimum Poetics gear exchange, verifies actual equipped average iLvl, then restores AutoDuty with Run followed by SetConfig(leveling=Support). AutoDuty continues to own the built-in Support/Trust choice. The v0.0.65 EquippedItems scan fix is retained. Windows .NET 10 build, package verification, ZIP upload and GitHub Release passed; in-game integration testing is still required.",
     "DalamudApiLevel": 15
   }
 ]

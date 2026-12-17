@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Take over required gear upgrades when AutoDuty Leveling naturally stops, then restore automatic Support/Trust Leveling.",
-    "Description": "Poetics farming with automatic gear handoff when AutoDuty Leveling ends on an item-level gate, equipped-item verification, adaptive EXP gear protection and automatic Support/Trust restore.",
+    "Punchline": "Detect already-equipped gear correctly, prepare missing Poetics upgrades, then restore AutoDuty Leveling.",
+    "Description": "Poetics farming with AutoDuty natural Leveling handoff, authoritative equipped-item detection through Dalamud IGameInventory, adaptive EXP gear protection and automatic Support/Trust restore.",
     "Changelog": "v0.0.52 testing: Adds clear-all across every gear-planner page, role-grouped job selection, solo Duty Support continuation when no human ContentId is reported, and an opt-in AutoDuty Leveling gear exchange bridge. Requires an active AutoDuty Leveling loop; the plugin cannot verify or switch AutoDuty's mode.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.66.0",
+    "TestingAssemblyVersion": "0.0.67.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.66/poetics-factory-latest.zip",
-    "LastUpdate": 1797516119,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.67/poetics-factory-latest.zip",
+    "LastUpdate": 1797517255,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.66 testing: Intelligent Leveling now observes AutoDuty's Leveling loop after you confirm AutoDuty is configured for Leveling while its loop is active. If that observed loop naturally transitions to IsStopped=true / IsLooping=false while AutoDuty remains configured as Looping with Support/Trust duty mode, and the next level-eligible duty requires a higher unsynced live average iLvl, Poetics Factory takes over after the current duty and Duty Finder queue clear. It preflights Stop/Run/SetConfig recovery IPCs while AutoDuty is still running, adopts an already-stopped loop without sending a duplicate Stop, performs the minimum Poetics gear exchange, verifies actual equipped average iLvl, then restores AutoDuty with Run followed by SetConfig(leveling=Support). AutoDuty continues to own the built-in Support/Trust choice. The v0.0.65 EquippedItems scan fix is retained. Windows .NET 10 build, package verification, ZIP upload and GitHub Release passed; in-game integration testing is still required.",
+    "TestingChangelog": "v0.0.67 testing: Use Dalamud API 15 IGameInventory.GetInventoryItems(EquippedItems) as the primary equipped gear source, keyed by GameInventoryItem.InventorySlot and BaseItemId. Resolve symbolic links through the backing native item address and cross-check/fill with the native EquippedItems container and InventoryManager.EquippedItemsInventoryType. The same unified equipment map is used by the gear planner, already-equipped checks, protected-slot guard and owned-count calculation. If Sage MainHand slot 0 is Item 35779, it must be detected as already equipped and skipped rather than searched in the 15 bag/Armoury containers. If MainHand cannot be confirmed, the planner stops instead of risking a duplicate purchase. Diagnostics include IGameInventory counts, native container state and exact equipped slots. The plugin header now shows the actual assembly version. Retains v0.0.66 AutoDuty natural Leveling-stop handoff. Windows .NET 10 build, package verification and Release passed; live in-game verification still required.",
     "DalamudApiLevel": 15
   }
 ]

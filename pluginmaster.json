@@ -35,20 +35,20 @@
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.60.0",
+    "TestingAssemblyVersion": "0.0.61.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.60/poetics-factory-latest.zip",
-    "LastUpdate": 1797506478,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.61/poetics-factory-latest.zip",
+    "LastUpdate": 1797507343,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.60 testing: Intelligent Leveling now targets the next leveling duty unlocked at current job level + 1. It uses the game's live average iLvl as the sole overall baseline and plans only the next best Poetics replacement for a weak equipped slot. The plugin exchanges and immediately equips that one item, then re-reads the live average and repeats until the next-duty requirement is met. It no longer rejects incremental upgrades because the complete set of possible remaining items cannot close the entire gap at once. It also accounts for Halone's Earring (Item 52439), whose effective iLvl scales with character level and whose static Item sheet iLvl 690 must not be used as the equipped effective iLvl. If Poetics are insufficient for the next item, farm The Porta Decumana for that piece before continuing. Outside a duty with the next iLvl gate blocking queue entry, the plugin takes over at the safe between-duty point; inside a duty, it waits for completion before pausing. Windows build/package CI passed; live vendor/equip/AutoDuty behavior still requires FFXIV testing.",
+    "TestingChangelog": "v0.0.61 testing: Fixes false 'planned item not present' messages after a successful equip move. Verifies the actual target equipment slot through InventoryManager.GetInventorySlot instead of direct EquippedItems array indexing; resolves symbolic items and flags; scans the combined ArmoryRings container as well as other Armoury slots. Adds a cross-check against the game's inventory count and logs MoveItemSlot's result, so it can distinguish an item already equipped/missed by the slot scan from an item not actually delivered. Retains v0.0.60 incremental next-duty gear upgrades, live-average checks, Poetics farming fallback and the adaptive Halone's Earring (52439) handling. Windows build/package CI passed; actual item purchase/equip verification still needs in-game testing.",
     "DalamudApiLevel": 15
   }
 ]

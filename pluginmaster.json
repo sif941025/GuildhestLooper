@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory",
-    "Punchline": "Stop AutoDuty's route and queue helper before Poetics gear exchange; preserve adaptive leveling equipment.",
-    "Description": "Global Poetics gear checklist with verified multi-item exchange, robust vendor navigation, protected adaptive leveling gear and AutoDuty Leveling handoff.",
+    "Punchline": "Prepare Poetics gear, then restore AutoDuty's automatic Support/Trust Leveling.",
+    "Description": "Poetics farming, verified incremental gear upgrades, adaptive EXP gear protection and automatic AutoDuty Leveling restoration.",
     "Changelog": "v0.0.52 testing: Adds clear-all across every gear-planner page, role-grouped job selection, solo Duty Support continuation when no human ContentId is reported, and an opt-in AutoDuty Leveling gear exchange bridge. Requires an active AutoDuty Leveling loop; the plugin cannot verify or switch AutoDuty's mode.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.63.0",
+    "TestingAssemblyVersion": "0.0.64.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.63/poetics-factory-latest.zip",
-    "LastUpdate": 1797509508,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.64/poetics-factory-latest.zip",
+    "LastUpdate": 1797511181,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.63 testing: Fixes the remaining manual AutoDuty gear-exchange path. Both Intelligent Leveling and the manual AutoDuty bridge now use the public AutoDuty.Stop IPC instead of relying on /ad pause, wait for AutoDuty.IsStopped=true and AutoDuty.IsLooping=false, and withdraw any pending Duty Finder queue before starting vendor automation. If a duty enters during the stop handoff, the exchange is cancelled and AutoDuty is restarted for the current duty. Manual recovery checks whether AutoDuty is already looping to avoid duplicate Run requests. Intelligent Leveling protects adaptive EXP gear Item 52439 from automatic selection and replacement. Windows .NET 10 build and package verification passed; live FFXIV queue handoff, equipment preservation and restart still require in-game testing.",
+    "TestingChangelog": "v0.0.64 testing: Before stopping AutoDuty, Poetics Factory verifies the required Stop, Run, SetConfig, GetConfig, status and duty-path IPCs. It enables AutoDuty's own PreferTrustOverSupportLeveling option through SetConfig when needed. After a successful Poetics gear exchange, it bootstraps AutoDuty with a current-level eligible duty, calls AutoDuty.Run, then restores the base Leveling mode with SetConfig('leveling','Support') after Run (because Run clears LevelingMode). AutoDuty itself then selects Support or Trust based on its level, Trust roster and own leveling logic. The package passed Windows .NET 10 build and package verification; live game behavior still requires user testing.",
     "DalamudApiLevel": 15
   }
 ]

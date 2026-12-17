@@ -35,20 +35,20 @@
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.58.0",
+    "TestingAssemblyVersion": "0.0.59.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.58/poetics-factory-latest.zip",
-    "LastUpdate": 1797503721,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.59/poetics-factory-latest.zip",
+    "LastUpdate": 1797504311,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.58 testing: Adds complete Intelligent Leveling candidate scanning without the 100-row Gear UI limit. If the planner cannot reach the target duty average iLvl, it now reports the matching supported Poetics item count, upgradeable slots, each slot's current and target item level, total possible weighted gain, required gain, theoretical maximum reachable average and slots without a supported upgrade. It also distinguishes inventory-unavailable and game-average/slot-data mismatch states. Retains v0.0.57 fixes: automated gear targets do not require manual Gear checkboxes, and AutoDuty is paused only in the safe between-duty window after the current duty and queue clear. Windows build/package CI passed; character-specific diagnostics and vendor/equip behavior still require FFXIV testing.",
+    "TestingChangelog": "v0.0.59 testing: Fixes equipped average iLvl reconstruction by mapping live EquippedItems via InventoryItem.Slot (native slot) and resolved InventoryItem.GetItemId(), not by assuming container array indices equal gearset slot enum values. Uses the actual 12 weighted gear slots, excluding removed belt and soul crystal, with the main hand doubled only when the native offhand slot is empty. If the reconstructed average still differs from the game, it reports each slot's item ID, iLvl and weight plus the weighted total. Preserves full-catalogue candidate scanning, automatic temporary purchase targets without manual Gear checkboxes, safe between-duty AutoDuty pause, vendor exchange, automatic equip verification and AutoDuty resume. Windows build/package CI passed; live in-game calculation and purchase/equip behavior still require validation.",
     "DalamudApiLevel": 15
   }
 ]

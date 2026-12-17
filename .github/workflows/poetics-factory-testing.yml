@@ -48,15 +48,16 @@ jobs:
           if ($master.RepoUrl -ne "https://github.com/sif941025/PoeticsFactory") { throw "The shared entry must use the standalone Poetics Factory repository." }
           $stableReleaseVersion = $stableVersion.ToString(3)
           $testingReleaseVersion = $testingVersion.ToString(3)
-          $expectedStableUrl = "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v$stableReleaseVersion/poetics-factory-latest.zip"
+          $expectedStableUrl = "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v$stableReleaseVersion/poetics-factory-latest.zip"
           $expectedTestingUrl = "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v$testingReleaseVersion/poetics-factory-latest.zip"
           foreach ($linkName in @("DownloadLinkInstall", "DownloadLinkUpdate")) {
-            if ($master.$linkName -ne $expectedStableUrl) { throw "$linkName does not point to the stable standalone release $stableReleaseVersion." }
+            if ($master.$linkName -ne $expectedStableUrl) { throw "$linkName does not point to the public Beta standalone release $stableReleaseVersion." }
           }
           if ($master.DownloadLinkTesting -ne $expectedTestingUrl) {
             throw "DownloadLinkTesting does not point to the testing standalone release $testingReleaseVersion."
           }
           if ([int]$master.DalamudApiLevel -ne 15 -or [int]$master.TestingDalamudApiLevel -ne 15) { throw "The standalone plugin must declare API level 15 for both channels." }
-          if ($master.IsTestingExclusive -ne $false) { throw "The v0.0.x plugin release must remain available to the shared custom repository." }
+          if ($master.IsTestingExclusive -ne $false) { throw "The public Beta must remain visible in the shared custom repository without the Testing opt-in." }
+          if ($master.Name -ne "Poetics Factory (Beta)") { throw "The shared repository must label the public prerelease as Poetics Factory (Beta)." }
           dotnet restore PoeticsFactory/PoeticsFactory.csproj
           dotnet build PoeticsFactory/PoeticsFactory.csproj -c Release --no-restore

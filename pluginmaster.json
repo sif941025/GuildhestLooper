@@ -28,27 +28,27 @@
   },
   {
     "Author": "SIF Shifts",
-    "Name": "Poetics Factory",
-    "Punchline": "Detect already-equipped gear correctly, prepare missing Poetics upgrades, then restore AutoDuty Leveling.",
-    "Description": "Poetics farming with AutoDuty natural Leveling handoff, authoritative equipped-item detection through Dalamud IGameInventory, adaptive EXP gear protection and automatic Support/Trust restore.",
-    "Changelog": "v0.0.52 testing: Adds clear-all across every gear-planner page, role-grouped job selection, solo Duty Support continuation when no human ContentId is reported, and an opt-in AutoDuty Leveling gear exchange bridge. Requires an active AutoDuty Leveling loop; the plugin cannot verify or switch AutoDuty's mode.",
+    "Name": "Poetics Factory (Beta)",
+    "Punchline": "PUBLIC BETA · Poetics farming and automatic AutoDuty gear handoff.",
+    "Description": "Public Beta of Poetics Factory. Farms The Porta Decumana, exchanges supported Poetics gear, detects equipped items through Dalamud IGameInventory, and hands required gear upgrades back to AutoDuty Leveling. Experimental; live-client verification is ongoing.",
+    "Changelog": "v0.0.67 Beta: Public beta release for the SIF Shifts Dalamud custom repository. Includes AutoDuty natural Leveling-stop handoff, automatic Support/Trust Leveling restoration, IGameInventory equipped-item detection and native EquippedItems cross-checks, protected adaptive EXP gear, multi-vendor Poetics exchange and the existing farming workflow. Experimental prerelease; report issues with the exact plugin version and full diagnostics.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.52.0",
+    "AssemblyVersion": "0.0.67.0",
     "TestingAssemblyVersion": "0.0.67.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.67/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.67/poetics-factory-latest.zip",
     "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.67/poetics-factory-latest.zip",
-    "LastUpdate": 1797517255,
+    "LastUpdate": 1797521182,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.67 testing: Use Dalamud API 15 IGameInventory.GetInventoryItems(EquippedItems) as the primary equipped gear source, keyed by GameInventoryItem.InventorySlot and BaseItemId. Resolve symbolic links through the backing native item address and cross-check/fill with the native EquippedItems container and InventoryManager.EquippedItemsInventoryType. The same unified equipment map is used by the gear planner, already-equipped checks, protected-slot guard and owned-count calculation. If Sage MainHand slot 0 is Item 35779, it must be detected as already equipped and skipped rather than searched in the 15 bag/Armoury containers. If MainHand cannot be confirmed, the planner stops instead of risking a duplicate purchase. Diagnostics include IGameInventory counts, native container state and exact equipped slots. The plugin header now shows the actual assembly version. Retains v0.0.66 AutoDuty natural Leveling-stop handoff. Windows .NET 10 build, package verification and Release passed; live in-game verification still required.",
+    "TestingChangelog": "Legacy testing asset for v0.0.67. The public Beta is now the regular Install/Update channel, so players do not need to enable Dalamud Testing plugins.",
     "DalamudApiLevel": 15
   }
 ]

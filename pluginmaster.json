@@ -35,20 +35,20 @@
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.52.0",
-    "TestingAssemblyVersion": "0.0.56.0",
+    "TestingAssemblyVersion": "0.0.57.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/poetics-v0.0.52/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.56/poetics-factory-latest.zip",
-    "LastUpdate": 1797419354,
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.57/poetics-factory-latest.zip",
+    "LastUpdate": 1797497178,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.56 testing: UI refresh. AutoDuty / Intelligent Leveling is now the first tab. Simplifies the header and dependency status, moves section explanations into tooltips, and groups repair settings, automation details, manual gear exchange, Stylist integration and party messages into expandable sections. Preserves v0.0.55 duty-driven iLvl gating, minimal Poetics gear upgrades, The Porta Decumana fallback farming and AutoDuty repair integration. Windows build and package validation passed; in-game UI and automation behavior still require FFXIV testing.",
+    "TestingChangelog": "v0.0.57 testing: Fixes Intelligent Leveling temporary purchase targets being skipped unless manually checked in the Gear planner. AutoDuty is no longer paused mid-duty: the plugin lets the current duty finish, waits for area transition and Duty Finder queue to clear, recalculates the active job's latest level and actual average iLvl, then pauses AutoDuty between duties. It calculates the minimal Poetics gear upgrades, exchanges them across built-in vendors, automatically equips and verifies each piece, and resumes AutoDuty only after the actual average iLvl meets the next eligible Leveling duty requirement. If the requirement is already met after the duty, AutoDuty continues without an exchange. Existing Lv.50 The Porta Decumana Poetics farming and AutoDuty /ad repair fallback remain. Windows build and package verification passed; live in-game vendor, equip and resume validation is still required.",
     "DalamudApiLevel": 15
   }
 ]

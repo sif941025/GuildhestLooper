@@ -1,3 +1,12 @@
+## [1.2.20] - 2026-12-19 (Testing)
+
+- Non-tank jobs now wait for the party tank to begin moving before starting the VNAV Boss approach.
+- Tank departure is detected from movement away from the tank's initial position, with a Boss-relative proximity fallback if the tank object appears after the movement has begun.
+- If no party tank player object is detected within 8 seconds, the non-tank approach falls back to the existing behavior instead of waiting indefinitely.
+- Tank jobs now use a one-time VNAV opening route to the far side of the Boss relative to the tank's starting position, helping turn the Boss toward the tank and expose its rear to the party.
+- Once the tank reaches the opening position, VNAV stops and movement control returns to BossMod AI. The opening route is not repeated during that duty.
+- Added English and Traditional Chinese status messages for the new opening sequence.
+
 ## [1.2.3] - 2026-12-14 (Testing)
 
 - Statistics now count only commendations received while Guildhest Looper is enabled and the character is inside a duty.

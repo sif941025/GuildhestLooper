@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Complete Poetics weapon/gear planner and automatic AutoDuty handoff.",
-    "Description": "Public Beta of Poetics Factory. Includes the missing Credendum weapons, combined Weapons filter, Poetics multi-vendor exchange, AutoDuty natural Leveling handoff, and equipped-item verification.",
-    "Changelog": "v0.0.68 Beta: Restores missing IL660 Credendum weapons/shield to the Poetics Gear catalogue (including Item IDs 38691, 40090-40109 and 43632) and adds a combined Weapons filter for Main Hand + Off Hand/Shield. Retains v0.0.67 equipped-item detection and v0.0.66 AutoDuty natural Leveling stop → gear exchange → automatic Leveling restore. Experimental public Beta; report missing items with job/level/filter and full diagnostics.",
+    "Punchline": "PUBLIC BETA · Poetics gear and AutoDuty handoff with optional Skippy public-party cutscene safety.",
+    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, AutoDuty Leveling gear handoff, equipped-item verification and optional Skippy safety that temporarily disables cutscene skipping during multiplayer Party Finder duties, then restores the prior enabled state.",
+    "Changelog": "v0.0.69 Beta: Adds optional Skippy public-party cutscene safety using its documented read-only IPC and /skippy off/on commands. Skippy's previous enabled state is saved and restored after leaving the duty. BossMod remains locked if Skippy cannot be disabled and verified. Adds a 3-second party cutscene-clear grace and a final party-state recheck before combat. Conservatively applies to all multi-human Party Finder groups including premade groups because the public API cannot distinguish random matches from premades. Retains Credendum weapons, combined Weapons filter, equipped-item detection and AutoDuty Leveling gear handoff. Live-client testing is still required.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.68.0",
-    "TestingAssemblyVersion": "0.0.68.0",
+    "AssemblyVersion": "0.0.69.0",
+    "TestingAssemblyVersion": "0.0.69.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.68/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.68/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.68/poetics-factory-latest.zip",
-    "LastUpdate": 1797620903,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.69/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.69/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.69/poetics-factory-latest.zip",
+    "LastUpdate": 1797628391,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.68 testing package mirrors the public Beta feature set. Public Beta is also available through the regular Install/Update channel; no Testing opt-in is required.",
+    "TestingChangelog": "v0.0.69 testing build mirrors the public Beta. Regular Install/Update channel also points to public Beta; Testing opt-in is not needed.",
     "DalamudApiLevel": 15
   }
 ]

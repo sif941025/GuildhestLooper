@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Poetics farming and automatic AutoDuty gear handoff.",
-    "Description": "Public Beta of Poetics Factory. Farms The Porta Decumana, exchanges supported Poetics gear, detects equipped items through Dalamud IGameInventory, and hands required gear upgrades back to AutoDuty Leveling. Experimental; live-client verification is ongoing.",
-    "Changelog": "v0.0.67 Beta: Public beta release for the SIF Shifts Dalamud custom repository. Includes AutoDuty natural Leveling-stop handoff, automatic Support/Trust Leveling restoration, IGameInventory equipped-item detection and native EquippedItems cross-checks, protected adaptive EXP gear, multi-vendor Poetics exchange and the existing farming workflow. Experimental prerelease; report issues with the exact plugin version and full diagnostics.",
+    "Punchline": "PUBLIC BETA · Complete Poetics weapon/gear planner and automatic AutoDuty handoff.",
+    "Description": "Public Beta of Poetics Factory. Includes the missing Credendum weapons, combined Weapons filter, Poetics multi-vendor exchange, AutoDuty natural Leveling handoff, and equipped-item verification.",
+    "Changelog": "v0.0.68 Beta: Restores missing IL660 Credendum weapons/shield to the Poetics Gear catalogue (including Item IDs 38691, 40090-40109 and 43632) and adds a combined Weapons filter for Main Hand + Off Hand/Shield. Retains v0.0.67 equipped-item detection and v0.0.66 AutoDuty natural Leveling stop → gear exchange → automatic Leveling restore. Experimental public Beta; report missing items with job/level/filter and full diagnostics.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.67.0",
-    "TestingAssemblyVersion": "0.0.67.0",
+    "AssemblyVersion": "0.0.68.0",
+    "TestingAssemblyVersion": "0.0.68.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.67/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.67/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.67/poetics-factory-latest.zip",
-    "LastUpdate": 1797521182,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.68/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.68/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.68/poetics-factory-latest.zip",
+    "LastUpdate": 1797620903,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "Legacy testing asset for v0.0.67. The public Beta is now the regular Install/Update channel, so players do not need to enable Dalamud Testing plugins.",
+    "TestingChangelog": "v0.0.68 testing package mirrors the public Beta feature set. Public Beta is also available through the regular Install/Update channel; no Testing opt-in is required.",
     "DalamudApiLevel": 15
   }
 ]

@@ -4,14 +4,14 @@
 
 # Poetics Factory
 
-**Public Beta:** `v0.0.67`  
+**Public Beta:** `v0.0.68`  
 **Standalone source repository:** [sif941025/PoeticsFactory](https://github.com/sif941025/PoeticsFactory)  
 **Product page:** [Poetics Factory Beta](https://sif941025.github.io/GuildhestLooper/poetics-factory/)
 
 Poetics Factory is publicly available as a Beta through the SIF Shifts shared Dalamud custom repository. The Beta appears in the normal plugin installer list; players do not need to enable Dalamud Testing plugins.
 
-- [Download the public Beta ZIP](https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.67/poetics-factory-latest.zip)
-- [Beta release notes](https://github.com/sif941025/PoeticsFactory/releases/tag/beta-v0.0.67)
+- [Download the public Beta ZIP](https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.68/poetics-factory-latest.zip)
+- [Beta release notes](https://github.com/sif941025/PoeticsFactory/releases/tag/beta-v0.0.68)
 - [Browse source code](https://github.com/sif941025/PoeticsFactory)
 - [Shared Dalamud custom repository](https://raw.githubusercontent.com/sif941025/GuildhestLooper/main/pluginmaster.json)
 

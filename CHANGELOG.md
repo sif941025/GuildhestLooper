@@ -1,3 +1,10 @@
+## [1.2.20] - 2026-12-19 (Testing)
+
+- Non-tank jobs wait for the party tank to begin moving before VNAV approaches the Boss.
+- Tank jobs use a one-time VNAV route to the far side of the Boss based on the tank's position captured at duty entry, then return movement control to BossMod AI.
+- If the Boss temporarily becomes unavailable, the plugin preserves the opening-sequence state to avoid repeating the tank route or re-waiting for tank departure.
+- If no party tank object is detected within 8 seconds, non-tank jobs fall back to the normal VNAV approach.
+
 ## [1.2.17] - 2026-12-15
 
 - Added a persistent English / Traditional Chinese language selector.

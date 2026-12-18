@@ -6,6 +6,7 @@ using Dalamud.Memory;
 using Dalamud.Configuration;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.Command;
@@ -383,6 +384,8 @@ internal sealed class DutyLoopController
     private bool vnavTankOpeningApproachCompleted;
     private Vector3 vnavApproachDestination;
     private float vnavApproachDestinationRange;
+    private Vector3 tankOpeningStartPosition;
+    private bool tankOpeningStartPositionCaptured;
     private bool confirmClickedForCurrentPop;
     private bool rewardScreenSeen;
     private bool dutyCompletionReported;
@@ -1169,9 +1172,11 @@ internal sealed class DutyLoopController
 
     private Vector3 CalculateTankOpeningDestination(IBattleNpc boss, IPlayerCharacter player)
     {
-        // Extend the tank's approach vector through the Boss to the far side from the party.
-        // This is intentionally based on the tank's position, not the Boss's current facing.
-        var direction = boss.Position - player.Position;
+        // Extend the tank's opening-position vector through the Boss to the far side from the party.
+        // Use the position captured at duty entry so the route remains correct even if the Boss only
+        // becomes targetable after the tank has already started moving.
+        var tankStartPosition = tankOpeningStartPositionCaptured ? tankOpeningStartPosition : player.Position;
+        var direction = boss.Position - tankStartPosition;
         direction.Y = 0;
 
         if (direction.LengthSquared() < 0.01f)
@@ -1220,7 +1225,7 @@ internal sealed class DutyLoopController
         if (boss == null)
         {
             if (vnav.IsOwnedMovement || vnavApproachTargetId != 0)
-                StopVnavBossApproach();
+                StopVnavBossApproach(resetDutyOpeningState: false);
             Status = "Duty in progress; waiting for a valid Boss target";
             return;
         }
@@ -1378,13 +1383,27 @@ internal sealed class DutyLoopController
         }
     }
 
-    private void StopVnavBossApproach()
+    private void StopVnavBossApproach(bool resetDutyOpeningState = true)
     {
         if (vnav.IsOwnedMovement)
             vnav.RequestStop();
 
         combatPlugins.SetVnavMovementSuppressed(false, out _);
-        ResetVnavApproachState();
+        if (resetDutyOpeningState)
+        {
+            ResetVnavApproachState();
+            return;
+        }
+
+        // A temporarily unavailable Boss must not erase the tank-departure signal or
+        // make the one-time tank opening position run again in the same duty.
+        vnavApproachTargetId = 0;
+        vnavApproachCompleted = false;
+        vnavNextAttemptUtc = DateTime.MinValue;
+        vnavMoveStartedAtUtc = DateTime.MinValue;
+        vnavTankOpeningApproach = false;
+        vnavApproachDestination = Vector3.Zero;
+        vnavApproachDestinationRange = 0f;
     }
 
     private void ResetVnavApproachState()
@@ -1402,6 +1421,12 @@ internal sealed class DutyLoopController
         openingTankInitialPositionCaptured = false;
         openingTankDeparted = false;
         dutyEnteredAtUtc = DateTime.UtcNow;
+
+        var localPlayer = objectTable.LocalPlayer;
+        tankOpeningStartPositionCaptured = localPlayer?.ClassJob.Value.Role == 1;
+        tankOpeningStartPosition = tankOpeningStartPositionCaptured && localPlayer != null
+            ? localPlayer.Position
+            : Vector3.Zero;
     }
 
     private unsafe void UpdatePostDutyAutomation(DateTime now)

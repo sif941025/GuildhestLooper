@@ -35,20 +35,20 @@
     "IsHide": false,
     "InternalName": "PoeticsFactory",
     "AssemblyVersion": "0.0.73.0",
-    "TestingAssemblyVersion": "0.0.72.0",
+    "TestingAssemblyVersion": "0.0.73.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.73/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.73/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.72/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.73/poetics-factory-latest.zip",
     "LastUpdate": 1797631611,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.72 Testing matches the public Beta. VNAV stops immediately on InCombat and BossMod owns all battle movement; conditional Skippy safety and Party Finder auto-confirm fixes are retained. Normal Install/Update channel points to public Beta; no Testing opt-in is needed.",
+    "TestingChangelog": "v0.0.73 Testing matches the public Beta. Includes throttled automatic melee Limit Break for The Porta Decumana, with a 3-second retry cadence, movement-stability guard, shared-gauge acknowledgement and phase-two full party-size LB timing. Normal Install/Update channel also points to public Beta; no Testing opt-in is needed.",
     "DalamudApiLevel": 15
   }
 ]

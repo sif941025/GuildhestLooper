@@ -18,7 +18,7 @@
   <header class="topbar">
     <a class="wordmark" href="../" aria-label="SIF Shifts home"><img class="wordmark-logo" src="../assets/sif-shifts-logo.webp" alt="" width="28" height="28"><span>SIF SHIFTS</span></a>
     <nav class="nav-links" aria-label="Main navigation">
-      <a href="../"><span class="en">All products</span><span class="zh">全部產品</span></a>
+      <a href="../"><span class="en">All plugins</span><span class="zh">全部插件</span></a>
       <a href="../#plugins"><span class="en">Plugins</span><span class="zh">遊戲插件</span></a>
       <a href="#features"><span class="en">Features</span><span class="zh">功能</span></a>
       <a href="#install"><span class="en">Install</span><span class="zh">安裝</span></a>
@@ -54,23 +54,12 @@
             <span class="platform-chip">XIVLAUNCHER REQUIRED</span>
           </div>
         </div>
-        <div class="product-hero-art">
-          <div class="app-mock-window" aria-label="Illustrative interface overview">
-            <div class="app-mock-titlebar"><span class="app-mock-brand"><span class="app-mock-brand-dot"></span>FFXIV LAUNCHER ENHANCER</span><span class="app-mock-window-controls">—　□　×</span></div>
-            <div class="app-mock-body">
-              <div class="app-mock-heading"><span>Accounts</span><span class="app-mock-pill">2 SAVED</span></div>
-              <div class="app-mock-account selected"><span class="app-mock-avatar">A</span><span><strong>Primary account</strong><small>Saved in XIVLauncher</small></span><i>●</i></div>
-              <div class="app-mock-account"><span class="app-mock-avatar muted-avatar">B</span><span><strong>Secondary account</strong><small>Saved in XIVLauncher</small></span></div>
-              <div class="app-mock-divider"></div>
-              <div class="app-mock-two-col">
-                <div><label>DALAMUD PROFILE</label><strong>Art &amp; Mods</strong></div>
-                <div><label>LAUNCH MODE</label><strong>Normal</strong></div>
-              </div>
-              <div class="app-mock-otp"><div><label>OPTIONAL OTP</label><strong>••• •••</strong><small>Credential Manager protected</small></div><span class="mock-copy">COPY</span></div>
-              <div class="app-mock-footer"><span>SESSION CHECK READY</span><span class="app-mock-ready">● READY</span></div>
-            </div>
-          </div>
-          <p class="product-art-caption"><span class="en">Illustrative product layout · not a captured application screenshot</span><span class="zh">介面示意圖 · 非實際程式截圖</span></p>
+        <div class="product-hero-art product-real-shot">
+          <figure class="product-real-figure">
+            <img src="../assets/launcher-enhancer-accounts-otp.webp"
+                 alt="FFXIV Launcher Enhancer actual interface showing saved XIVLauncher accounts, Dalamud profile selection and OTP controls">
+            <figcaption><span class="en">Actual application screenshot · Account details and optional OTP</span><span class="zh">實際程式畫面 · 帳號資訊與選用 OTP</span></figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -80,6 +69,17 @@
       <div><strong>02</strong><span><span class="en">Profiles &amp; safety</span><span class="zh">插件環境與安全</span></span></div>
       <div><strong>03</strong><span><span class="en">TexTools &amp; Penumbra</span><span class="zh">模組與字型</span></span></div>
       <div><strong>04</strong><span><span class="en">Customization</span><span class="zh">介面與個人化</span></span></div>
+    </section>
+
+    <section class="detail-section real-interface-section" aria-label="Actual application screenshots">
+      <div class="eyebrow"><span class="en">THE REAL INTERFACE</span><span class="zh">實際程式畫面</span></div>
+      <h2><span class="en">A closer look at the account view</span><span class="zh">帳號管理介面實際畫面</span></h2>
+      <p class="product-section-intro"><span class="en">Captured directly from the application. Personal account names and one-time codes are pixelated; the remaining interface is shown as-is.</span><span class="zh">直接擷取自實際程式畫面。帳號名稱與一次性驗證碼已做馬賽克遮蔽，其餘介面維持原樣。</span></p>
+      <figure class="product-real-figure secondary-real-figure">
+        <img src="../assets/launcher-enhancer-accounts-overview.webp"
+             alt="Actual FFXIV Launcher Enhancer account overview with two accounts and the launch controls">
+        <figcaption><span class="en">Actual application screenshot · Account list and launch controls</span><span class="zh">實際程式畫面 · 帳號清單與遊戲啟動控制</span></figcaption>
+      </figure>
     </section>
 
     <section class="detail-section product-feature-section" id="features">
@@ -93,10 +93,10 @@
         <article class="detail-feature"><span class="feature-index">04</span><h3><span class="en">Independent Dalamud profiles</span><span class="zh">獨立 Dalamud 設定檔</span></h3><p><span class="en">Use the shared XIVLauncher environment or assign an isolated profile to an account. Create a blank profile or copy an existing profile with plugins and settings.</span><span class="zh">可沿用 XIVLauncher 共用環境，也能為帳號指定獨立設定檔。可建立空白設定檔，或複製現有插件及其設定。</span></p></article>
         <article class="detail-feature"><span class="feature-index">05</span><h3><span class="en">Guarded game-process management</span><span class="zh">安全的遊戲程序管理</span></h3><p><span class="en">Track game processes by launch session. Before closing, verify process ID, start time and full executable path. Unrelated or unverified processes are not targeted.</span><span class="zh">依啟動工作階段追蹤遊戲程序。關閉前核對 PID、啟動時間與完整執行檔路徑；不會猜測或處理無法確認身分的程序。</span></p></article>
         <article class="detail-feature"><span class="feature-index">06</span><h3><span class="en">Custom shortcuts and themes</span><span class="zh">自訂捷徑與主題</span></h3><p><span class="en">Add favorite websites or local programs, customize labels and colors, choose whether programs start with the game, and switch between Dark/Light themes and five interface languages.</span><span class="zh">新增常用網站或本機程式、自訂名稱與顏色、設定程式是否隨遊戲啟動，並切換深／淺色主題及五種介面語言。</span></p></article>
-        <article class="detail-feature"><span class="feature-index">07</span><h3><span class="en">Character Sync <em>· Preview</em></span><span class="zh">Character Sync <em>· 預覽功能</em></span></h3><p><span class="en">Select one master character folder and explicit target character folders. Sync manually or before a launch through Enhancer; each target is backed up and verified first, with a restore option.</span><span class="zh">指定一個主角色資料夾與明確的目標角色資料夾。可手動同步，或在透過 Enhancer 啟動前同步；每個目標都會先備份及驗證，並提供還原功能。</span></p></article>
+        <article class="detail-feature"><span class="feature-index">07</span><h3><span class="en">Character Sync <em>· Early release</em></span><span class="zh">Character Sync <em>· 早期版本</em></span></h3><p><span class="en">Select one master character folder and explicit target character folders. Sync manually or before a launch through Enhancer; each target is backed up and verified first, with a restore option. This is an active, file-writing feature in an early release and is still being refined.</span><span class="zh">指定一個主角色資料夾與明確的目標角色資料夾。可手動同步，或在透過 Enhancer 啟動前同步；每個目標都會先備份及驗證，並提供還原功能。此功能已可實際執行並寫入選定資料夾，目前仍屬早期版本，會持續完善。</span></p></article>
         <article class="detail-feature"><span class="feature-index">08</span><h3><span class="en">TexTools Mod Manager</span><span class="zh">TexTools 模組管理器</span></h3><p><span class="en">Inspect supported TTMP/TTMP2/PMP packages, select their options, then import through TexTools to game DAT/INDEX or create a separate Penumbra Mod Directory folder.</span><span class="zh">檢查支援的 TTMP／TTMP2／PMP 套件並選擇選項，再透過 TexTools 匯入遊戲 DAT／INDEX，或建立獨立的 Penumbra Mod Directory 資料夾。</span></p></article>
         <article class="detail-feature"><span class="feature-index">09</span><h3><span class="en">Preserved Penumbra options</span><span class="zh">保留 Penumbra 模組選項</span></h3><p><span class="en">Supported TTMP single/multi groups, labels, descriptions, images, defaults and per-option resources are converted into a configurable Penumbra mod. Original PMP structures are retained. Unsupported TTMP Combining conversion fails safely instead of flattening options.</span><span class="zh">支援的 TTMP 單選／多選群組、名稱、說明、圖片、預設值與各選項資源會轉成可設定的 Penumbra 模組。原始 PMP 結構會保留；不支援的 TTMP Combining 轉換會安全中止，不會把選項壓平成單一版本。</span></p></article>
-        <article class="detail-feature"><span class="feature-index">10</span><h3><span class="en">TexTools Font Manager <em>· Preview</em></span><span class="zh">TexTools 字型管理 <em>· 預覽功能</em></span></h3><p><span class="en">Inspect TTMP2 font packs, preview Wizard choices, and install/disable/uninstall only allowed common/font FDT/TEX resources through TexTools. Restore only font packs installed by Enhancer.</span><span class="zh">檢查 TTMP2 字型套件、預覽 Wizard 選項，並透過 TexTools 安裝／停用／解除安裝允許的 common/font FDT／TEX 資源。還原功能只處理 Enhancer 安裝的字型包。</span></p></article>
+        <article class="detail-feature"><span class="feature-index">10</span><h3><span class="en">TexTools Font Manager <em>· Early release</em></span><span class="zh">TexTools 字型管理 <em>· 早期版本</em></span></h3><p><span class="en">Inspect TTMP2 font packs, review Wizard choices, and install/disable/uninstall only allowed common/font FDT/TEX resources through TexTools. Restore only font packs installed by Enhancer. This is an active font-management workflow in an early release and is still being refined.</span><span class="zh">檢查 TTMP2 字型套件、預覽 Wizard 選項，並透過 TexTools 安裝／停用／解除安裝允許的 common/font FDT／TEX 資源。還原功能只處理 Enhancer 安裝的字型包。</span></p></article>
         <article class="detail-feature"><span class="feature-index">11</span><h3><span class="en">Stable / Beta separation</span><span class="zh">Stable／Beta 分離</span></h3><p><span class="en">Install Beta beside Stable in a separate location. Before switching, Enhancer creates and verifies a backup of Stable settings, isolated profiles and session records; the Beta app can restore that backup when returning to Stable.</span><span class="zh">Beta 會安裝在與 Stable 分離的位置。切換前會建立並驗證 Stable 設定、獨立設定檔及程序紀錄的備份，回到 Stable 時可透過 Beta 程式還原。</span></p></article>
         <article class="detail-feature"><span class="feature-index">12</span><h3><span class="en">Official Dalamud Fake Launch</span><span class="zh">Dalamud 官方 Fake Launch 測試</span></h3><p><span class="en">Run the official local development Fake Launch mode to check the local injector/plugin setup. It does not use XIVLauncher account credentials or sign in to online services.</span><span class="zh">使用官方本機開發 Fake Launch 模式檢查注入器與插件環境，不會使用 XIVLauncher 帳密，也不會登入線上服務。</span></p></article>
       </div>
@@ -109,7 +109,7 @@
         <article class="product-route-card"><div class="route-label">TEXTOOLS · GAME FILES</div><h3><span class="en">Native DAT / INDEX</span><span class="zh">原生 DAT／INDEX</span></h3><p><span class="en">TexTools writes selected resources into the chosen FFXIV installation. Close every FFXIV client before importing, then restart the game.</span><span class="zh">由 TexTools 將選取資源寫入指定的 FFXIV 安裝目錄。匯入前必須關閉所有 FFXIV 遊戲程序，完成後重新啟動遊戲。</span></p></article>
         <article class="product-route-card"><div class="route-label">PENUMBRA · MOD DIRECTORY</div><h3><span class="en">Separate configurable mod folder</span><span class="zh">獨立可設定模組資料夾</span></h3><p><span class="en">Creates a separate Penumbra mod folder and leaves the game's DAT/INDEX files untouched. After import, manage the mod and its option groups in Penumbra.</span><span class="zh">建立獨立的 Penumbra 模組資料夾，不會修改遊戲 DAT／INDEX。匯入後請在 Penumbra 管理模組與選項群組。</span></p></article>
       </div>
-      <div class="detail-note warning-note product-note"><strong><span class="en">Font manager safety note</span><span class="zh">字型管理注意事項</span></strong><p><span class="en">Font transactions are a separate workflow from Penumbra mod-folder imports. The Font Manager is scoped to common/font FDT/TEX entries and the Windows International client; close FFXIV before each font transaction. TexTools restores the recorded resource offsets, not a byte-for-byte copy of the full DAT container. Read the [font manager documentation](https://github.com/sif941025/FFXIVLauncherEnhancer/blob/main/docs/SQPACK_FONT_MANAGER.md) before use.</span><span class="zh">字型交易與 Penumbra 模組資料夾匯入是不同流程。Font Manager 僅處理 common/font 的 FDT／TEX 資源與 Windows 國際服客戶端；每次字型交易前請關閉 FFXIV。TexTools 會還原記錄的資源位址，不是整個 DAT 容器的逐位元複製。使用前請閱讀<a href="https://github.com/sif941025/FFXIVLauncherEnhancer/blob/main/docs/SQPACK_FONT_MANAGER.md">字型管理文件</a>。</span></p></div>
+      <div class="detail-note warning-note product-note"><strong><span class="en">Font manager safety note</span><span class="zh">字型管理注意事項</span></strong><p><span class="en">Font management is a separate workflow from Penumbra mod-folder imports. The Font Manager is scoped to common/font FDT/TEX entries and the Windows International client; close every FFXIV game client before installing, restoring or uninstalling font resources. TexTools restores the recorded resource offsets, not a byte-for-byte copy of the full DAT container. Read the [font manager documentation](https://github.com/sif941025/FFXIVLauncherEnhancer/blob/main/docs/SQPACK_FONT_MANAGER.md) before use.</span><span class="zh">字型管理與 Penumbra 模組資料夾匯入是不同的作業流程。Font Manager 僅處理 common/font 的 FDT／TEX 資源與 Windows 國際服客戶端；每次安裝、還原或解除安裝字型資源前，請先完全關閉所有 FFXIV 遊戲程序。TexTools 會還原記錄的資源位址，不是整個 DAT 容器的逐位元複製。使用前請閱讀<a href="https://github.com/sif941025/FFXIVLauncherEnhancer/blob/main/docs/SQPACK_FONT_MANAGER.md">字型管理文件</a>。</span></p></div>
     </section>
 
     <section class="detail-section detail-lower">
@@ -118,7 +118,7 @@
         <h2><span class="en">Clear boundaries, deliberate actions</span><span class="zh">清楚界定資料與操作範圍</span></h2>
         <div class="detail-note"><strong><span class="en">Passwords stay in XIVLauncher</span><span class="zh">帳號密碼仍由 XIVLauncher 保管</span></strong><p><span class="en">Enhancer reads the saved account list but does not read, copy or store XIVLauncher passwords. Optional OTP secrets are stored in the current Windows user's Credential Manager.</span><span class="zh">Enhancer 會讀取已保存帳號清單，但不會讀取、複製或保存 XIVLauncher 密碼。選用的 OTP 密鑰會存放在目前 Windows 使用者的 Credential Manager。</span></p></div>
         <div class="detail-note"><strong><span class="en">Character Sync handles local character data</span><span class="zh">Character Sync 會處理本機角色資料</span></strong><p><span class="en">Target folders are explicitly selected and backed up before modification. They may contain local chat history and other personal data; check every target before enabling automatic sync.</span><span class="zh">同步目標必須明確選取，修改前會先備份。角色資料夾可能包含本機聊天紀錄及其他個人資料，啟用自動同步前請逐一確認目標。</span></p></div>
-        <div class="detail-note warning-note"><strong><span class="en">Mod operations have different requirements</span><span class="zh">不同模組操作有不同限制</span></strong><p><span class="en">DAT/INDEX and font transactions require FFXIV to be fully closed. Penumbra-folder imports do not write game files. Font restoration follows TexTools' recorded resource history and should not be described as a complete game-file repair.</span><span class="zh">DAT／INDEX 與字型交易必須完全關閉 FFXIV。Penumbra 資料夾匯入不會寫入遊戲檔案。字型還原依據 TexTools 記錄的資源歷史，不能視為完整的遊戲檔案修復。</span></p></div>
+        <div class="detail-note warning-note"><strong><span class="en">Mod operations have different requirements</span><span class="zh">不同模組操作有不同限制</span></strong><p><span class="en">DAT/INDEX writes and font installation, restoration or removal require FFXIV to be fully closed. Penumbra-folder imports do not write game files. Font restoration follows TexTools' recorded resource history and should not be described as a complete game-file repair.</span><span class="zh">DAT／INDEX 寫入，以及字型安裝、還原或解除安裝，都必須在完全關閉 FFXIV 後執行。Penumbra 資料夾匯入不會寫入遊戲檔案。字型還原依據 TexTools 記錄的資源歷史，不能視為完整的遊戲檔案修復。</span></p></div>
       </div>
       <aside class="command-panel">
         <div class="eyebrow"><span class="en">SYSTEM REQUIREMENTS</span><span class="zh">系統需求</span></div>
@@ -134,9 +134,9 @@
 
     <section class="shared-source">
       <div><div class="eyebrow"><span class="en">SIF SHIFTS · FFXIV TOOL COLLECTION</span><span class="zh">SIF SHIFTS · FFXIV 工具系列</span></div><strong><span class="en">One desktop companion. Two in-game plugins.</span><span class="zh">一款桌面輔助程式，兩款遊戲內插件。</span></strong><p><span class="en">Explore Guildhest Looper for repeatable guildhest workflows and Poetics Factory for Poetics farming and gear planning.</span><span class="zh">Guildhest Looper 提供重複公會令流程；Poetics Factory 則專注詩學農場與裝備規劃。</span></p></div>
-      <a class="button button-dark" href="../"><span class="en">Explore the collection</span><span class="zh">查看全部產品</span> ↗</a>
+      <a class="button button-dark" href="../"><span class="en">Explore all plugins</span><span class="zh">查看全部插件</span> ↗</a>
     </section>
   </main>
-  <footer class="footer content-width"><span>© SIF SHIFTS</span><a href="../"><span class="en">All products</span><span class="zh">全部產品</span></a><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>
+  <footer class="footer content-width"><span>© SIF SHIFTS</span><a href="../"><span class="en">All plugins</span><span class="zh">全部插件</span></a><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>
 </body>
 </html>

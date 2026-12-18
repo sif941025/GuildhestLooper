@@ -8,22 +8,22 @@
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.2.17.0",
-    "TestingAssemblyVersion": "1.2.19.0",
+    "TestingAssemblyVersion": "1.2.20.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.17/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.17/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.19/latest.zip",
-    "LastUpdate": 1797379200,
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.20/latest.zip",
+    "LastUpdate": 1797637535,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.19 testing: Fixed clipped dependency status text by increasing BossMod/VNAV card height, enabling child scrolling, and adding spacing before tabs.",
+    "TestingChangelog": "v1.2.20 testing: Non-tanks wait for the party tank to begin moving before approaching. Tanks use a one-time VNAV route to the far side of the Boss, then hand movement back to BossMod AI. Includes an 8-second missing-tank fallback and preserves opening state if the Boss temporarily becomes unavailable.",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   },
   {

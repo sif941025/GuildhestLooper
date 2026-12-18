@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101519">
-  <meta name="description" content="SIF Shifts FFXIV tools: FFXIV Launcher Enhancer for account switching, optional OTP, independent Dalamud profiles and custom shortcuts, plus Guildhest Looper and Poetics Factory.">
+  <meta name="description" content="SIF Shifts FFXIV tools: FFXIV Launcher Enhancer v1.2.0 for account switching, optional OTP, Dalamud profiles, Character Sync and TexTools/Penumbra mod tools, plus Guildhest Looper and Poetics Factory Dalamud plugins.">
   <meta property="og:title" content="SIF Shifts — FFXIV Tools & Plugins">
-  <meta property="og:description" content="A Windows companion for XIVLauncher and two Dalamud plugins: account switching, optional OTP, independent profiles, custom shortcuts and more.">
+  <meta property="og:description" content="Explore FFXIV Launcher Enhancer, Guildhest Looper and Poetics Factory — a Windows companion and two Dalamud plugins by SIF Shifts.">
   <meta property="og:image" content="https://sif941025.github.io/GuildhestLooper/assets/ffxiv-launcher-enhancer-icon.webp">
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/webp" href="./assets/sif-shifts-logo.webp">
-  <link rel="stylesheet" href="./assets/site.css?v=20261215-dark-1">
+  <link rel="stylesheet" href="./assets/site.css?v=20261219-showcase-1">
   <script defer src="./assets/site.js"></script>
   <title>SIF Shifts — FFXIV Tools & Plugins</title>
 </head>
@@ -18,7 +18,7 @@
   <header class="topbar">
     <a class="wordmark" href="./" aria-label="SIF Shifts home"><img class="wordmark-logo" src="./assets/sif-shifts-logo.webp" alt="" width="28" height="28"><span>SIF SHIFTS</span></a>
     <nav class="nav-links" aria-label="Main navigation">
-      <a href="#launcher"><span class="en">Launcher</span><span class="zh">啟動器工具</span></a>
+      <a href="./launcher-enhancer/"><span class="en">Launcher details</span><span class="zh">啟動器詳情</span></a>
       <a href="#plugins"><span class="en">Dalamud Plugins</span><span class="zh">Dalamud 插件</span></a>
       <a href="#installation"><span class="en">Repository</span><span class="zh">插件來源</span></a>
       <a href="https://github.com/sif941025/GuildhestLooper"><span class="en">Source</span><span class="zh">原始碼</span></a>
@@ -30,7 +30,7 @@
     <section class="intro content-width">
       <div class="eyebrow"><span class="en">FINAL FANTASY XIV · TOOLS & PLUGINS</span><span class="zh">FINAL FANTASY XIV · 工具與插件</span></div>
       <h1><span class="en">Tools for your<br>FFXIV workflow.</span><span class="zh">讓 FFXIV 日常流程<br>更順手的工具。</span></h1>
-      <p class="intro-text"><span class="en">A practical Windows companion for XIVLauncher — with account switching, flexible launch modes, optional OTP automation, independent Dalamud profiles and fully customizable website shortcuts — plus two Dalamud plugins for in-game workflows.</span><span class="zh">提供一套實用的 XIVLauncher Windows 輔助工具：多帳號切換、彈性啟動模式、選擇性 OTP 自動化、獨立 Dalamud 設定檔與完全自訂的網站捷徑，另外也提供兩款遊戲內 Dalamud 插件。</span></p>
+      <p class="intro-text"><span class="en">A connected set of tools for the way you play FFXIV: a Windows companion for XIVLauncher, plus two in-game Dalamud plugins. Manage accounts, launch modes, OTP, plugin profiles and mod workflows — then automate focused activities in-game.</span><span class="zh">為 FFXIV 日常流程打造的一組工具：Windows 版 XIVLauncher 輔助程式，加上兩款遊戲內 Dalamud 插件。從帳號、啟動模式、OTP、插件設定檔到模組管理，再到遊戲內的特定流程，都能找到對應工具。</span></p>
       <div class="intro-meta"><span>DALAMUD API 15</span><span>·</span><span>.NET 10</span><span>·</span><span>WINDOWS</span></div>
     </section>
 
@@ -39,14 +39,15 @@
         <div class="launcher-kicker"><span class="launcher-kicker-dot"></span><span class="en">FEATURED · WINDOWS APPLICATION</span><span class="zh">主推工具 · WINDOWS 桌面程式</span></div>
         <div class="launcher-title-row">
           <img class="launcher-app-icon" src="./assets/ffxiv-launcher-enhancer-icon.webp" alt="FFXIV Launcher Enhancer app icon" width="76" height="76">
-          <div><div class="launcher-overline">XIVLAUNCHER COMPANION</div><h2>FFXIV Launcher Enhancer</h2></div>
+          <div><div class="launcher-overline">STABLE RELEASE · VERSION 1.2.0</div><h2>FFXIV Launcher Enhancer</h2></div>
         </div>
-        <p class="launcher-description"><span class="en">Take control of your XIVLauncher workflow. Switch accounts, choose launch modes, use optional OTP automation or enter codes manually, isolate Dalamud profiles and manage game processes — all from one Windows application.</span><span class="zh">讓 XIVLauncher 的使用流程更順手。從同一個 Windows 程式管理帳號切換、遊戲啟動模式、選擇自動或手動 OTP、管理獨立 Dalamud 設定檔與遊戲程序。</span></p>
+        <p class="launcher-description"><span class="en">One place to manage the parts around your FFXIV launch: saved-account selection, per-session launch modes, optional OTP, isolated Dalamud profiles, guarded process management, character-setting sync and TexTools/Penumbra mod workflows.</span><span class="zh">把 FFXIV 啟動前後的繁瑣流程集中管理：選擇已保存帳號、指定每次啟動模式、選用 OTP、隔離 Dalamud 設定檔、安全管理遊戲程序、同步角色設定，以及使用 TexTools／Penumbra 模組工具。</span></p>
         <div class="launcher-actions">
           <a class="button button-dark launcher-download" href="https://github.com/sif941025/FFXIVLauncherEnhancer/releases/latest"><span class="en">Download for Windows</span><span class="zh">下載 Windows 版</span><span class="external-icon" aria-hidden="true"></span></a>
+          <a class="launcher-source-link" href="./launcher-enhancer/"><span class="en">Explore all features</span><span class="zh">查看完整功能</span><span class="external-icon" aria-hidden="true"></span></a>
           <a class="launcher-source-link" href="https://github.com/sif941025/FFXIVLauncherEnhancer"><span class="en">View source code</span><span class="zh">查看原始碼</span><span class="external-icon" aria-hidden="true"></span></a>
         </div>
-        <div class="launcher-platform"><span class="platform-chip">WINDOWS 10 / 11</span><span class="platform-chip">64-BIT</span><span class="platform-chip">XIVLAUNCHER REQUIRED</span></div>
+        <div class="launcher-platform"><span class="platform-chip">STABLE 1.2.0</span><span class="platform-chip">WINDOWS 10 / 11</span><span class="platform-chip">64-BIT</span><span class="platform-chip">XIVLAUNCHER REQUIRED</span></div>
       </div>
       <div class="launcher-feature-side">
         <div class="launcher-side-heading"><span class="en">WHAT IT DOES</span><span class="zh">主要功能</span></div>
@@ -55,7 +56,8 @@
         <div class="launcher-benefit"><span class="launcher-benefit-number">03</span><div><strong><span class="en">Per-account OTP</span><span class="zh">各帳號獨立 OTP</span></strong><p><span class="en">Optionally save a secret for automatic TOTP entry, or enter each code manually in XIVLauncher.</span><span class="zh">可選擇安全保存密鑰以自動產生並填入 TOTP，也能完全不保存密鑰、直接手動輸入驗證碼。</span></p></div></div>
         <div class="launcher-benefit"><span class="launcher-benefit-number">04</span><div><strong><span class="en">Safe process management</span><span class="zh">安全管理遊戲程序</span></strong><p><span class="en">Track game processes by account and verify process identity before closing.</span><span class="zh">依帳號追蹤遊戲程序，關閉前會再次核對程序身分。</span></p></div></div>
         <div class="launcher-benefit"><span class="launcher-benefit-number">05</span><div><strong><span class="en">Independent Dalamud profiles</span><span class="zh">獨立 Dalamud 設定檔</span></strong><p><span class="en">Keep separate plugin environments per account, or continue using the shared XIVLauncher setup.</span><span class="zh">依帳號使用獨立插件環境，也能繼續沿用 XIVLauncher 共用設定。</span></p></div></div>
-        <div class="launcher-benefit"><span class="launcher-benefit-number">06</span><div><strong><span class="en">Saved website shortcuts</span><span class="zh">可保存的網站捷徑</span></strong><p><span class="en">Keep built-in shortcuts or add your own favorite websites, then open frequently used pages with one click.</span><span class="zh">可保存內建捷徑，也能自行新增常用網站；保存後即可一鍵開啟，快速前往常用頁面。</span></p></div></div>
+        <div class="launcher-benefit"><span class="launcher-benefit-number">06</span><div><strong><span class="en">TexTools &amp; Penumbra mod tools</span><span class="zh">TexTools 與 Penumbra 模組工具</span></strong><p><span class="en">Import supported TTMP/TTMP2/PMP packages to game files or a configurable Penumbra mod folder, preserving supported options.</span><span class="zh">將支援的 TTMP／TTMP2／PMP 套件匯入遊戲檔案或 Penumbra 模組資料夾，並保留支援的選項設定。</span></p></div></div>
+        <p class="launcher-security-note"><span class="en">Also includes a font manager, Character Sync preview, dark/light themes, multilingual UI, custom shortcuts and Stable/Beta rollback.</span><span class="zh">另包含字型管理、Character Sync 預覽功能、深淺色主題、多語系介面、自訂捷徑，以及 Stable／Beta 備份回退。</span></p>
         <p class="launcher-security-note"><span class="en">Your XIVLauncher passwords stay with XIVLauncher. Enhancer does not read or store them.</span><span class="zh">帳號密碼仍由 XIVLauncher 管理；Enhancer 不會讀取或保存密碼。</span></p>
       </div>
     </section>
@@ -72,7 +74,7 @@
             <img class="plugin-icon" src="./assets/guildhest-looper-icon.png?v=20261215-ghl-original" alt="Guildhest Looper icon" width="56" height="56">
             <div class="plugin-status stable"><span class="status-dot"></span><span class="en">STABLE</span><span class="zh">穩定版</span></div>
           </div>
-          <div class="plugin-version">VERSION 1.2.12</div>
+          <div class="plugin-version">STABLE · VERSION 1.2.17</div>
           <h3>Guildhest Looper</h3>
           <p class="plugin-summary"><span class="en">Automatically repeats the <strong>Under the Armor</strong> guildhest to help players earn commendations (MIPs).</span><span class="zh">自動重複進行<strong>裝甲之下（Under the Armor）</strong>公會令，協助玩家快速累積最優隊員推薦（MIP）。</span></p>
           <ul class="feature-list">
@@ -85,7 +87,7 @@
           <div class="plugin-card-actions">
             <a class="button button-dark" href="./guildhest-looper/"><span class="en">Plugin details</span><span class="zh">插件介紹</span><span class="external-icon" aria-hidden="true"></span></a>
             <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper"><span class="en">Source code</span><span class="zh">原始碼</span> <span class="external-icon" aria-hidden="true"></span></a>
-            <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.12"><span class="en">Release notes</span><span class="zh">版本資訊</span></a>
+            <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.17"><span class="en">Release notes</span><span class="zh">版本資訊</span></a>
           </div>
         </article>
 
@@ -94,7 +96,7 @@
             <div class="plugin-icon plugin-monogram" aria-hidden="true">PF</div>
             <div class="plugin-status development"><span class="status-dot"></span><span class="en">PUBLIC BETA</span><span class="zh">公開 Beta</span></div>
           </div>
-          <div class="plugin-version">VERSION 0.0.69</div>
+          <div class="plugin-version">PUBLIC BETA · VERSION 0.0.74</div>
           <div class="plugin-development-note"><span class="en">EXPERIMENTAL · PRE-RELEASE</span><span class="zh">實驗性預發布版本</span></div>
           <h3>Poetics Factory</h3>
           <p class="plugin-summary"><span class="en">A public Beta Poetics farming and gear-planning plugin for <strong>The Porta Decumana</strong>, with AutoDuty Leveling handoff, multi-vendor exchange, conditional Skippy safety and BossMod-owned combat movement, with VNAV stopping immediately when combat begins.</span><span class="zh">以<strong>終末神殿</strong>為核心的公開 Beta 詩學農場與裝備規劃插件，支援 AutoDuty 練級裝備交接、跨商人兌換、Skippy 真人隊伍過場安全，以及戰鬥開始即停止 VNAV，並由 BossMod 接管所有戰鬥移動。</span></p>
@@ -137,8 +139,8 @@
         <div class="eyebrow"><span class="en">DEPENDENCIES</span><span class="zh">相依插件</span></div>
         <div class="dependency-row dependency-heading"><span><span class="en">PLUGIN</span><span class="zh">插件</span></span><span><span class="en">REQUIRED</span><span class="zh">必要項目</span></span><span><span class="en">OPTIONAL</span><span class="zh">選用項目</span></span></div>
         <div class="dependency-row"><strong>Guildhest Looper</strong><span>BossMod / VBM</span><span>vnavmesh (only when VNAV approach is enabled)</span></div>
-        <div class="dependency-row"><strong>Poetics Factory</strong><span>BossMod / VBM · vnavmesh · TextAdvance</span><span>NightmareXIV Stylist</span></div>
-        <p class="table-note"><span class="en">Required integrations must be installed, enabled and loaded. Guildhest Looper only needs vnavmesh when its VNAV approach option is enabled. Rotation Solver Reborn and AutoDuty are not required.</span><span class="zh">必要相依插件必須完成安裝、啟用並載入。Guildhest Looper 只有在啟用 VNAV 接近功能時才需要 vnavmesh；不需要 Rotation Solver Reborn 或 AutoDuty。</span></p>
+        <div class="dependency-row"><strong>Poetics Factory</strong><span>BossMod / VBM · vnavmesh · TextAdvance</span><span>AutoDuty (Leveling handoff) · Stylist · Skippy</span></div>
+        <p class="table-note"><span class="en">Required integrations must be installed, enabled and loaded. Guildhest Looper only needs vnavmesh when its VNAV approach option is enabled. Poetics Factory requires BossMod/VBM, vnavmesh and TextAdvance; NightmareXIV Stylist and Skippy are optional. Rotation Solver Reborn and AutoDuty are not required dependencies.</span><span class="zh">必要相依插件必須安裝、啟用並載入。Guildhest Looper 只有在啟用 VNAV 接近功能時才需要 vnavmesh。Poetics Factory 需要 BossMod/VBM、vnavmesh 與 TextAdvance；NightmareXIV Stylist 和 Skippy 為選用整合。不需要 Rotation Solver Reborn 或 AutoDuty 作為相依插件。</span></p>
       </div>
     </section>
 
@@ -156,7 +158,7 @@
 
     <section class="content-width about-section">
       <div class="about-copy"><div class="eyebrow"><span class="en">PROJECT NOTES</span><span class="zh">專案資訊</span></div><h2><span class="en">Maintained independently.</span><span class="zh">獨立維護的社群專案。</span></h2><p><span class="en">These are independent third-party tools for Final Fantasy XIV. Guildhest Looper and Poetics Factory are Dalamud plugins; FFXIV Launcher Enhancer is a separate Windows companion for XIVLauncher. Automation may be subject to the game's rules and policies; use at your own discretion.</span><span class="zh">這些是 Final Fantasy XIV 的獨立第三方工具。Guildhest Looper 與 Poetics Factory 是 Dalamud 插件；FFXIV Launcher Enhancer 則是搭配 XIVLauncher 使用的獨立 Windows 工具。自動化功能可能涉及遊戲規範或政策，請自行評估使用風險。</span></p></div>
-      <div class="about-links"><a href="https://github.com/sif941025/GuildhestLooper"><span>GitHub Repository</span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper/releases"><span><span class="en">All releases</span><span class="zh">所有版本</span></span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper/blob/main/LICENSE"><span>MIT License</span><span class="external-icon" aria-hidden="true"></span></a></div>
+      <div class="about-links"><a href="https://github.com/sif941025/FFXIVLauncherEnhancer"><span>FFXIV Launcher Enhancer · GitHub</span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper"><span>Guildhest Looper · GitHub Repository</span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper/releases"><span><span class="en">All releases</span><span class="zh">所有版本</span></span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper/blob/main/LICENSE"><span>MIT License</span><span class="external-icon" aria-hidden="true"></span></a></div>
     </section>
   </main>
 

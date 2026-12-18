@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Poetics gear, AutoDuty, safe Skippy gating and BossMod-owned combat movement.",
-    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, AutoDuty Leveling gear handoff, equipped-item verification, optional Skippy cutscene safety, retry-verified Party Finder Commence confirmation and one-time VNAV initial Boss approach with BossMod owning combat movement.",
-    "Changelog": "v0.0.71 Beta: Fix Party Finder auto-confirm being blocked when Skippy public-duty safety is not required; only block when protection is required and still unverified. Restrict VNAV to one initial Boss approach per duty. Once BossMod receives movement control, dodges, knockbacks, distance changes and later phases never trigger another VNAV route; BossMod is restored after phase cutscene safety checks without another approach. Retains v0.0.70 Commence retries and Skippy temporary disable/restore when required. Live in-game verification is still required.",
+    "Punchline": "PUBLIC BETA · Poetics gear, AutoDuty, Skippy safety and BossMod-owned combat movement.",
+    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, AutoDuty Leveling gear handoff, equipped-item verification, scoped Skippy cutscene safety, retry-verified Party Finder Commence confirmation and VNAV that stops immediately when combat begins, leaving movement to BossMod.",
+    "Changelog": "v0.0.72 Beta: Hardens VNAV movement ownership. VNAV is used only before combat begins; if FFXIV reports InCombat before the initial approach reaches Boss range, Poetics Factory stops the current VNAV route and returns movement/actions to BossMod immediately. VNAV remains disabled for the rest of the duty, including dodges, knockbacks and later phases. Retains v0.0.71's conditional Skippy safety gate and v0.0.70 Party Finder Commence retries. Live in-game verification is still required.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.71.0",
-    "TestingAssemblyVersion": "0.0.71.0",
+    "AssemblyVersion": "0.0.72.0",
+    "TestingAssemblyVersion": "0.0.72.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.71/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.71/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.71/poetics-factory-latest.zip",
-    "LastUpdate": 1797631237,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.72/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.72/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.72/poetics-factory-latest.zip",
+    "LastUpdate": 1797631611,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.71 Testing matches the public Beta: conditional Skippy safety gate and one-time VNAV initial approach, with BossMod owning combat movement for the rest of the duty. Normal Install/Update channel points to public Beta; no Testing opt-in is needed.",
+    "TestingChangelog": "v0.0.72 Testing matches the public Beta. VNAV stops immediately on InCombat and BossMod owns all battle movement; conditional Skippy safety and Party Finder auto-confirm fixes are retained. Normal Install/Update channel points to public Beta; no Testing opt-in is needed.",
     "DalamudApiLevel": 15
   }
 ]

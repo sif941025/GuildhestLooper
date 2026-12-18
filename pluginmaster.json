@@ -31,24 +31,24 @@
     "Name": "Poetics Factory (Beta)",
     "Punchline": "PUBLIC BETA · Poetics gear, AutoDuty, Skippy safety and BossMod-owned combat movement.",
     "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, AutoDuty Leveling gear handoff, equipped-item verification, scoped Skippy cutscene safety, retry-verified Party Finder Commence confirmation, BossMod-owned combat movement and throttled automatic melee Limit Break in The Porta Decumana.",
-    "Changelog": "v0.0.73 Beta: Adds automatic melee Limit Break for The Porta Decumana. Phase one uses the highest currently filled melee LB; phase two holds until the Ultima hard-enrage cast and a full party-size gauge (LB2 for this four-player duty). Action attempts are throttled to one every 3 seconds, require 900 ms of stable player position and BossMod movement ownership, and use a pending-consumption latch to prevent duplicate sends. Retains v0.0.72 VNAV stop-on-combat, conditional Skippy safety and Party Finder Commence protections. Live in-game verification is still required.",
+    "Changelog": "v0.0.74 Beta: Fixes automatic melee LB being blocked during Duty Finder/Party Finder runs. It now identifies The Porta Decumana via ContentFinderCondition row 830 or TerritoryType 348, without requiring BoundByDuty to be true. The status shows current duty/territory IDs and the filled/max LB bars. Phase one uses filled melee LB; phase two waits for the Ultima hard-enrage cast and the full party-size gauge (LB2 for this four-player duty). Three-second throttling, movement stability and duplicate-send safeguards remain. Live testing is still required.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.73.0",
-    "TestingAssemblyVersion": "0.0.73.0",
+    "AssemblyVersion": "0.0.74.0",
+    "TestingAssemblyVersion": "0.0.74.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.73/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.73/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.73/poetics-factory-latest.zip",
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.74/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.74/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.74/poetics-factory-latest.zip",
     "LastUpdate": 1797631611,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.73 Testing matches the public Beta. Includes throttled automatic melee Limit Break for The Porta Decumana, with a 3-second retry cadence, movement-stability guard, shared-gauge acknowledgement and phase-two full party-size LB timing. Normal Install/Update channel also points to public Beta; no Testing opt-in is needed.",
+    "TestingChangelog": "v0.0.74 Testing matches the public Beta. Fixes duty identification for automatic melee LB in Duty Finder/Party Finder using ContentFinderCondition row 830 or TerritoryType 348, not BoundByDuty. Three-second throttling, movement-stability guard, shared-gauge acknowledgement and phase-two full party-size LB timing are retained. Normal Install/Update channel also points to public Beta; no Testing opt-in is needed.",
     "DalamudApiLevel": 15
   }
 ]

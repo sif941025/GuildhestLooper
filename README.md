@@ -17,7 +17,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 | Plugin | Purpose | Current channel |
 |---|---|---|
 | **Guildhest Looper** | Repeated Under the Armor guildhest runs | Stable `v1.2.17` |
-| [**Poetics Factory**](https://github.com/sif941025/PoeticsFactory) | The Porta Decumana Poetics farming workflow | Public Beta `v0.0.73` |
+| [**Poetics Factory**](https://github.com/sif941025/PoeticsFactory) | The Porta Decumana Poetics farming workflow | Public Beta `v0.0.74` |
 
 ## Features
 

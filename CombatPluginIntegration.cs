@@ -25,6 +25,7 @@ internal sealed class CombatPluginIntegration
 
     private readonly Dictionary<string, (string Previous, string Forced)> aiConfigOverrides = new(StringComparer.OrdinalIgnoreCase);
     private bool vnavMovementSuppressed;
+    private bool aiPausedForTankDeparture;
     private string? bossModDefaultPreset;
     private string? bossModAiPreset;
     private bool bossModChangedByUs;
@@ -32,6 +33,11 @@ internal sealed class CombatPluginIntegration
 
     private List<string> RequiredPresets =>
         [bossModDefaultPreset!, bossModAiPreset!];
+
+    // The separate VBM AI preset contains its own AutoTarget module. Global
+    // AIConfig.Enabled only controls VBM Multibox, so remove VBM AI while waiting.
+    private List<string> DesiredPresets =>
+        aiPausedForTankDeparture ? [bossModDefaultPreset!] : RequiredPresets;
 
     public string BossModStatus { get; private set; } = "Checking...";
     public string DependencyWarning { get; private set; } = string.Empty;
@@ -144,11 +150,13 @@ internal sealed class CombatPluginIntegration
             return false;
         }
 
-        var desired = RequiredPresets;
+        var desired = DesiredPresets;
         var active = bossModGetActiveList.InvokeFunc() ?? [];
         if (SamePresetSet(active, desired))
         {
-            BossModStatus = $"Available — {bossModDefaultPreset} + {bossModAiPreset} active";
+            BossModStatus = aiPausedForTankDeparture
+                ? $"Available — {bossModDefaultPreset} active; {bossModAiPreset} paused for tank departure"
+                : $"Available — {bossModDefaultPreset} + {bossModAiPreset} active";
             DependencyWarning = string.Empty;
             return true;
         }
@@ -176,9 +184,11 @@ internal sealed class CombatPluginIntegration
             return false;
         }
 
-        BossModStatus = $"Available — {bossModDefaultPreset} + {bossModAiPreset} active";
+        BossModStatus = aiPausedForTankDeparture
+            ? $"Available — {bossModDefaultPreset} active; {bossModAiPreset} paused for tank departure"
+            : $"Available — {bossModDefaultPreset} + {bossModAiPreset} active";
         DependencyWarning = string.Empty;
-        log.Information("Activated BossMod combat presets: {DefaultPreset} + {AiPreset}.", bossModDefaultPreset, bossModAiPreset);
+        log.Information("Activated BossMod combat presets: {Presets}.", string.Join(" + ", desired));
         return true;
     }
 
@@ -195,11 +205,12 @@ internal sealed class CombatPluginIntegration
 
         // Original VBM exposes Enable AI, Disable movement, and Disable auto-target.
         // Some compatible builds expose the inverse AllowActions and ManualTarget2 controls.
-        var foundEnabled = TryForceAiConfig("Enabled", true, out var enabledFound, out message);
+        var desiredAiEnabled = !aiPausedForTankDeparture;
+        var foundEnabled = TryForceAiConfig("Enabled", desiredAiEnabled, out var enabledFound, out message);
         if (!foundEnabled || !enabledFound)
         {
             message = string.IsNullOrEmpty(message)
-                ? "BossMod did not expose AIConfig.Enabled; automatic movement cannot be guaranteed."
+                ? "BossMod did not expose AIConfig.Enabled; automatic movement cannot be controlled safely."
                 : message;
             BossModStatus = "Could not force global AI on";
             DependencyWarning = message;
@@ -209,15 +220,15 @@ internal sealed class CombatPluginIntegration
         if (!TryForceAiConfig("ForbidMovement", vnavMovementSuppressed, out var movementFound, out message))
             return false;
 
-        var forbidActionsOk = TryForceAiConfig("ForbidActions", false, out var forbidActionsFound, out message);
+        var forbidActionsOk = TryForceAiConfig("ForbidActions", aiPausedForTankDeparture, out var forbidActionsFound, out message);
         if (!forbidActionsOk)
             return false;
 
-        var allowActionsOk = TryForceAiConfig("AllowActions", true, out var allowActionsFound, out message);
+        var allowActionsOk = TryForceAiConfig("AllowActions", !aiPausedForTankDeparture, out var allowActionsFound, out message);
         if (!allowActionsOk)
             return false;
 
-        if (!forbidActionsFound && !allowActionsFound)
+        if (!aiPausedForTankDeparture && !forbidActionsFound && !allowActionsFound)
         {
             message = "BossMod did not expose an auto-target/action control (ForbidActions or AllowActions). Automatic target selection cannot be guaranteed.";
             BossModStatus = "AI auto-target control unavailable";
@@ -228,12 +239,74 @@ internal sealed class CombatPluginIntegration
         if (!TryForceAiConfig("ManualTarget2", false, out _, out message))
             return false;
 
-        var controls = new List<string> { "Global AI On" };
-        if (movementFound) controls.Add(vnavMovementSuppressed ? "Movement handed to VNAV" : "Movement On");
-        if (forbidActionsFound || allowActionsFound) controls.Add("Auto-target/actions On");
+        var controls = new List<string>
+        {
+            aiPausedForTankDeparture ? "Global AI Paused (waiting for party tank)" : "Global AI On"
+        };
+        if (movementFound) controls.Add(vnavMovementSuppressed ? "Movement suppressed for VNAV" : "Movement On");
+        if (aiPausedForTankDeparture)
+            controls.Add("VBM AI preset paused (auto-target off)");
+        else if (forbidActionsFound || allowActionsFound)
+            controls.Add("Auto-target/actions On");
         BossModStatus = $"Available — {bossModDefaultPreset} + {bossModAiPreset}; {string.Join(", ", controls)}";
         DependencyWarning = string.Empty;
         return true;
+    }
+
+    public bool SetOpeningAiPaused(bool paused, out string message)
+    {
+        message = string.Empty;
+        if (bossModConfiguration?.HasFunction != true)
+        {
+            message = "BossMod AI configuration IPC is unavailable.";
+            return false;
+        }
+
+        var previousPauseState = aiPausedForTankDeparture;
+        aiPausedForTankDeparture = paused;
+
+        if (!EnsureRequiredPresets(out message))
+        {
+            RestoreOpeningAiPauseState(previousPauseState);
+            return false;
+        }
+
+        // Keep auto-targeting disabled during the wait; movement stays suppressed
+        // by the opening-wait/VNAV handoff code.
+        if (!TryForceAiConfig("ForbidActions", paused, out _, out message))
+        {
+            RestoreOpeningAiPauseState(previousPauseState);
+            return false;
+        }
+
+        if (!TryForceAiConfig("Enabled", !paused, out var fieldFound, out message) || !fieldFound)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+                message = "BossMod did not expose AIConfig.Enabled; the opening AI pause cannot be verified.";
+            RestoreOpeningAiPauseState(previousPauseState);
+            return false;
+        }
+
+        log.Information(
+            "BossMod global AI and the separate VBM AI auto-target preset were {State} for the non-tank opening wait.",
+            paused ? "paused" : "resumed");
+        return true;
+    }
+
+    private void RestoreOpeningAiPauseState(bool previousPauseState)
+    {
+        aiPausedForTankDeparture = previousPauseState;
+
+        if (!EnsureRequiredPresets(out var presetMessage))
+            log.Warning("Could not restore the previous BossMod preset selection after an opening AI state change failed: {Reason}", presetMessage);
+
+        _ = TryForceAiConfig("ForbidActions", previousPauseState, out _, out var targetMessage);
+        if (!string.IsNullOrWhiteSpace(targetMessage))
+            log.Warning("Could not restore BossMod auto-target state after an opening state change failed: {Reason}", targetMessage);
+
+        _ = TryForceAiConfig("Enabled", !previousPauseState, out _, out var enabledMessage);
+        if (!string.IsNullOrWhiteSpace(enabledMessage))
+            log.Warning("Could not restore BossMod global AI after an opening state change failed: {Reason}", enabledMessage);
     }
 
     public bool SetVnavMovementSuppressed(bool suppressed, out string message)
@@ -317,6 +390,10 @@ internal sealed class CombatPluginIntegration
 
     public void Restore()
     {
+        var expectedActivePresets = aiPausedForTankDeparture
+            ? new List<string> { bossModDefaultPreset! }
+            : RequiredPresets;
+
         RestoreAiConfiguration();
 
         if (bossModChangedByUs)
@@ -326,7 +403,7 @@ internal sealed class CombatPluginIntegration
                 if (bossModGetActiveList?.HasFunction == true && bossModSetActiveList?.HasFunction == true)
                 {
                     var current = bossModGetActiveList.InvokeFunc() ?? [];
-                    if (SamePresetSet(current, RequiredPresets))
+                    if (SamePresetSet(current, expectedActivePresets))
                     {
                         _ = bossModSetActiveList.InvokeFunc(previousBossModPresets);
                         log.Information("Restored the previous BossMod preset selection.");
@@ -415,7 +492,11 @@ internal sealed class CombatPluginIntegration
     private void RestoreAiConfiguration()
     {
         if (aiConfigOverrides.Count == 0)
+        {
+            aiPausedForTankDeparture = false;
+            vnavMovementSuppressed = false;
             return;
+        }
 
         foreach (var (field, state) in aiConfigOverrides.Reverse())
         {
@@ -444,6 +525,7 @@ internal sealed class CombatPluginIntegration
 
         aiConfigOverrides.Clear();
         vnavMovementSuppressed = false;
+        aiPausedForTankDeparture = false;
     }
 
     private static string? FindAvailablePreset(ICallGateSubscriber<string, string> getPreset, IEnumerable<string> candidates)

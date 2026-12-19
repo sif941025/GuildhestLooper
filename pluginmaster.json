@@ -31,24 +31,24 @@
     "Name": "Poetics Factory (Beta)",
     "Punchline": "PUBLIC BETA · Poetics gear, AutoDuty, Skippy safety and BossMod-owned combat movement.",
     "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, AutoDuty Leveling gear handoff, equipped-item verification, scoped Skippy cutscene safety, retry-verified Party Finder Commence confirmation, BossMod-owned combat movement and throttled automatic melee Limit Break in The Porta Decumana.",
-    "Changelog": "v0.0.75 Beta: Adds the Guildhest Looper-style opening barrier safety gate to multiplayer Party Finder. Non-tanks pause BossMod global AI and deactivate VBM AI auto-targeting until the party tank enters combat or the Boss targets it, then capture a clean tank position baseline and wait for the tank to advance. No missing-tank timeout fallback. Tank roles and NPC Duty Support remain unchanged.",
+    "Changelog": "v0.0.76 Beta: Fixes reconnect/plugin-reload recovery while already inside The Porta Decumana Party Finder duty. Party Finder mode can reattach to the current supported duty with up to four human players; the current duty is marked in progress so no duplicate queue or entry greeting is generated, and Stylist gearset refresh is skipped inside the active instance. Existing BossMod/cutscene/Skippy gates and the v0.0.75 opening tank wait are restored. Other duties and multiplayer NPC Duty Support remain blocked.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.75.0",
-    "TestingAssemblyVersion": "0.0.75.0",
+    "AssemblyVersion": "0.0.76.0",
+    "TestingAssemblyVersion": "0.0.76.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.75/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.75/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.75/poetics-factory-latest.zip",
-    "LastUpdate": 1797660360,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.76/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.76/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.76/poetics-factory-latest.zip",
+    "LastUpdate": 1797663300,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.75 Testing mirrors Public Beta: Party Finder non-tanks wait behind the opening barrier until tank engagement, then track tank movement from a fresh baseline. BossMod global AI and VBM AI auto-target remain paused until the tank advances; no missing-tank timeout fallback. NPC Duty Support and tank role behavior unchanged.",
+    "TestingChangelog": "v0.0.76 Testing mirrors the Beta reconnect fix: attach to the current Porta Decumana Party Finder duty after plugin reload; do not create another queue or run Stylist gearset refresh inside the duty. Re-arm the BossMod movement/action, Party Finder opening tank and cutscene safety gates. Other duties remain blocked.",
     "DalamudApiLevel": 15
   }
 ]

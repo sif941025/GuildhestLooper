@@ -1,3 +1,10 @@
+## [1.2.22] - 2026-12-19 (Testing)
+
+- Non-tank jobs pause BossMod global AI and suppress movement at duty entry while waiting for the party tank.
+- The periodic BossMod health check runs after the pause is applied, preventing a same-tick race that could re-enable AI.
+- The health check preserves the intentional pause. AI resumes only after tank departure, while BossMod movement remains suppressed for the VNAV handoff.
+- Tank jobs are unchanged; AI is restored on cancellation, duty exit, logout, or plugin stop.
+
 ## [1.2.21] - 2026-12-19 (Testing)
 
 - Non-tank jobs now pause BossMod global AI and suppress BossMod movement while waiting for the party tank to move.

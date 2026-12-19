@@ -1,3 +1,10 @@
+## [1.2.21] - 2026-12-19 (Testing)
+
+- Non-tank jobs now pause BossMod global AI and suppress BossMod movement while waiting for the party tank to move.
+- The periodic integration check preserves this intentional AI pause instead of re-enabling it.
+- AI resumes only after the tank-departure signal, with BossMod movement suppressed for the VNAV handoff.
+- Tank jobs are unaffected; temporary pause is restored on cancellation, duty exit, logout, or plugin stop.
+
 ## [1.2.20] - 2026-12-19 (Testing)
 
 - Non-tank jobs wait for the party tank to begin moving before VNAV approaches the Boss.

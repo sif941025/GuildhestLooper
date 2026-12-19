@@ -1,3 +1,10 @@
+## [1.2.24] - 2026-12-19
+
+- Promoted the verified non-tank opening wait to Stable: pause BossMod global AI and movement, deactivate the separate VBM AI auto-target preset, and clear the Boss target at duty entry.
+- Arm tank movement tracking only after the party tank enters combat or the Boss targets that tank, then capture a fresh position baseline. No timeout fallback when the tank object is missing.
+- Restore VBM AI/global AI only after the tank subsequently advances; keep movement reserved for VNAV until the normal Boss approach handoff.
+- Tank jobs retain the one-time far-side opening route.
+
 ## [1.2.22] - 2026-12-19 (Testing)
 
 - Non-tank jobs pause BossMod global AI and suppress movement at duty entry while waiting for the party tank.

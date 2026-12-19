@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Poetics gear, AutoDuty, Skippy safety and BossMod-owned combat movement.",
-    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, AutoDuty Leveling gear handoff, equipped-item verification, scoped Skippy cutscene safety, retry-verified Party Finder Commence confirmation, BossMod-owned combat movement and throttled automatic melee Limit Break in The Porta Decumana.",
-    "Changelog": "v0.0.76 Beta: Fixes reconnect/plugin-reload recovery while already inside The Porta Decumana Party Finder duty. Party Finder mode can reattach to the current supported duty with up to four human players; the current duty is marked in progress so no duplicate queue or entry greeting is generated, and Stylist gearset refresh is skipped inside the active instance. Existing BossMod/cutscene/Skippy gates and the v0.0.75 opening tank wait are restored. Other duties and multiplayer NPC Duty Support remain blocked.",
+    "Punchline": "PUBLIC BETA · Poetics weapons, automatic 1,900-Poetics exchange and Party Finder farming.",
+    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, NPC multi-step Weapons/Armor/Accessories exchange dialogue, verified automatic purchases, automatic gear exchange after the Party Finder 1,900-Poetics threshold, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
+    "Changelog": "v0.0.77 Beta: Fixes NPC weapon exchange dialogue by selecting the intermediate Weapons category before resolving the Poetics tier/weapon listings; also supports a generic Poetics exchange parent option when the NPC uses a second category menu. Fixes Party Finder farming handoff at the configured Poetics threshold (default 1,900): finish and leave the current duty even when manual-leave is configured, then start the selected-gear multi-vendor exchange. If duty completion event is missed but the player exits, still hand off. If no checked missing gear is configured, pause with an actionable Gear planner message rather than silently continuing the farm.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.76.0",
-    "TestingAssemblyVersion": "0.0.76.0",
+    "AssemblyVersion": "0.0.77.0",
+    "TestingAssemblyVersion": "0.0.77.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.76/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.76/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.76/poetics-factory-latest.zip",
-    "LastUpdate": 1797663300,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.77/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.77/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.77/poetics-factory-latest.zip",
+    "LastUpdate": 1797665993,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.76 Testing mirrors the Beta reconnect fix: attach to the current Porta Decumana Party Finder duty after plugin reload; do not create another queue or run Stylist gearset refresh inside the duty. Re-arm the BossMod movement/action, Party Finder opening tank and cutscene safety gates. Other duties remain blocked.",
+    "TestingChangelog": "v0.0.77 Testing includes the NPC multi-step category/weapon menu fix and Party Finder Poetics-threshold exchange handoff. After 1,900 Poetics (default), the current duty is completed/left and the checked missing gear exchange is started; missed duty completion events are handled after confirmed duty exit. No checked missing gear causes a clear pause.",
     "DalamudApiLevel": 15
   }
 ]

@@ -906,19 +906,6 @@ internal sealed class DutyLoopController
 
         UpdateScheduledPartyMessages(now);
 
-        if (now >= nextCombatPluginCheckUtc)
-        {
-            if (!combatPlugins.EnsureLoopModes(out var reason))
-            {
-                SetEnabled(false);
-                Status = "Stopped: a required combat plugin or AI mode could not be activated";
-                log.Warning("Guildhest Looper stopped because a required combat plugin or AI mode became unavailable: {Reason}", reason);
-                combatPlugins.ReportActivationFailure(reason);
-                return;
-            }
-            nextCombatPluginCheckUtc = now.AddSeconds(3);
-        }
-
         var betweenAreas = condition[ConditionFlag.BetweenAreas];
         var boundByDuty = condition[ConditionFlag.BoundByDuty];
         var contentsFinder = ContentsFinder.Instance();
@@ -951,10 +938,36 @@ internal sealed class DutyLoopController
                 log.Information("Entered duty; VNAV boss approach will start when the Boss and navmesh are ready.");
             }
 
+            if (now >= nextCombatPluginCheckUtc)
+            {
+                if (!combatPlugins.EnsureLoopModes(out var reason))
+                {
+                    SetEnabled(false);
+                    Status = "Stopped: a required combat plugin or AI mode could not be activated";
+                    log.Warning("Guildhest Looper stopped because a required combat plugin or AI mode became unavailable: {Reason}", reason);
+                    combatPlugins.ReportActivationFailure(reason);
+                    return;
+                }
+                nextCombatPluginCheckUtc = now.AddSeconds(3);
+            }
+
             var boss = UpdateBossTargetLock();
             UpdateVnavBossApproach(now, boss);
             UpdatePostDutyAutomation(now);
             return;
+        }
+
+        if (now >= nextCombatPluginCheckUtc)
+        {
+            if (!combatPlugins.EnsureLoopModes(out var reason))
+            {
+                SetEnabled(false);
+                Status = "Stopped: a required combat plugin or AI mode could not be activated";
+                log.Warning("Guildhest Looper stopped because a required combat plugin or AI mode became unavailable: {Reason}", reason);
+                combatPlugins.ReportActivationFailure(reason);
+                return;
+            }
+            nextCombatPluginCheckUtc = now.AddSeconds(3);
         }
 
         if (wasInDuty)

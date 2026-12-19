@@ -8,22 +8,22 @@
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.2.17.0",
-    "TestingAssemblyVersion": "1.2.23.0",
+    "TestingAssemblyVersion": "1.2.24.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.17/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.17/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.23/latest.zip",
-    "LastUpdate": 1797657771,
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.24/latest.zip",
+    "LastUpdate": 1797658629,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.23 testing: Temporarily deactivates the separate VBM AI auto-target preset and clears the Boss target while non-tanks wait for the party tank. Keeps BossMod movement suppressed across the VNAV handoff. Tank behavior is unchanged.",
+    "TestingChangelog": "v1.2.24 testing: Non-tank movement tracking is armed only after the party tank enters combat or the Boss targets the tank, used as confirmation that the opening barrier has cleared. The tank position baseline is captured after this signal. No 8-second missing-tank fallback; remain stationary until the tank is available.",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   },
   {

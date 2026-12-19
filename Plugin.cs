@@ -6,7 +6,6 @@ using Dalamud.Memory;
 using Dalamud.Configuration;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
-using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.Command;
@@ -375,19 +374,6 @@ internal sealed class DutyLoopController
     private bool vnavApproachCompleted;
     private DateTime vnavNextAttemptUtc = DateTime.MinValue;
     private DateTime vnavMoveStartedAtUtc = DateTime.MinValue;
-    private ulong openingTankObjectId;
-    private Vector3 openingTankInitialPosition;
-    private bool openingTankInitialPositionCaptured;
-    private bool openingTankTrackingArmed;
-    private bool openingTankDeparted;
-    private bool vnavTankOpeningApproach;
-    private bool vnavTankOpeningApproachCompleted;
-    private Vector3 vnavApproachDestination;
-    private float vnavApproachDestinationRange;
-    private Vector3 tankOpeningStartPosition;
-    private bool tankOpeningStartPositionCaptured;
-    private bool waitingForTankDeparture;
-    private bool openingAiPausedForTankDeparture;
     private bool confirmClickedForCurrentPop;
     private bool rewardScreenSeen;
     private bool dutyCompletionReported;
@@ -410,10 +396,7 @@ internal sealed class DutyLoopController
         {
             configuration.UseVnavBossApproach = value;
             if (!value)
-            {
                 StopVnavBossApproach();
-                RestoreOpeningAiAfterTankWait("VNAV Boss approach was disabled");
-            }
             saveConfiguration();
         }
     }
@@ -550,8 +533,6 @@ internal sealed class DutyLoopController
             Enabled = false;
             vnav.RequestStop();
             combatPlugins.SetVnavMovementSuppressed(false, out _);
-            waitingForTankDeparture = false;
-            openingAiPausedForTankDeparture = false;
             combatPlugins.Restore();
             lastQueueRequestUtc = DateTime.MinValue;
             requeueAtUtc = DateTime.MinValue;
@@ -617,8 +598,6 @@ internal sealed class DutyLoopController
         leaveDutyAtUtc = DateTime.MinValue;
         commendation.ResetDuty();
         Status = wasInDuty ? "Already in a duty; VNAV will approach the Boss" : "Ready to queue";
-        if (wasInDuty)
-            BeginOpeningTankWaitIfNeeded();
         nextCombatPluginCheckUtc = DateTime.UtcNow.AddSeconds(3);
         log.Information("Guildhest Looper started. {CombatStatus}", activationMessage);
     }
@@ -642,7 +621,6 @@ internal sealed class DutyLoopController
         resumeAfterLoginPending = false;
         vnav.RequestStop();
         combatPlugins.SetVnavMovementSuppressed(false, out _);
-        RestoreOpeningAiAfterTankWait("character logout");
         ResetVnavApproachState();
         entryMessageSendAtUtc = DateTime.MinValue;
         completionMessageSendAtUtc = DateTime.MinValue;
@@ -789,11 +767,6 @@ internal sealed class DutyLoopController
             Status = "Reconnected — resumed the active duty";
         }
 
-        if (inDuty)
-            BeginOpeningTankWaitIfNeeded();
-        else
-            RestoreOpeningAiAfterTankWait("reconnected outside a duty");
-
         resumeAfterLoginPending = false;
         nextResumeAttemptUtc = DateTime.MinValue;
         nextCombatPluginCheckUtc = now.AddSeconds(3);
@@ -906,6 +879,19 @@ internal sealed class DutyLoopController
 
         UpdateScheduledPartyMessages(now);
 
+        if (now >= nextCombatPluginCheckUtc)
+        {
+            if (!combatPlugins.EnsureLoopModes(out var reason))
+            {
+                SetEnabled(false);
+                Status = "Stopped: a required combat plugin or AI mode could not be activated";
+                log.Warning("Guildhest Looper stopped because a required combat plugin or AI mode became unavailable: {Reason}", reason);
+                combatPlugins.ReportActivationFailure(reason);
+                return;
+            }
+            nextCombatPluginCheckUtc = now.AddSeconds(3);
+        }
+
         var betweenAreas = condition[ConditionFlag.BetweenAreas];
         var boundByDuty = condition[ConditionFlag.BoundByDuty];
         var contentsFinder = ContentsFinder.Instance();
@@ -933,22 +919,8 @@ internal sealed class DutyLoopController
                 leaveDutyAtUtc = DateTime.MinValue;
                 commendation.ResetDuty();
                 Status = "Duty in progress";
-                BeginOpeningTankWaitIfNeeded();
                 ScheduleConfiguredPartyMessage(EntryMessageEnabled, EntryMessage, "duty-entry");
                 log.Information("Entered duty; VNAV boss approach will start when the Boss and navmesh are ready.");
-            }
-
-            if (now >= nextCombatPluginCheckUtc)
-            {
-                if (!combatPlugins.EnsureLoopModes(out var reason))
-                {
-                    SetEnabled(false);
-                    Status = "Stopped: a required combat plugin or AI mode could not be activated";
-                    log.Warning("Guildhest Looper stopped because a required combat plugin or AI mode became unavailable: {Reason}", reason);
-                    combatPlugins.ReportActivationFailure(reason);
-                    return;
-                }
-                nextCombatPluginCheckUtc = now.AddSeconds(3);
             }
 
             var boss = UpdateBossTargetLock();
@@ -957,25 +929,11 @@ internal sealed class DutyLoopController
             return;
         }
 
-        if (now >= nextCombatPluginCheckUtc)
-        {
-            if (!combatPlugins.EnsureLoopModes(out var reason))
-            {
-                SetEnabled(false);
-                Status = "Stopped: a required combat plugin or AI mode could not be activated";
-                log.Warning("Guildhest Looper stopped because a required combat plugin or AI mode became unavailable: {Reason}", reason);
-                combatPlugins.ReportActivationFailure(reason);
-                return;
-            }
-            nextCombatPluginCheckUtc = now.AddSeconds(3);
-        }
-
         if (wasInDuty)
         {
             wasInDuty = false;
             lastForcedBossTargetId = 0;
             StopVnavBossApproach();
-            RestoreOpeningAiAfterTankWait("duty ended");
             if (currentCharacterStatistics != null)
             {
                 currentCharacterStatistics.CompletedRuns++;
@@ -1117,18 +1075,6 @@ internal sealed class DutyLoopController
         }
 
         var bossId = boss.GameObjectId;
-
-        // Do not acquire or retain a Boss target while a non-tank is waiting
-        // for the party tank to begin the opening pull.
-        if (waitingForTankDeparture)
-        {
-            if (targetManager.Target?.GameObjectId == bossId)
-                targetManager.Target = null;
-
-            lastForcedBossTargetId = 0;
-            return boss;
-        }
-
         if (targetManager.Target?.GameObjectId == bossId)
         {
             lastForcedBossTargetId = bossId;
@@ -1144,238 +1090,19 @@ internal sealed class DutyLoopController
         return boss;
     }
 
-    private void BeginOpeningTankWaitIfNeeded()
-    {
-        var player = objectTable.LocalPlayer;
-        if (!VnavBossApproachEnabled || player == null || player.ClassJob.Value.Role == 1)
-            return;
-        if (waitingForTankDeparture)
-            return;
-
-        openingTankTrackingArmed = false;
-
-        // Prevent BossMod from moving before the party tank starts the opening pull.
-        var movementSuppressed = combatPlugins.SetVnavMovementSuppressed(true, out var movementMessage);
-        var aiPaused = combatPlugins.SetOpeningAiPaused(true, out var aiMessage);
-        openingAiPausedForTankDeparture = aiPaused;
-        waitingForTankDeparture = movementSuppressed || aiPaused;
-
-        if (waitingForTankDeparture)
-        {
-            Status = aiPaused
-                ? "Waiting for the opening barrier; BossMod global AI is paused"
-                : "Waiting for the opening barrier; BossMod movement is suppressed";
-            log.Information(
-                "Non-tank opening wait started. BossMod AI paused: {AiPaused}; movement suppressed: {MovementSuppressed}.",
-                aiPaused,
-                movementSuppressed);
-            if (!movementSuppressed)
-                log.Warning("Could not suppress BossMod movement during the opening wait: {Reason}", movementMessage);
-            if (!aiPaused)
-                log.Warning("Could not disable BossMod global AI during the opening wait: {Reason}", aiMessage);
-            return;
-        }
-
-        // If neither public control is available, do not wait while BossMod remains free to move.
-        openingTankDeparted = true;
-        Status = "Could not pause BossMod opening movement; using the regular approach";
-        log.Warning(
-            "Could not pause BossMod AI or suppress movement for the opening wait. Falling back to the regular approach. AI: {AiReason}; movement: {MovementReason}",
-            aiMessage,
-            movementMessage);
-    }
-
-    private bool ReleaseOpeningTankWait(string reason)
-    {
-        if (!waitingForTankDeparture)
-            return true;
-
-        // Keep BossMod movement blocked before re-enabling AI and handing movement to VNAV.
-        if (!combatPlugins.SetVnavMovementSuppressed(true, out var movementMessage))
-        {
-            Status = $"Waiting for the party tank; could not reserve movement for VNAV: {movementMessage}";
-            log.Warning("Could not prepare BossMod movement suppression for VNAV after {Reason}: {Error}", reason, movementMessage);
-            return false;
-        }
-
-        if (openingAiPausedForTankDeparture &&
-            !combatPlugins.SetOpeningAiPaused(false, out var aiMessage))
-        {
-            Status = $"Waiting for the party tank; BossMod AI could not be resumed: {aiMessage}";
-            log.Warning("BossMod global AI could not be resumed after {Reason}: {Error}", reason, aiMessage);
-            return false;
-        }
-
-        openingAiPausedForTankDeparture = false;
-        waitingForTankDeparture = false;
-        log.Information("Released the non-tank opening wait after {Reason}. BossMod movement remains suppressed for the VNAV handoff.", reason);
-        return true;
-    }
-
-    private void RestoreOpeningAiAfterTankWait(string reason)
-    {
-        if (!waitingForTankDeparture && !openingAiPausedForTankDeparture)
-            return;
-
-        if (openingAiPausedForTankDeparture &&
-            !combatPlugins.SetOpeningAiPaused(false, out var message))
-        {
-            log.Warning("Could not restore BossMod global AI after {Reason}: {Error}", reason, message);
-            return;
-        }
-
-        waitingForTankDeparture = false;
-        openingAiPausedForTankDeparture = false;
-        log.Information("Restored BossMod global AI after {Reason}.", reason);
-    }
-
-    private bool ShouldStartVnavApproach(DateTime now, IBattleNpc? boss, IPlayerCharacter player)
-    {
-        // Tanks lead the opening approach. Non-tanks first wait for the opening
-        // barrier to clear, then start tracking the tank's movement from a clean baseline.
-        if (player.ClassJob.Value.Role == 1 || openingTankDeparted)
-            return true;
-
-        var partyTank = objectTable
-            .OfType<IPlayerCharacter>()
-            .Where(member => member.GameObjectId != player.GameObjectId && member.ClassJob.Value.Role == 1)
-            .OrderBy(member => Vector3.DistanceSquared(member.Position, player.Position))
-            .FirstOrDefault();
-
-        if (partyTank == null)
-        {
-            // Do not use an elapsed-time fallback here: if the tank object is late to
-            // load, allowing movement after a timeout could cross the opening barrier.
-            Status = "Waiting for the party tank to appear";
-            return false;
-        }
-
-        if (!openingTankTrackingArmed)
-        {
-            // A reliable in-game signal that the opening barrier has cleared:
-            // the party tank has entered combat, or the Boss is already targeting it.
-            // This avoids using movement accumulated while players are still behind the barrier.
-            var tankHasEngaged = partyTank.StatusFlags.HasFlag(StatusFlags.InCombat) ||
-                                 (boss != null && boss.TargetObjectId == partyTank.GameObjectId);
-            if (!tankHasEngaged)
-            {
-                Status = "Waiting for the opening barrier to clear before tracking the party tank";
-                return false;
-            }
-
-            openingTankTrackingArmed = true;
-            openingTankObjectId = partyTank.GameObjectId;
-            openingTankInitialPosition = partyTank.Position;
-            openingTankInitialPositionCaptured = true;
-            log.Information(
-                "Opening barrier clear confirmed by party tank engagement. Started tracking tank {Name} from position ({X:F2}, {Y:F2}, {Z:F2}).",
-                partyTank.Name.TextValue,
-                partyTank.Position.X,
-                partyTank.Position.Y,
-                partyTank.Position.Z);
-            Status = "Opening barrier cleared; tracking party tank movement";
-            return false;
-        }
-
-        if (!openingTankInitialPositionCaptured || openingTankObjectId != partyTank.GameObjectId)
-        {
-            openingTankObjectId = partyTank.GameObjectId;
-            openingTankInitialPosition = partyTank.Position;
-            openingTankInitialPositionCaptured = true;
-            log.Information("Reacquired party tank {Name} for the opening approach after the barrier was cleared.", partyTank.Name.TextValue);
-        }
-
-        var tankDisplacement = Vector3.Distance(partyTank.Position, openingTankInitialPosition);
-        var tankHasAdvanced = false;
-        if (boss != null)
-        {
-            var tankBossDistance = Vector3.Distance(partyTank.Position, boss.Position);
-            var playerBossDistance = Vector3.Distance(player.Position, boss.Position);
-            tankHasAdvanced =
-                tankDisplacement >= 1.25f ||
-                tankBossDistance + 1.5f < playerBossDistance ||
-                tankBossDistance <= boss.HitboxRadius + 6f;
-        }
-        else
-        {
-            tankHasAdvanced = tankDisplacement >= 1.25f;
-        }
-
-        if (!tankHasAdvanced)
-        {
-            Status = "Waiting for the party tank to start moving";
-            return false;
-        }
-
-        if (!ReleaseOpeningTankWait("party tank departure detected"))
-            return false;
-
-        openingTankDeparted = true;
-        Status = "Party tank started moving; beginning Boss approach";
-        log.Information(
-            "Party tank {Name} has started moving ({Displacement:F1}y from the initial position); restoring BossMod AI and releasing the non-tank VNAV approach.",
-            partyTank.Name.TextValue,
-            tankDisplacement);
-        return true;
-    }
-
-    private Vector3 CalculateTankOpeningDestination(IBattleNpc boss, IPlayerCharacter player)
-    {
-        // Extend the tank's opening-position vector through the Boss to the far side from the party.
-        // Use the position captured at duty entry so the route remains correct even if the Boss only
-        // becomes targetable after the tank has already started moving.
-        var tankStartPosition = tankOpeningStartPositionCaptured ? tankOpeningStartPosition : player.Position;
-        var direction = boss.Position - tankStartPosition;
-        direction.Y = 0;
-
-        if (direction.LengthSquared() < 0.01f)
-        {
-            var fallbackPartyMember = objectTable
-                .OfType<IPlayerCharacter>()
-                .FirstOrDefault(member => member.GameObjectId != player.GameObjectId);
-
-            if (fallbackPartyMember != null)
-            {
-                direction = boss.Position - fallbackPartyMember.Position;
-                direction.Y = 0;
-            }
-        }
-
-        if (direction.LengthSquared() < 0.01f)
-            direction = Vector3.UnitZ;
-
-        direction = Vector3.Normalize(direction);
-        var offset = boss.HitboxRadius + player.HitboxRadius + 2.0f;
-        return new Vector3(
-            boss.Position.X + direction.X * offset,
-            boss.Position.Y,
-            boss.Position.Z + direction.Z * offset);
-    }
-
     private void UpdateVnavBossApproach(DateTime now, IBattleNpc? boss)
     {
         if (!VnavBossApproachEnabled)
         {
             if (vnav.IsOwnedMovement || vnavApproachTargetId != 0)
                 StopVnavBossApproach();
-            RestoreOpeningAiAfterTankWait("VNAV Boss approach is disabled");
             return;
         }
-
-        var player = objectTable.LocalPlayer;
-        if (player == null)
-        {
-            Status = "VNAV waiting for local player data";
-            return;
-        }
-
-        if (!ShouldStartVnavApproach(now, boss, player))
-            return;
 
         if (boss == null)
         {
             if (vnav.IsOwnedMovement || vnavApproachTargetId != 0)
-                StopVnavBossApproach(resetDutyOpeningState: false);
+                StopVnavBossApproach();
             Status = "Duty in progress; waiting for a valid Boss target";
             return;
         }
@@ -1392,73 +1119,42 @@ internal sealed class DutyLoopController
                     return;
                 }
             }
-
-            // Keep BossMod movement blocked while VNAV takes ownership of the approach.
-            // Releasing it here creates a frame where BossMod can walk directly at the target.
+            combatPlugins.SetVnavMovementSuppressed(false, out _);
             vnavApproachTargetId = bossId;
             vnavApproachCompleted = false;
             vnavNextAttemptUtc = now;
             vnavMoveStartedAtUtc = DateTime.MinValue;
-
-            vnavTankOpeningApproach = player.ClassJob.Value.Role == 1 && !vnavTankOpeningApproachCompleted;
-            if (vnavTankOpeningApproach)
-            {
-                vnavApproachDestination = CalculateTankOpeningDestination(boss, player);
-                vnavApproachDestinationRange = 0.8f;
-                log.Information(
-                    "Tank opening route selected. Moving to the far side of Boss {Name}; destination: {X:F2}, {Y:F2}, {Z:F2}.",
-                    boss.Name.TextValue,
-                    vnavApproachDestination.X,
-                    vnavApproachDestination.Y,
-                    vnavApproachDestination.Z);
-            }
-            else
-            {
-                vnavApproachDestination = boss.Position;
-                vnavApproachDestinationRange = Math.Clamp(boss.HitboxRadius + player.HitboxRadius + 1.25f, 3f, 8f);
-                log.Information("VNAV boss approach target changed to {Name} (object ID: {ObjectId}).", boss.Name.TextValue, bossId);
-            }
+            log.Information("VNAV boss approach target changed to {Name} (object ID: {ObjectId}).", boss.Name.TextValue, bossId);
         }
 
-        var normalStopRange = Math.Clamp(boss.HitboxRadius + player.HitboxRadius + 1.25f, 3f, 8f);
-        var stopRange = vnavTankOpeningApproach ? vnavApproachDestinationRange : normalStopRange;
-        var destination = vnavTankOpeningApproach ? vnavApproachDestination : boss.Position;
-        var distance = Vector3.Distance(player.Position, destination);
-        var arrivalTolerance = vnavTankOpeningApproach ? 0.35f : 0.75f;
-
-        if (vnavTankOpeningApproachCompleted)
+        var player = objectTable.LocalPlayer;
+        if (player == null)
         {
-            Status = "Tank opening position established — BossMod AI controls combat movement";
+            Status = "VNAV waiting for local player data";
             return;
         }
 
-        if (distance <= stopRange + arrivalTolerance)
+        var stopRange = Math.Clamp(boss.HitboxRadius + player.HitboxRadius + 1.25f, 3f, 8f);
+        var distance = Vector3.Distance(player.Position, boss.Position);
+
+        if (distance <= stopRange + 0.75f)
         {
             if (vnav.IsOwnedMovement)
             {
                 vnav.RequestStop();
                 if (vnav.IsOwnedMovement)
                 {
-                    Status = vnavTankOpeningApproach
-                        ? "VNAV is stopping at the tank opening position"
-                        : "VNAV is stopping at the Boss approach range";
+                    Status = "VNAV is stopping at the Boss approach range";
                     return;
                 }
             }
-
             vnavApproachCompleted = true;
-            if (vnavTankOpeningApproach)
-                vnavTankOpeningApproachCompleted = true;
-
             if (!combatPlugins.SetVnavMovementSuppressed(false, out var resumeMovementMessage))
             {
                 Status = $"At Boss range, but BossMod movement could not be restored: {resumeMovementMessage}";
                 return;
             }
-
-            Status = vnavTankOpeningApproach
-                ? "Tank opening position established — BossMod AI controls combat movement"
-                : "At Boss approach range — BossMod AI controls combat movement";
+            Status = "At Boss approach range — BossMod AI controls combat movement";
             return;
         }
 
@@ -1469,9 +1165,7 @@ internal sealed class DutyLoopController
 
         if (vnav.IsOwnedMovement && vnav.IsMoving)
         {
-            Status = vnavTankOpeningApproach
-                ? $"VNAV positioning beyond Boss ({distance:F1}y away)"
-                : $"VNAV pathfinding to Boss ({distance:F1}y away)";
+            Status = $"VNAV pathfinding to Boss ({distance:F1}y away)";
             return;
         }
 
@@ -1482,11 +1176,10 @@ internal sealed class DutyLoopController
                 Status = "VNAV is preparing the Boss route...";
                 return;
             }
-
             vnav.ForgetOwnedMovement();
             combatPlugins.SetVnavMovementSuppressed(false, out _);
             vnavNextAttemptUtc = now.AddSeconds(2);
-            log.Warning("VNAV route ended before reaching its destination; another path request will be attempted.");
+            log.Warning("VNAV route ended before reaching the Boss; another path request will be attempted.");
         }
 
         if (vnav.IsMoving)
@@ -1513,17 +1206,11 @@ internal sealed class DutyLoopController
             return;
         }
 
-        if (vnav.TryMoveCloseTo(destination, stopRange, out var moveMessage))
+        if (vnav.TryMoveCloseTo(boss.Position, stopRange, out var moveMessage))
         {
             vnavMoveStartedAtUtc = now;
-            Status = vnavTankOpeningApproach
-                ? $"VNAV positioning beyond Boss ({distance:F1}y away)"
-                : $"VNAV navigating to Boss ({distance:F1}y away)";
-            log.Information(
-                "Started VNAV {ApproachMode} for Boss {Name}; stop range: {Range:F1}y.",
-                vnavTankOpeningApproach ? "tank far-side opening route" : "approach",
-                boss.Name.TextValue,
-                stopRange);
+            Status = $"VNAV navigating to Boss ({distance:F1}y away)";
+            log.Information("Started VNAV approach to Boss {Name}; stop range: {Range:F1}y.", boss.Name.TextValue, stopRange);
         }
         else
         {
@@ -1534,27 +1221,13 @@ internal sealed class DutyLoopController
         }
     }
 
-    private void StopVnavBossApproach(bool resetDutyOpeningState = true)
+    private void StopVnavBossApproach()
     {
         if (vnav.IsOwnedMovement)
             vnav.RequestStop();
 
         combatPlugins.SetVnavMovementSuppressed(false, out _);
-        if (resetDutyOpeningState)
-        {
-            ResetVnavApproachState();
-            return;
-        }
-
-        // A temporarily unavailable Boss must not erase the tank-departure signal or
-        // make the one-time tank opening position run again in the same duty.
-        vnavApproachTargetId = 0;
-        vnavApproachCompleted = false;
-        vnavNextAttemptUtc = DateTime.MinValue;
-        vnavMoveStartedAtUtc = DateTime.MinValue;
-        vnavTankOpeningApproach = false;
-        vnavApproachDestination = Vector3.Zero;
-        vnavApproachDestinationRange = 0f;
+        ResetVnavApproachState();
     }
 
     private void ResetVnavApproachState()
@@ -1563,21 +1236,6 @@ internal sealed class DutyLoopController
         vnavApproachCompleted = false;
         vnavNextAttemptUtc = DateTime.MinValue;
         vnavMoveStartedAtUtc = DateTime.MinValue;
-        vnavTankOpeningApproach = false;
-        vnavTankOpeningApproachCompleted = false;
-        vnavApproachDestination = Vector3.Zero;
-        vnavApproachDestinationRange = 0f;
-        openingTankObjectId = 0;
-        openingTankInitialPosition = Vector3.Zero;
-        openingTankInitialPositionCaptured = false;
-        openingTankTrackingArmed = false;
-        openingTankDeparted = false;
-
-        var localPlayer = objectTable.LocalPlayer;
-        tankOpeningStartPositionCaptured = localPlayer?.ClassJob.Value.Role == 1;
-        tankOpeningStartPosition = tankOpeningStartPositionCaptured && localPlayer != null
-            ? localPlayer.Position
-            : Vector3.Zero;
     }
 
     private unsafe void UpdatePostDutyAutomation(DateTime now)
@@ -1992,7 +1650,7 @@ internal sealed partial class MainWindow : Window
         preferredTargets = controller.PreferredCommendationTargets.ToList();
         entryMessage = controller.EntryMessage;
         completionMessage = controller.CompletionMessage;
-        Size = new Vector2(860, 720);
+        Size = new Vector2(760, 760);
         SizeCondition = ImGuiCond.FirstUseEver;
     }
 
@@ -2009,7 +1667,6 @@ internal sealed partial class MainWindow : Window
         DrawHeader();
         DrawRuntimePanel();
         DrawDependencyPanel();
-        ImGui.Spacing();
 
         if (ImGui.BeginTabBar("##GuildhestLooperTabs"))
         {
@@ -2057,24 +1714,20 @@ internal sealed partial class MainWindow : Window
         ImGui.TextColored(AccentColor, "GUILDHEST LOOPER");
         ImGui.SameLine();
         ImGui.TextDisabled($"v{typeof(Plugin).Assembly.GetName().Version?.ToString(3) ?? "?"}  |  TESTING");
-        ImGui.SameLine();
-        ImGui.TextDisabled("  •  AUTOMATION");
-        ImGui.TextDisabled("UNDER THE ARMOR");
+        ImGui.Text("Under the Armor  ·  Duty Finder automation");
         ImGui.Separator();
     }
 
     private void DrawRuntimePanel()
     {
-        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 88), true);
-        ImGui.TextDisabled("AUTOMATION");
-        ImGui.SameLine();
+        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 104), true);
         ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor,
-            controller.Enabled ? "RUNNING" : "STOPPED");
+            controller.Enabled ? "LOOP ACTIVE" : "LOOP STOPPED");
         ImGui.SameLine();
-        ImGui.SetCursorPosX(Math.Max(ImGui.GetCursorPosX(), ImGui.GetWindowWidth() - 172));
         var buttonLabel = controller.Enabled ? "Stop loop" : "Start loop";
-        if (ImGui.Button(buttonLabel, new Vector2(148, 28)))
+        if (ImGui.Button(buttonLabel, new Vector2(150, 34)))
             controller.SetEnabled(!controller.Enabled);
+
         ImGui.TextWrapped(controller.Status);
         ImGui.EndChild();
     }
@@ -2083,16 +1736,16 @@ internal sealed partial class MainWindow : Window
     {
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
-        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 152), true);
-        ImGui.TextDisabled("COMBAT  /  BOSSMOD VBM");
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("BOSSMOD — AUTOROTATION + AI");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor,
             controller.BossModReady ? "READY" : "UNAVAILABLE");
         ImGui.TextWrapped(controller.BossModStatus);
         ImGui.EndChild();
 
         ImGui.SameLine();
-        ImGui.BeginChild("##VnavCard", new Vector2(0, 152), true);
-        ImGui.TextDisabled("NAVIGATION  /  VNAVMESH");
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("VNAVMESH");
         ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
             !controller.VnavBossApproachEnabled ? "OPTIONAL / OFF" : controller.VnavReady ? "READY" : "UNAVAILABLE");
         ImGui.TextWrapped(controller.VnavStatus);
@@ -2162,7 +1815,7 @@ internal sealed partial class MainWindow : Window
         ImGui.TextDisabled("Default: 1 second. Minimum: 1 second. Maximum: 120 seconds.");
 
         ImGui.Spacing();
-        DrawSection("Boss approach (VNAV)", "Non-tanks wait for the party tank to move first. Tanks take a one-time route to the far side of the Boss, then BossMod AI resumes combat movement.");
+        DrawSection("Boss approach (VNAV)", "Use navmesh pathfinding to approach the Boss, then hand combat movement back to BossMod AI.");
 
         var vnavApproach = controller.VnavBossApproachEnabled;
         if (ImGui.Checkbox("Use VNAV to approach the Boss after entering a duty", ref vnavApproach))
@@ -2388,13 +2041,10 @@ internal sealed partial class MainWindow
 
     private void ZhDrawRuntimePanel()
     {
-        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 88), true);
-        ImGui.TextDisabled("自動化狀態");
+        ImGui.BeginChild("##RuntimePanel", new Vector2(0, 104), true);
+        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor, controller.Enabled ? "循環執行中" : "循環已停止");
         ImGui.SameLine();
-        ImGui.TextColored(controller.Enabled ? GoodColor : MutedColor, controller.Enabled ? "執行中" : "已停止");
-        ImGui.SameLine();
-        ImGui.SetCursorPosX(Math.Max(ImGui.GetCursorPosX(), ImGui.GetWindowWidth() - 172));
-        if (ImGui.Button(controller.Enabled ? "停止循環" : "開始循環", new Vector2(148, 28)))
+        if (ImGui.Button(controller.Enabled ? "停止循環" : "開始循環", new Vector2(150, 34)))
             controller.SetEnabled(!controller.Enabled);
         ImGui.TextWrapped(ZhTranslateStatus(controller.Status));
         ImGui.EndChild();
@@ -2404,14 +2054,14 @@ internal sealed partial class MainWindow
     {
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var cardWidth = Math.Max(120f, (ImGui.GetContentRegionAvail().X - spacing) / 2f);
-        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("戰鬥模組  /  BOSSMOD VBM");
+        ImGui.BeginChild("##BossModCard", new Vector2(cardWidth, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("BOSSMOD — 職業循環 + AI");
         ImGui.TextColored(controller.BossModReady ? GoodColor : WarningColor, controller.BossModReady ? "就緒" : "無法使用");
         ImGui.TextWrapped(ZhTranslateStatus(controller.BossModStatus));
         ImGui.EndChild();
         ImGui.SameLine();
-        ImGui.BeginChild("##VnavCard", new Vector2(0, 104), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-        ImGui.TextDisabled("導航模組  /  VNAVMESH");
+        ImGui.BeginChild("##VnavCard", new Vector2(0, 96), true, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        ImGui.TextDisabled("VNAVMESH 尋路");
         ImGui.TextColored(!controller.VnavBossApproachEnabled || controller.VnavReady ? GoodColor : WarningColor,
             !controller.VnavBossApproachEnabled ? "選用／未啟用" : controller.VnavReady ? "就緒" : "無法使用");
         ImGui.TextWrapped(ZhTranslateStatus(controller.VnavStatus));
@@ -2470,7 +2120,7 @@ internal sealed partial class MainWindow
         if (ImGui.InputInt("離開任務後重新排隊間隔（秒）", ref requeueDelay)) controller.RequeueDelaySeconds = requeueDelay;
         ImGui.TextDisabled("預設：1 秒。最短：1 秒。最長：120 秒。");
         ImGui.Spacing();
-        ZhDrawSection("VNAV Boss 尋路", "非坦克職業會等待隊伍坦克先起步；坦克則會先移動到 Boss 的隊伍對側建立初始站位，再將戰鬥移動交還 BossMod AI。");
+        ZhDrawSection("VNAV Boss 尋路", "使用導航網格接近 Boss，抵達攻擊距離後將戰鬥移動控制權交還給 BossMod AI。");
         var vnavApproach = controller.VnavBossApproachEnabled;
         if (ImGui.Checkbox("進入任務後使用 VNAV 自動接近 Boss", ref vnavApproach)) controller.VnavBossApproachEnabled = vnavApproach;
         ImGui.TextDisabled("會停在 Boss 與玩家碰撞判定範圍之外；不使用遊戲內建的向前自動奔跑。");
@@ -2634,19 +2284,6 @@ internal sealed partial class MainWindow
             "VNAV waiting for local player data" => "VNAV 正在等待玩家資料載入",
             "VNAV is stopping at the Boss approach range" => "VNAV 正在 Boss 接近距離外停止",
             "At Boss approach range — BossMod AI controls combat movement" => "已抵達 Boss 接近距離；戰鬥移動交由 BossMod AI 控制",
-            "Waiting for the party tank to appear" => "等待隊伍坦克載入",
-            "Waiting for the opening barrier to clear before tracking the party tank" => "等待入口藍色屏障消失，再開始記錄坦克移動",
-            "Opening barrier cleared; tracking party tank movement" => "入口屏障已消失，開始監測坦克移動",
-            "Waiting for the party tank to start moving" => "等待隊伍坦克先行出發",
-            "Waiting for the opening barrier; BossMod global AI is paused" => "等待入口屏障消失；已暫停 BossMod 全域 AI",
-            "Waiting for the opening barrier; BossMod movement is suppressed" => "等待入口屏障消失；已禁止 BossMod 移動",
-            "Waiting for the party tank; BossMod global AI is paused" => "等待隊伍坦克出發；已暫停 BossMod 全域 AI",
-            "Waiting for the party tank; BossMod movement is suppressed" => "等待隊伍坦克出發；已禁止 BossMod 移動",
-            "Could not pause BossMod opening movement; using the regular approach" => "無法暫停 BossMod 開場移動；改用一般接近流程",
-            "Party tank started moving; beginning Boss approach" => "偵測到坦克已開始移動；開始接近 Boss",
-            "No party tank detected; proceeding with Boss approach" => "未偵測到隊伍坦克；改為直接接近 Boss",
-            "Tank opening position established — BossMod AI controls combat movement" => "坦克初始站位完成；戰鬥移動交由 BossMod AI 控制",
-            "VNAV is stopping at the tank opening position" => "VNAV 正在坦克初始站位停止",
             "VNAV is preparing the Boss route..." => "VNAV 正在準備前往 Boss 的路線……",
             "VNAV is busy with another route; waiting before approaching the Boss" => "VNAV 正在執行其他路線，等待完成後再接近 Boss",
             "Waiting for VNAV navmesh to load for this duty" => "等待此任務的 VNAV 導航網格載入",
@@ -2688,9 +2325,6 @@ internal sealed partial class MainWindow
         if (value.StartsWith("Accepted;", StringComparison.Ordinal)) return "已接受任務，等待進入副本";
         if (value == "In queue...") return "排隊中……";
         if (value.StartsWith("Queue request sent", StringComparison.Ordinal)) return "已送出排隊請求，等待遊戲回應……";
-        if (value.StartsWith("Waiting for the party tank; could not reserve movement for VNAV:", StringComparison.Ordinal)) return "等待坦克出發；VNAV 移動控制準備失敗：" + value["Waiting for the party tank; could not reserve movement for VNAV:".Length..].Trim();
-        if (value.StartsWith("Waiting for the party tank; BossMod AI could not be resumed:", StringComparison.Ordinal)) return "等待坦克出發；BossMod AI 恢復失敗：" + value["Waiting for the party tank; BossMod AI could not be resumed:".Length..].Trim();
-        if (value.StartsWith("VNAV positioning beyond Boss", StringComparison.Ordinal)) return value.Replace("VNAV positioning beyond Boss", "VNAV 正在前往 Boss 的隊伍對側站位");
         if (value.StartsWith("VNAV pathfinding to Boss", StringComparison.Ordinal)) return value.Replace("VNAV pathfinding to Boss", "VNAV 正在尋路接近 Boss");
         if (value.StartsWith("VNAV navigating to Boss", StringComparison.Ordinal)) return value.Replace("VNAV navigating to Boss", "VNAV 正在前往 Boss");
         if (value.StartsWith("Commendation given to: ", StringComparison.Ordinal)) return "已推薦隊員：" + value["Commendation given to: ".Length..];

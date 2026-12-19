@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "source": "GitHub Releases API",
+  "timezone": "Asia/Taipei",
+  "capturedAt": "2026-12-19T03:10:00.000Z",
+  "repositories": [
+    {
+      "key": "enhancer",
+      "name": "FFXIV Launcher Enhancer",
+      "slug": "sif941025/FFXIVLauncherEnhancer",
+      "stars": 0,
+      "forks": 0,
+      "totalDownloads": 313,
+      "stableDownloads": 81,
+      "prereleaseDownloads": 232,
+      "releaseCount": 109,
+      "latestRelease": {
+        "tag": "v1.2.0",
+        "name": "FFXIV Launcher Enhancer v1.2.0",
+        "prerelease": false,
+        "publishedAt": "2026-12-18T23:11:16Z",
+        "downloads": 5
+      },
+      "releases": [
+        {
+          "tag": "v1.2.0",
+          "name": "FFXIV Launcher Enhancer v1.2.0",
+          "prerelease": false,
+          "publishedAt": "2026-12-18T23:11:16Z",
+          "downloads": 5
+        },
+        {
+          "tag": "beta-1.1.0.646",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.646",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T18:20:28Z",
+          "downloads": 5
+        },
+        {
+          "tag": "v0.1.15",
+          "name": "FFXIV Launcher Enhancer v0.1.15",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T04:44:22Z",
+          "downloads": 5
+        },
+        {
+          "tag": "beta-1.1.0.653",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.653",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T19:08:45Z",
+          "downloads": 4
+        },
+        {
+          "tag": "beta-1.1.0.575",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.575",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T11:40:01Z",
+          "downloads": 4
+        },
+        {
+          "tag": "v1.0.2",
+          "name": "FFXIV Launcher Enhancer v1.0.2",
+          "prerelease": false,
+          "publishedAt": "2026-12-16T00:26:10Z",
+          "downloads": 4
+        },
+        {
+          "tag": "v0.1.23",
+          "name": "FFXIV Launcher Enhancer v0.1.23",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T11:19:20Z",
+          "downloads": 4
+        },
+        {
+          "tag": "v0.1.22",
+          "name": "FFXIV Launcher Enhancer v0.1.22",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T11:06:10Z",
+          "downloads": 4
+        },
+        {
+          "tag": "v0.1.21",
+          "name": "FFXIV Launcher Enhancer v0.1.21",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T10:54:04Z",
+          "downloads": 4
+        },
+        {
+          "tag": "v0.1.20",
+          "name": "FFXIV Launcher Enhancer v0.1.20",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T09:08:53Z",
+          "downloads": 4
+        },
+        {
+          "tag": "beta-0.1.19.328",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.328",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:35:40Z",
+          "downloads": 4
+        },
+        {
+          "tag": "beta-0.1.19.327",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.327",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:18:38Z",
+          "downloads": 4
+        }
+      ]
+    },
+    {
+      "key": "guildhest",
+      "name": "Guildhest Looper",
+      "slug": "sif941025/GuildhestLooper",
+      "stars": 0,
+      "forks": 0,
+      "totalDownloads": 67,
+      "stableDownloads": 27,
+      "prereleaseDownloads": 40,
+      "releaseCount": 38,
+      "latestRelease": {
+        "tag": "testing-v1.2.20",
+        "name": "Guildhest Looper v1.2.20 (Testing)",
+        "prerelease": true,
+        "publishedAt": "2026-12-18T23:45:10Z",
+        "downloads": 2
+      },
+      "releases": [
+        {
+          "tag": "v1.2.17",
+          "name": "Guildhest Looper v1.2.17",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T09:33:53Z",
+          "downloads": 6
+        },
+        {
+          "tag": "testing-v1.2.19",
+          "name": "Guildhest Looper v1.2.19 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:16:01Z",
+          "downloads": 4
+        },
+        {
+          "tag": "testing-v1.2.16",
+          "name": "Guildhest Looper v1.2.16 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:19:25Z",
+          "downloads": 4
+        },
+        {
+          "tag": "testing-v1.2.20",
+          "name": "Guildhest Looper v1.2.20 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T23:45:10Z",
+          "downloads": 2
+        },
+        {
+          "tag": "testing-v1.2.18",
+          "name": "Guildhest Looper v1.2.18 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:12:11Z",
+          "downloads": 2
+        },
+        {
+          "tag": "testing-v1.2.17",
+          "name": "Guildhest Looper v1.2.17 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:29:38Z",
+          "downloads": 2
+        },
+        {
+          "tag": "testing-v1.2.14",
+          "name": "Guildhest Looper v1.2.14 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:07:58Z",
+          "downloads": 2
+        },
+        {
+          "tag": "v1.2.11",
+          "name": "Guildhest Looper v1.2.11",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T10:09:05Z",
+          "downloads": 2
+        },
+        {
+          "tag": "v1.2.9",
+          "name": "Guildhest Looper v1.2.9",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T09:43:17Z",
+          "downloads": 2
+        },
+        {
+          "tag": "v1.2.7",
+          "name": "Guildhest Looper v1.2.7",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T04:39:56Z",
+          "downloads": 2
+        },
+        {
+          "tag": "v1.2.5",
+          "name": "Guildhest Looper v1.2.5",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T04:15:45Z",
+          "downloads": 2
+        },
+        {
+          "tag": "v1.2.4",
+          "name": "Guildhest Looper v1.2.4",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T03:57:48Z",
+          "downloads": 2
+        }
+      ]
+    },
+    {
+      "key": "poetics",
+      "name": "Poetics Factory",
+      "slug": "sif941025/PoeticsFactory",
+      "stars": 0,
+      "forks": 0,
+      "totalDownloads": 124,
+      "stableDownloads": 0,
+      "prereleaseDownloads": 124,
+      "releaseCount": 74,
+      "latestRelease": {
+        "tag": "testing-v0.0.74",
+        "name": "Poetics Factory v0.0.74 (Testing)",
+        "prerelease": true,
+        "publishedAt": "2026-12-18T22:44:16Z",
+        "downloads": 1
+      },
+      "releases": [
+        {
+          "tag": "beta-v0.0.67",
+          "name": "Poetics Factory v0.0.67 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T15:23:39Z",
+          "downloads": 5
+        },
+        {
+          "tag": "poetics-v0.0.48",
+          "name": "Poetics Factory v0.0.48",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T15:15:15Z",
+          "downloads": 4
+        },
+        {
+          "tag": "beta-v0.0.68",
+          "name": "Poetics Factory v0.0.68 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T19:07:52Z",
+          "downloads": 3
+        },
+        {
+          "tag": "testing-v0.0.57",
+          "name": "Poetics Factory v0.0.57 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T08:45:47Z",
+          "downloads": 3
+        },
+        {
+          "tag": "poetics-v0.0.47",
+          "name": "Poetics Factory v0.0.47",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T13:10:58Z",
+          "downloads": 3
+        },
+        {
+          "tag": "beta-v0.0.74",
+          "name": "Poetics Factory v0.0.74 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:44:13Z",
+          "downloads": 2
+        },
+        {
+          "tag": "beta-v0.0.73",
+          "name": "Poetics Factory v0.0.73 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:29:24Z",
+          "downloads": 2
+        },
+        {
+          "tag": "beta-v0.0.71",
+          "name": "Poetics Factory v0.0.71 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:59:25Z",
+          "downloads": 2
+        },
+        {
+          "tag": "beta-v0.0.70",
+          "name": "Poetics Factory v0.0.70 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:32:34Z",
+          "downloads": 2
+        },
+        {
+          "tag": "beta-v0.0.69",
+          "name": "Poetics Factory v0.0.69 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:11:43Z",
+          "downloads": 2
+        },
+        {
+          "tag": "testing-v0.0.66",
+          "name": "Poetics Factory v0.0.66 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T14:01:42Z",
+          "downloads": 2
+        },
+        {
+          "tag": "testing-v0.0.64",
+          "name": "Poetics Factory v0.0.64 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T12:37:04Z",
+          "downloads": 2
+        }
+      ]
+    }
+  ],
+  "snapshots": [
+    {
+      "date": "2026-12-19",
+      "totalDownloads": 504,
+      "stableDownloads": 108,
+      "prereleaseDownloads": 396,
+      "repositories": {
+        "enhancer": 313,
+        "guildhest": 67,
+        "poetics": 124
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101519">
+  <meta name="description" content="SIF Shifts project analytics: GitHub release downloads, stable and beta breakdowns, release rankings and daily download history.">
+  <meta property="og:title" content="Project Analytics — SIF Shifts">
+  <meta property="og:description" content="Download statistics for SIF Shifts applications and Dalamud plugins.">
+  <link rel="icon" type="image/webp" href="../assets/sif-shifts-logo.webp">
+  <link rel="stylesheet" href="../assets/site.css?v=20261219-analytics-1">
+  <link rel="stylesheet" href="../assets/analytics.css?v=20261219-1">
+  <script defer src="../assets/site.js"></script>
+  <script defer src="../assets/analytics.js?v=20261219-1"></script>
+  <title>Project Analytics — SIF Shifts</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="../" aria-label="SIF Shifts home"><img class="wordmark-logo" src="../assets/sif-shifts-logo.webp" alt="" width="28" height="28"><span>SIF SHIFTS</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../"><span class="en">Home</span><span class="zh">首頁</span></a>
+      <a href="../#plugins"><span class="en">Projects</span><span class="zh">專案</span></a>
+      <a href="./"><span class="en">Analytics</span><span class="zh">下載統計</span></a>
+      <a href="https://github.com/sif941025"><span class="en">GitHub</span><span class="zh">GitHub</span></a>
+    </nav>
+    <button class="language-button" type="button" data-language-toggle>繁中</button>
+  </header>
+  <main class="content-width analytics-main">
+    <section class="analytics-hero">
+      <div class="eyebrow"><span class="en">SIF SHIFTS · PROJECT ANALYTICS</span><span class="zh">SIF SHIFTS · 專案統計</span></div>
+      <h1><span class="en">Downloads, releases<br>and project activity.</span><span class="zh">下載、版本發布<br>與專案動態。</span></h1>
+      <p class="analytics-lead"><span class="en">A consolidated view of public GitHub release downloads for SIF Shifts applications and Dalamud plugins. Counts are refreshed daily from GitHub.</span><span class="zh">集中查看 SIF Shifts 桌面程式與 Dalamud 插件的 GitHub Release 下載統計，每日自動更新。</span></p>
+      <div class="analytics-meta">
+        <span><span class="en">DATA SOURCE</span><span class="zh">資料來源</span> GITHUB RELEASES API</span><span>·</span>
+        <span><span class="en">TIME ZONE</span><span class="zh">時區</span> ASIA/TAIPEI</span><span>·</span>
+        <span id="analytics-updated"><span class="en">Loading latest snapshot…</span><span class="zh">正在載入最新統計…</span></span>
+      </div>
+    </section>
+
+    <section class="analytics-kpis" aria-label="Download summary">
+      <article class="analytics-kpi analytics-kpi-primary"><span class="analytics-kpi-label"><span class="en">TOTAL ASSET DOWNLOADS</span><span class="zh">累積下載次數</span></span><strong id="total-downloads">—</strong><span class="analytics-kpi-foot"><span class="en">Across all published release assets</span><span class="zh">所有發布版本的附件下載合計</span></span></article>
+      <article class="analytics-kpi"><span class="analytics-kpi-label"><span class="en">STABLE RELEASES</span><span class="zh">正式版下載</span></span><strong id="stable-downloads">—</strong><span class="analytics-kpi-foot"><span class="en">Non-prerelease assets</span><span class="zh">非預發布版本</span></span></article>
+      <article class="analytics-kpi"><span class="analytics-kpi-label"><span class="en">BETA &amp; TESTING</span><span class="zh">Beta／Testing 下載</span></span><strong id="prerelease-downloads">—</strong><span class="analytics-kpi-foot"><span class="en">Prerelease assets</span><span class="zh">GitHub 標記為預發布的版本</span></span></article>
+      <article class="analytics-kpi"><span class="analytics-kpi-label"><span class="en">PUBLISHED RELEASES</span><span class="zh">已發布版本</span></span><strong id="release-count">—</strong><span class="analytics-kpi-foot"><span class="en">Across the three projects</span><span class="zh">三個專案的版本總數</span></span></article>
+    </section>
+
+    <section class="analytics-section analytics-history">
+      <div class="analytics-section-heading">
+        <div><div class="eyebrow"><span class="en">DOWNLOAD HISTORY</span><span class="zh">下載趨勢</span></div><h2><span class="en">Growth over time</span><span class="zh">累積下載變化</span></h2><p class="analytics-section-copy"><span class="en">Daily snapshots begin from the day this tracker is enabled. Earlier daily download events are not available from GitHub's release API.</span><span class="zh">每日快照從統計功能啟用後開始累積；GitHub Release API 不提供啟用前的每日下載歷史。</span></p></div>
+        <div class="analytics-range" role="group" aria-label="Chart range"><button type="button" data-range="7" aria-pressed="true">7D</button><button type="button" data-range="30" aria-pressed="false">30D</button><button type="button" data-range="90" aria-pressed="false">90D</button></div>
+      </div>
+      <div class="analytics-history-summary"><div><span class="analytics-kpi-label"><span class="en">DOWNLOADS IN PERIOD</span><span class="zh">期間新增下載</span></span><strong id="period-downloads">—</strong></div><p id="history-caption"><span class="en">Collecting the first daily snapshots.</span><span class="zh">正在收集第一批每日快照。</span></p></div>
+      <div id="download-chart" class="analytics-chart" role="img" aria-label="Daily release download history"><div class="analytics-chart-empty"><span class="en">Loading download history…</span><span class="zh">正在載入下載歷史…</span></div></div>
+      <div class="analytics-chart-legend"><span class="analytics-legend-swatch"></span><span class="en">New asset downloads recorded between daily snapshots</span><span class="zh">兩次每日快照之間新增的附件下載次數</span></div>
+    </section>
+
+    <section class="analytics-section">
+      <div class="analytics-section-heading"><div><div class="eyebrow"><span class="en">PROJECT BREAKDOWN</span><span class="zh">專案統計</span></div><h2><span class="en">Each project at a glance</span><span class="zh">各專案下載概況</span></h2></div><span class="analytics-section-aside"><span class="en">3 PROJECTS</span><span class="zh">3 個專案</span></span></div>
+      <div id="analytics-repositories" class="analytics-repository-grid"><article class="analytics-repo-card analytics-loading"><span class="en">Loading project data…</span><span class="zh">正在載入專案資料…</span></article></div>
+    </section>
+
+    <section class="analytics-section">
+      <div class="analytics-section-heading"><div><div class="eyebrow"><span class="en">VERSION RANKING</span><span class="zh">版本下載排行</span></div><h2><span class="en">Most downloaded releases</span><span class="zh">下載次數最多的版本</span></h2><p class="analytics-section-copy"><span class="en">Ranks individual GitHub releases by the combined downloads of their attached files.</span><span class="zh">依照每個 GitHub Release 所附檔案的下載次數加總排序。</span></p></div></div>
+      <div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th><span class="en">PROJECT</span><span class="zh">專案</span></th><th><span class="en">RELEASE</span><span class="zh">版本</span></th><th><span class="en">CHANNEL</span><span class="zh">頻道</span></th><th class="numeric"><span class="en">DOWNLOADS</span><span class="zh">下載次數</span></th></tr></thead><tbody id="release-ranking"><tr><td colspan="4" class="analytics-table-empty"><span class="en">Loading releases…</span><span class="zh">正在載入版本…</span></td></tr></tbody></table></div>
+    </section>
+
+    <section class="analytics-disclaimer"><div class="eyebrow"><span class="en">HOW TO READ THESE NUMBERS</span><span class="zh">統計口徑說明</span></div><p><span class="en">These are GitHub asset download counts, not unique people or confirmed installations. Re-downloading the same version, downloading multiple installer variants, or downloading updates can increase the count. Stars and forks are repository-level public counters. Historical trends only begin after daily snapshots have been collected.</span><span class="zh">這些數字是 GitHub 附件下載次數，不代表不重複使用者或實際安裝數。同一版本重複下載、下載多種安裝檔，或下載更新都會增加數字。Stars 與 Forks 是 Repository 公開統計。歷史趨勢只會從開始每日快照後逐步累積。</span></p></section>
+  </main>
+  <footer class="footer content-width"><span>© SIF SHIFTS</span><a href="../"><span class="en">Back to projects</span><span class="zh">返回專案首頁</span></a><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>
+</body>
+</html>

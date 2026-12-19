@@ -8,7 +8,7 @@ A Dalamud plugin for repeatedly queueing the **Under the Armor** guildhest throu
 
 **SIF Shifts collection:** [Product website](https://sif941025.github.io/GuildhestLooper/) · [FFXIV Launcher Enhancer (Windows app)](https://github.com/sif941025/FFXIVLauncherEnhancer) · [Enhancer product page](https://sif941025.github.io/GuildhestLooper/launcher-enhancer/) · [Poetics Factory source](https://github.com/sif941025/PoeticsFactory) · [Poetics Factory product page](https://sif941025.github.io/GuildhestLooper/poetics-factory/)
 
-**Latest stable version:** `v1.2.17` · **Testing channel:** `testing-v1.2.21` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
+**Latest stable version:** `v1.2.17` · **Testing channel:** `testing-v1.2.22` · **Dalamud API:** 15 · **Target framework:** `net10.0-windows`
 
 > Third-party community plugin; not affiliated with Square Enix. Automation may be subject to the game's rules and plugin policies. Use at your own discretion.
 
@@ -67,7 +67,7 @@ Maintainers: run the **Build and publish Dalamud plugin** workflow from the repo
 
 ### Testing builds
 
-The current testing entry points to [`testing-v1.2.21`](https://github.com/sif941025/GuildhestLooper/releases/tag/testing-v1.2.21), while Stable remains [`v1.2.17`](https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.17). Testing builds may contain changes that have not yet been promoted to Stable. Historical testing work is documented in `CHANGELOG.md`.
+The current testing entry points to [`testing-v1.2.22`](https://github.com/sif941025/GuildhestLooper/releases/tag/testing-v1.2.22), while Stable remains [`v1.2.17`](https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.17). Testing builds may contain changes that have not yet been promoted to Stable. Historical testing work is documented in `CHANGELOG.md`.
 
 ## Build from source
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-19T04:03:00.000Z",
+  "capturedAt": "2026-12-19T19:47:19.097Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -10,8 +10,8 @@
       "slug": "sif941025/FFXIVLauncherEnhancer",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 313,
-      "stableDownloads": 81,
+      "totalDownloads": 314,
+      "stableDownloads": 82,
       "prereleaseDownloads": 232,
       "releaseCount": 109,
       "latestRelease": {
@@ -19,7 +19,17 @@
         "name": "FFXIV Launcher Enhancer v1.2.0",
         "prerelease": false,
         "publishedAt": "2026-12-18T23:11:16Z",
-        "downloads": 5
+        "downloads": 6,
+        "assets": [
+          {
+            "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+            "downloads": 4
+          },
+          {
+            "name": "FFXIVLauncherEnhancer.exe",
+            "downloads": 2
+          }
+        ]
       },
       "releases": [
         {
@@ -27,91 +37,1785 @@
           "name": "FFXIV Launcher Enhancer v1.2.0",
           "prerelease": false,
           "publishedAt": "2026-12-18T23:11:16Z",
-          "downloads": 5
+          "downloads": 6,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 4
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 2
+            }
+          ]
         },
         {
-          "tag": "beta-1.1.0.646",
-          "name": "FFXIV Launcher Enhancer Beta 1.1.0.646",
+          "tag": "beta-1.2.0.793",
+          "name": "FFXIV Launcher Enhancer Beta 1.2.0.793",
           "prerelease": true,
-          "publishedAt": "2026-12-17T18:20:28Z",
-          "downloads": 5
+          "publishedAt": "2026-12-18T23:07:26Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
-          "tag": "v0.1.15",
-          "name": "FFXIV Launcher Enhancer v0.1.15",
-          "prerelease": false,
-          "publishedAt": "2026-12-15T04:44:22Z",
-          "downloads": 5
+          "tag": "beta-1.1.0.791",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.791",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:55:57Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.788",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.788",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:38:23Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.776",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.776",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:58:24Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.771",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.771",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:24:59Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.765",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.765",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T20:46:46Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.706",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.706",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T19:36:21Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.704",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.704",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T19:17:15Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.698",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.698",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T17:58:51Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.697",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.697",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T17:48:11Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.695",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.695",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T17:24:55Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.694",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.694",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T08:10:32Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.688",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.688",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T07:40:06Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.685",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.685",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T06:18:32Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.682",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.682",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T05:55:26Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.674",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.674",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T22:39:51Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.670",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.670",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T21:46:01Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.667",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.667",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T21:20:11Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.665",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.665",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T21:03:27Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.662",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.662",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T20:32:31Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.660",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.660",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T20:16:52Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.656",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.656",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T19:52:39Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "beta-1.1.0.653",
           "name": "FFXIV Launcher Enhancer Beta 1.1.0.653",
           "prerelease": true,
           "publishedAt": "2026-12-17T19:08:45Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.651",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.651",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T18:52:22Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.648",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.648",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T18:37:02Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.646",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.646",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T18:20:28Z",
+          "downloads": 5,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 3
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.642",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.642",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T17:56:57Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.640",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.640",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T16:35:34Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.634",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.634",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T15:03:38Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.632",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.632",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T14:49:53Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.629",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.629",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T14:34:20Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.627",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.627",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T14:18:53Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.625",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.625",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T14:02:41Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.591",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.591",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T13:00:45Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.584",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.584",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T12:20:28Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.580",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.580",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T12:03:01Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "beta-1.1.0.575",
           "name": "FFXIV Launcher Enhancer Beta 1.1.0.575",
           "prerelease": true,
           "publishedAt": "2026-12-17T11:40:01Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 3
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.570",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.570",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T11:32:43Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.528",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.528",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T09:52:27Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.517",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.517",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T08:29:14Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.515",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.515",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T07:36:31Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.513",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.513",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T06:44:50Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.510",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.510",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T06:25:00Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.507",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.507",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T05:52:15Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v1.1.0",
+          "name": "FFXIV Launcher Enhancer v1.1.0",
+          "prerelease": false,
+          "publishedAt": "2026-12-16T13:16:57Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.486",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.486",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T13:09:55Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.1.0.475",
+          "name": "FFXIV Launcher Enhancer Beta 1.1.0.475",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T12:12:09Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.472",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.472",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T11:33:44Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.470",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.470",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T10:44:43Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v1.0.4",
+          "name": "FFXIV Launcher Enhancer v1.0.4",
+          "prerelease": false,
+          "publishedAt": "2026-12-16T10:25:40Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.465",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.465",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T10:15:58Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.464",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.464",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T10:04:36Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.463",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.463",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T09:52:57Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.462",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.462",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T09:44:21Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.459",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.459",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T09:36:20Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.430",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.430",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T01:51:07Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.3.428",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.3.428",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T01:19:50Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v1.0.3",
+          "name": "FFXIV Launcher Enhancer v1.0.3",
+          "prerelease": false,
+          "publishedAt": "2026-12-16T01:17:03Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.2.422",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.2.422",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T00:26:15Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v1.0.2",
           "name": "FFXIV Launcher Enhancer v1.0.2",
           "prerelease": false,
           "publishedAt": "2026-12-16T00:26:10Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 3
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.1.418",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.1.418",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T23:51:16Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v1.0.1",
+          "name": "FFXIV Launcher Enhancer v1.0.1",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T23:48:52Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.1.399",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.1.399",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T15:59:06Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.1.384",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.1.384",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T14:52:35Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.1.363",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.1.363",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T13:43:26Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.0.1.361",
+          "name": "FFXIV Launcher Enhancer Beta 1.0.1.361",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T13:38:27Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v1.0.0",
+          "name": "FFXIV Launcher Enhancer v1.0.0",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T13:30:58Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.26",
+          "name": "FFXIV Launcher Enhancer v0.1.26",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T12:45:53Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.25",
+          "name": "FFXIV Launcher Enhancer v0.1.25",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T11:46:47Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.24",
+          "name": "FFXIV Launcher Enhancer v0.1.24",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T11:32:11Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v0.1.23",
           "name": "FFXIV Launcher Enhancer v0.1.23",
           "prerelease": false,
           "publishedAt": "2026-12-15T11:19:20Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 3
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v0.1.22",
           "name": "FFXIV Launcher Enhancer v0.1.22",
           "prerelease": false,
           "publishedAt": "2026-12-15T11:06:10Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 3
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v0.1.21",
           "name": "FFXIV Launcher Enhancer v0.1.21",
           "prerelease": false,
           "publishedAt": "2026-12-15T10:54:04Z",
-          "downloads": 4
-        },
-        {
-          "tag": "v0.1.20",
-          "name": "FFXIV Launcher Enhancer v0.1.20",
-          "prerelease": false,
-          "publishedAt": "2026-12-15T09:08:53Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 3
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "beta-0.1.19.328",
           "name": "FFXIV Launcher Enhancer Beta 0.1.19.328",
           "prerelease": true,
           "publishedAt": "2026-12-15T10:35:40Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
         },
         {
           "tag": "beta-0.1.19.327",
           "name": "FFXIV Launcher Enhancer Beta 0.1.19.327",
           "prerelease": true,
           "publishedAt": "2026-12-15T10:18:38Z",
-          "downloads": 4
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.326",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.326",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:12:52Z",
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.325",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.325",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:05:03Z",
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.322",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.322",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:00:06Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.318",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.318",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:54:22Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.316",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.316",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:45:20Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.314",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.314",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:41:36Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.311",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.311",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:32:25Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.310",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.310",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:28:30Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.309",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.309",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:18:13Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.20",
+          "name": "FFXIV Launcher Enhancer v0.1.20",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T09:08:53Z",
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 2
+            }
+          ]
         },
         {
           "tag": "beta-0.1.19.291",
           "name": "FFXIV Launcher Enhancer Beta 0.1.19.291",
           "prerelease": true,
           "publishedAt": "2026-12-15T08:08:26Z",
-          "downloads": 6
+          "downloads": 6,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 5
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.287",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.287",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:57:35Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.279",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.279",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:50:11Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.277",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.277",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:46:20Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.276",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.276",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:41:11Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 2
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.270",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.270",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:34:12Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-0.1.19.258",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.258",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:14:34Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.18",
+          "name": "FFXIV Launcher Enhancer v0.1.18",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T05:56:14Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.17",
+          "name": "FFXIV Launcher Enhancer v0.1.17",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T05:28:30Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.16",
+          "name": "FFXIV Launcher Enhancer v0.1.16",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T05:11:25Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.15",
+          "name": "FFXIV Launcher Enhancer v0.1.15",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T04:44:22Z",
+          "downloads": 5,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 5
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.14",
+          "name": "FFXIV Launcher Enhancer v0.1.14",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T04:35:44Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.13",
+          "name": "FFXIV Launcher Enhancer v0.1.13",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T04:11:39Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.12",
+          "name": "FFXIV Launcher Enhancer v0.1.12",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T04:05:11Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.11",
+          "name": "FFXIV Launcher Enhancer v0.1.11",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T03:53:44Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.10",
+          "name": "FFXIV Launcher Enhancer v0.1.10",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T03:50:56Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.9",
+          "name": "FFXIV Launcher Enhancer v0.1.9",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T03:40:39Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.7",
+          "name": "FFXIV Launcher Enhancer v0.1.7",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T03:24:05Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.6",
+          "name": "FFXIV Launcher Enhancer v0.1.6",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T03:13:16Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.5",
+          "name": "FFXIV Launcher Enhancer v0.1.5",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T03:07:27Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.4",
+          "name": "FFXIV Launcher Enhancer v0.1.4",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T03:02:01Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.3",
+          "name": "FFXIV Launcher Enhancer v0.1.3",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T02:55:23Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.2",
+          "name": "FFXIV Launcher Enhancer v0.1.2",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T02:42:26Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 2
+            }
+          ]
         }
       ]
     },
@@ -121,101 +1825,582 @@
       "slug": "sif941025/GuildhestLooper",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 67,
-      "stableDownloads": 27,
-      "prereleaseDownloads": 40,
-      "releaseCount": 38,
+      "totalDownloads": 76,
+      "stableDownloads": 29,
+      "prereleaseDownloads": 47,
+      "releaseCount": 43,
       "latestRelease": {
-        "tag": "testing-v1.2.20",
-        "name": "Guildhest Looper v1.2.20 (Testing)",
-        "prerelease": true,
-        "publishedAt": "2026-12-18T23:45:10Z",
-        "downloads": 2
+        "tag": "v1.2.24",
+        "name": "Guildhest Looper v1.2.24",
+        "prerelease": false,
+        "publishedAt": "2026-12-19T05:56:39Z",
+        "downloads": 2,
+        "assets": [
+          {
+            "name": "latest.zip",
+            "downloads": 2
+          }
+        ]
       },
       "releases": [
         {
-          "tag": "v1.2.17",
-          "name": "Guildhest Looper v1.2.17",
+          "tag": "v1.2.24",
+          "name": "Guildhest Looper v1.2.24",
           "prerelease": false,
-          "publishedAt": "2026-12-15T09:33:53Z",
-          "downloads": 6
+          "publishedAt": "2026-12-19T05:56:39Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
         },
         {
-          "tag": "testing-v1.2.19",
-          "name": "Guildhest Looper v1.2.19 (Testing)",
+          "tag": "testing-v1.2.24",
+          "name": "Guildhest Looper v1.2.24 (Testing)",
           "prerelease": true,
-          "publishedAt": "2026-12-15T10:16:01Z",
-          "downloads": 4
+          "publishedAt": "2026-12-19T05:36:55Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
         },
         {
-          "tag": "testing-v1.2.16",
-          "name": "Guildhest Looper v1.2.16 (Testing)",
+          "tag": "testing-v1.2.23",
+          "name": "Guildhest Looper v1.2.23 (Testing)",
           "prerelease": true,
-          "publishedAt": "2026-12-15T09:19:25Z",
-          "downloads": 4
+          "publishedAt": "2026-12-19T05:22:35Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.22",
+          "name": "Guildhest Looper v1.2.22 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-19T04:52:44Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.21",
+          "name": "Guildhest Looper v1.2.21 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-19T04:51:26Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "testing-v1.2.20",
           "name": "Guildhest Looper v1.2.20 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-18T23:45:10Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.19",
+          "name": "Guildhest Looper v1.2.19 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:16:01Z",
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 4
+            }
+          ]
         },
         {
           "tag": "testing-v1.2.18",
           "name": "Guildhest Looper v1.2.18 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-15T10:12:11Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.2.17",
+          "name": "Guildhest Looper v1.2.17",
+          "prerelease": false,
+          "publishedAt": "2026-12-15T09:33:53Z",
+          "downloads": 6,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 6
+            }
+          ]
         },
         {
           "tag": "testing-v1.2.17",
           "name": "Guildhest Looper v1.2.17 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-15T09:29:38Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.16",
+          "name": "Guildhest Looper v1.2.16 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:19:25Z",
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 4
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.15",
+          "name": "Guildhest Looper v1.2.15 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:13:57Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "testing-v1.2.14",
           "name": "Guildhest Looper v1.2.14 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-15T09:07:58Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.13",
+          "name": "Guildhest Looper v1.2.13 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T08:57:51Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.8",
+          "name": "Poetics Factory v0.0.8 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T22:31:11Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.7",
+          "name": "Poetics Factory v0.0.7 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T22:05:04Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.6",
+          "name": "Poetics Factory v0.0.6 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T21:56:50Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.5",
+          "name": "Poetics Factory v0.0.5 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T21:36:52Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.4",
+          "name": "Poetics Factory v0.0.4 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T21:29:20Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.3",
+          "name": "Poetics Factory v0.0.3 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T21:17:17Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.2",
+          "name": "Poetics Factory v0.0.2 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T21:13:31Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.1",
+          "name": "Poetics Factory v0.0.1 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T21:00:36Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.2.12",
+          "name": "Guildhest Looper v1.2.12",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T10:32:00Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v1.2.11",
           "name": "Guildhest Looper v1.2.11",
           "prerelease": false,
           "publishedAt": "2026-12-14T10:09:05Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.2.10",
+          "name": "Guildhest Looper v1.2.10",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T09:53:10Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v1.2.9",
           "name": "Guildhest Looper v1.2.9",
           "prerelease": false,
           "publishedAt": "2026-12-14T09:43:17Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.2.8",
+          "name": "Guildhest Looper v1.2.8",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T09:18:33Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v1.2.7",
           "name": "Guildhest Looper v1.2.7",
           "prerelease": false,
           "publishedAt": "2026-12-14T04:39:56Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.2.6",
+          "name": "Guildhest Looper v1.2.6",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T04:20:37Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "v1.2.5",
           "name": "Guildhest Looper v1.2.5",
           "prerelease": false,
           "publishedAt": "2026-12-14T04:15:45Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
         },
         {
           "tag": "v1.2.4",
           "name": "Guildhest Looper v1.2.4",
           "prerelease": false,
           "publishedAt": "2026-12-14T03:57:48Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.2.3",
+          "name": "Guildhest Looper v1.2.3",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T03:53:41Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.3",
+          "name": "Guildhest Looper v1.2.3 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T03:48:45Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.2",
+          "name": "Guildhest Looper v1.2.2 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T03:38:19Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.1",
+          "name": "Guildhest Looper v1.2.1 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T03:33:26Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.2.0",
+          "name": "Guildhest Looper v1.2.0 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T03:25:07Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.1.3",
+          "name": "Guildhest Looper v1.1.3",
+          "prerelease": false,
+          "publishedAt": "2026-12-14T03:24:43Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.1.3",
+          "name": "Guildhest Looper v1.1.3 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T01:46:53Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.1.2",
+          "name": "Guildhest Looper v1.1.2",
+          "prerelease": false,
+          "publishedAt": "2026-12-13T15:48:57Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v1.1.1",
+          "name": "Guildhest Looper v1.1.1",
+          "prerelease": false,
+          "publishedAt": "2026-12-13T15:41:01Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.1.0",
+          "name": "Guildhest Looper v1.1.0",
+          "prerelease": false,
+          "publishedAt": "2026-12-13T15:22:38Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v1.1.0",
+          "name": "Guildhest Looper v1.1.0 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-13T15:02:42Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "v1.0.2",
+          "name": "Guildhest Looper v1.0.2",
+          "prerelease": false,
+          "publishedAt": "2026-12-13T14:36:36Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "latest.zip",
+              "downloads": 1
+            }
+          ]
         }
       ]
     },
@@ -225,101 +2410,1063 @@
       "slug": "sif941025/PoeticsFactory",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 124,
+      "totalDownloads": 135,
       "stableDownloads": 0,
-      "prereleaseDownloads": 124,
-      "releaseCount": 74,
+      "prereleaseDownloads": 135,
+      "releaseCount": 80,
       "latestRelease": {
-        "tag": "testing-v0.0.74",
-        "name": "Poetics Factory v0.0.74 (Testing)",
+        "tag": "beta-v0.0.77",
+        "name": "Poetics Factory v0.0.77 Beta",
         "prerelease": true,
-        "publishedAt": "2026-12-18T22:44:16Z",
-        "downloads": 1
+        "publishedAt": "2026-12-19T07:37:49Z",
+        "downloads": 3,
+        "assets": [
+          {
+            "name": "poetics-factory-latest.zip",
+            "downloads": 3
+          }
+        ]
       },
       "releases": [
         {
-          "tag": "beta-v0.0.67",
-          "name": "Poetics Factory v0.0.67 Beta",
+          "tag": "beta-v0.0.77",
+          "name": "Poetics Factory v0.0.77 Beta",
           "prerelease": true,
-          "publishedAt": "2026-12-17T15:23:39Z",
-          "downloads": 5
+          "publishedAt": "2026-12-19T07:37:49Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 3
+            }
+          ]
         },
         {
-          "tag": "poetics-v0.0.48",
-          "name": "Poetics Factory v0.0.48",
+          "tag": "testing-v0.0.77",
+          "name": "Poetics Factory v0.0.77 (Testing)",
           "prerelease": true,
-          "publishedAt": "2026-12-15T15:15:15Z",
-          "downloads": 4
+          "publishedAt": "2026-12-19T07:37:42Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
-          "tag": "beta-v0.0.68",
-          "name": "Poetics Factory v0.0.68 Beta",
+          "tag": "testing-v0.0.76",
+          "name": "Poetics Factory v0.0.76 (Testing)",
           "prerelease": true,
-          "publishedAt": "2026-12-18T19:07:52Z",
-          "downloads": 3
+          "publishedAt": "2026-12-19T06:41:09Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
-          "tag": "testing-v0.0.57",
-          "name": "Poetics Factory v0.0.57 (Testing)",
+          "tag": "beta-v0.0.76",
+          "name": "Poetics Factory v0.0.76 Beta",
           "prerelease": true,
-          "publishedAt": "2026-12-17T08:45:47Z",
-          "downloads": 3
+          "publishedAt": "2026-12-19T06:41:07Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
         },
         {
-          "tag": "poetics-v0.0.47",
-          "name": "Poetics Factory v0.0.47",
+          "tag": "testing-v0.0.75",
+          "name": "Poetics Factory v0.0.75 (Testing)",
           "prerelease": true,
-          "publishedAt": "2026-12-15T13:10:58Z",
-          "downloads": 3
+          "publishedAt": "2026-12-19T06:03:02Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-v0.0.75",
+          "name": "Poetics Factory v0.0.75 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-19T06:03:02Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.74",
+          "name": "Poetics Factory v0.0.74 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:44:16Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "beta-v0.0.74",
           "name": "Poetics Factory v0.0.74 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-18T22:44:13Z",
-          "downloads": 2
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 3
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.73",
+          "name": "Poetics Factory v0.0.73 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:33:32Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "beta-v0.0.73",
           "name": "Poetics Factory v0.0.73 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-18T22:29:24Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "beta-v0.0.72",
+          "name": "Poetics Factory v0.0.72 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:05:45Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.72",
+          "name": "Poetics Factory v0.0.72 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T22:05:31Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.71",
+          "name": "Poetics Factory v0.0.71 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:59:31Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "beta-v0.0.71",
           "name": "Poetics Factory v0.0.71 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-18T21:59:25Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.70",
+          "name": "Poetics Factory v0.0.70 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:34:42Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "beta-v0.0.70",
           "name": "Poetics Factory v0.0.70 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-18T21:32:34Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
         },
         {
           "tag": "beta-v0.0.69",
           "name": "Poetics Factory v0.0.69 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-18T21:11:43Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.69",
+          "name": "Poetics Factory v0.0.69 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T21:10:18Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-v0.0.68",
+          "name": "Poetics Factory v0.0.68 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T19:07:52Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 3
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.68",
+          "name": "Poetics Factory v0.0.68 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-18T19:07:39Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-v0.0.67",
+          "name": "Poetics Factory v0.0.67 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T15:23:39Z",
+          "downloads": 5,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 5
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.67",
+          "name": "Poetics Factory v0.0.67 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T14:20:18Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "testing-v0.0.66",
           "name": "Poetics Factory v0.0.66 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-17T14:01:42Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.65",
+          "name": "Poetics Factory v0.0.65 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T13:50:13Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         },
         {
           "tag": "testing-v0.0.64",
           "name": "Poetics Factory v0.0.64 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-17T12:37:04Z",
-          "downloads": 2
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.63",
+          "name": "Poetics Factory v0.0.63 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T12:09:08Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.62",
+          "name": "Poetics Factory v0.0.62 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T12:01:07Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.61",
+          "name": "Poetics Factory v0.0.61 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T11:35:08Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.60",
+          "name": "Poetics Factory v0.0.60 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T11:20:06Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.59",
+          "name": "Poetics Factory v0.0.59 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T10:44:54Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.58",
+          "name": "Poetics Factory v0.0.58 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T10:34:43Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.57",
+          "name": "Poetics Factory v0.0.57 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-17T08:45:47Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 3
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.56",
+          "name": "Poetics Factory v0.0.56 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T11:08:52Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.55",
+          "name": "Poetics Factory v0.0.55 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T10:59:22Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.54",
+          "name": "Poetics Factory v0.0.54 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T09:38:56Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.53",
+          "name": "Poetics Factory v0.0.53 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T09:09:45Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.52",
+          "name": "Poetics Factory v0.0.52",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T01:39:10Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.51",
+          "name": "Poetics Factory v0.0.51",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T01:06:59Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.50",
+          "name": "Poetics Factory v0.0.50",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T00:54:12Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.49",
+          "name": "Poetics Factory v0.0.49",
+          "prerelease": true,
+          "publishedAt": "2026-12-16T00:15:52Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.48",
+          "name": "Poetics Factory v0.0.48",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T15:15:15Z",
+          "downloads": 4,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 4
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.47",
+          "name": "Poetics Factory v0.0.47",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T13:10:58Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 3
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.46",
+          "name": "Poetics Factory v0.0.46",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T12:45:51Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.45",
+          "name": "Poetics Factory v0.0.45",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T12:39:18Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.44",
+          "name": "Poetics Factory v0.0.44",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T12:16:06Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.43",
+          "name": "Poetics Factory v0.0.43",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T11:39:50Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.42",
+          "name": "Poetics Factory v0.0.42",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T11:11:43Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.41",
+          "name": "Poetics Factory v0.0.41",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:57:14Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.40",
+          "name": "Poetics Factory v0.0.40",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:25:50Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.39",
+          "name": "Poetics Factory v0.0.39",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T10:09:17Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.38",
+          "name": "Poetics Factory v0.0.38",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:52:42Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.37",
+          "name": "Poetics Factory v0.0.37",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:20:42Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.36",
+          "name": "Poetics Factory v0.0.36",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T09:00:09Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.35",
+          "name": "Poetics Factory v0.0.35",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T08:53:44Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.34",
+          "name": "Poetics Factory v0.0.34",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T08:31:38Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.33",
+          "name": "Poetics Factory v0.0.33",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T08:17:18Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.32",
+          "name": "Poetics Factory v0.0.32",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:55:13Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.31",
+          "name": "Poetics Factory v0.0.31",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:48:44Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.30",
+          "name": "Poetics Factory v0.0.30",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:24:02Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.29",
+          "name": "Poetics Factory v0.0.29",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:13:20Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.28",
+          "name": "Poetics Factory v0.0.28",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T07:03:05Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.27",
+          "name": "Poetics Factory v0.0.27",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T06:43:57Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.26",
+          "name": "Poetics Factory v0.0.26",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T06:19:56Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.25",
+          "name": "Poetics Factory v0.0.25",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T05:53:53Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.24",
+          "name": "Poetics Factory v0.0.24",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T05:17:06Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.23",
+          "name": "Poetics Factory v0.0.23",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T05:06:19Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.22",
+          "name": "Poetics Factory v0.0.22",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T04:53:50Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.21",
+          "name": "Poetics Factory v0.0.21",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T04:30:50Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.20",
+          "name": "Poetics Factory v0.0.20",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T04:12:46Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.19",
+          "name": "Poetics Factory v0.0.19",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T03:50:53Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.18",
+          "name": "Poetics Factory v0.0.18",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T03:49:27Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.17",
+          "name": "Poetics Factory v0.0.17",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T03:34:28Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.16",
+          "name": "Poetics Factory v0.0.16",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T03:26:32Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 2
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.14",
+          "name": "Poetics Factory v0.0.14 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T23:53:57Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.13",
+          "name": "Poetics Factory v0.0.13 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T23:19:59Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.12",
+          "name": "Poetics Factory v0.0.12 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T22:49:11Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.11",
+          "name": "Poetics Factory v0.0.11 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T22:48:04Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.10",
+          "name": "Poetics Factory v0.0.10 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T22:47:01Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.9",
+          "name": "Poetics Factory v0.0.9 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T22:46:22Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "poetics-v0.0.8",
+          "name": "Poetics Factory v0.0.8 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-14T22:44:56Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
         }
       ]
     }
@@ -334,6 +3481,17 @@
         "enhancer": 313,
         "guildhest": 67,
         "poetics": 124
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "totalDownloads": 525,
+      "stableDownloads": 111,
+      "prereleaseDownloads": 414,
+      "repositories": {
+        "enhancer": 314,
+        "guildhest": 76,
+        "poetics": 135
       }
     }
   ]

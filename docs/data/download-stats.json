@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-19T03:10:00.000Z",
+  "capturedAt": "2026-12-19T04:03:00.000Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -105,6 +105,13 @@
           "prerelease": true,
           "publishedAt": "2026-12-15T10:18:38Z",
           "downloads": 4
+        },
+        {
+          "tag": "beta-0.1.19.291",
+          "name": "FFXIV Launcher Enhancer Beta 0.1.19.291",
+          "prerelease": true,
+          "publishedAt": "2026-12-15T08:08:26Z",
+          "downloads": 6
         }
       ]
     },

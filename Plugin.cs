@@ -378,8 +378,8 @@ internal sealed class DutyLoopController
     private ulong openingTankObjectId;
     private Vector3 openingTankInitialPosition;
     private bool openingTankInitialPositionCaptured;
+    private bool openingTankTrackingArmed;
     private bool openingTankDeparted;
-    private DateTime dutyEnteredAtUtc = DateTime.MinValue;
     private bool vnavTankOpeningApproach;
     private bool vnavTankOpeningApproachCompleted;
     private Vector3 vnavApproachDestination;
@@ -1152,6 +1152,8 @@ internal sealed class DutyLoopController
         if (waitingForTankDeparture)
             return;
 
+        openingTankTrackingArmed = false;
+
         // Prevent BossMod from moving before the party tank starts the opening pull.
         var movementSuppressed = combatPlugins.SetVnavMovementSuppressed(true, out var movementMessage);
         var aiPaused = combatPlugins.SetOpeningAiPaused(true, out var aiMessage);
@@ -1161,8 +1163,8 @@ internal sealed class DutyLoopController
         if (waitingForTankDeparture)
         {
             Status = aiPaused
-                ? "Waiting for the party tank; BossMod global AI is paused"
-                : "Waiting for the party tank; BossMod movement is suppressed";
+                ? "Waiting for the opening barrier; BossMod global AI is paused"
+                : "Waiting for the opening barrier; BossMod movement is suppressed";
             log.Information(
                 "Non-tank opening wait started. BossMod AI paused: {AiPaused}; movement suppressed: {MovementSuppressed}.",
                 aiPaused,
@@ -1229,7 +1231,8 @@ internal sealed class DutyLoopController
 
     private bool ShouldStartVnavApproach(DateTime now, IBattleNpc? boss, IPlayerCharacter player)
     {
-        // Tanks lead the opening approach. Non-tanks wait until the party tank leaves the starting area.
+        // Tanks lead the opening approach. Non-tanks first wait for the opening
+        // barrier to clear, then start tracking the tank's movement from a clean baseline.
         if (player.ClassJob.Value.Role == 1 || openingTankDeparted)
             return true;
 
@@ -1241,21 +1244,36 @@ internal sealed class DutyLoopController
 
         if (partyTank == null)
         {
-            if (dutyEnteredAtUtc == DateTime.MinValue)
-                dutyEnteredAtUtc = now;
+            // Do not use an elapsed-time fallback here: if the tank object is late to
+            // load, allowing movement after a timeout could cross the opening barrier.
+            Status = "Waiting for the party tank to appear";
+            return false;
+        }
 
-            if (now - dutyEnteredAtUtc >= TimeSpan.FromSeconds(8))
+        if (!openingTankTrackingArmed)
+        {
+            // A reliable in-game signal that the opening barrier has cleared:
+            // the party tank has entered combat, or the Boss is already targeting it.
+            // This avoids using movement accumulated while players are still behind the barrier.
+            var tankHasEngaged = partyTank.StatusFlags.HasFlag(StatusFlags.InCombat) ||
+                                 (boss != null && boss.TargetObjectId == partyTank.GameObjectId);
+            if (!tankHasEngaged)
             {
-                if (!ReleaseOpeningTankWait("no party tank was detected within 8 seconds"))
-                    return false;
-
-                openingTankDeparted = true;
-                Status = "No party tank detected; proceeding with Boss approach";
-                log.Warning("No party tank player object was detected for 8 seconds; allowing the non-tank VNAV approach as a fallback.");
-                return true;
+                Status = "Waiting for the opening barrier to clear before tracking the party tank";
+                return false;
             }
 
-            Status = "Waiting for the party tank to appear";
+            openingTankTrackingArmed = true;
+            openingTankObjectId = partyTank.GameObjectId;
+            openingTankInitialPosition = partyTank.Position;
+            openingTankInitialPositionCaptured = true;
+            log.Information(
+                "Opening barrier clear confirmed by party tank engagement. Started tracking tank {Name} from position ({X:F2}, {Y:F2}, {Z:F2}).",
+                partyTank.Name.TextValue,
+                partyTank.Position.X,
+                partyTank.Position.Y,
+                partyTank.Position.Z);
+            Status = "Opening barrier cleared; tracking party tank movement";
             return false;
         }
 
@@ -1264,7 +1282,7 @@ internal sealed class DutyLoopController
             openingTankObjectId = partyTank.GameObjectId;
             openingTankInitialPosition = partyTank.Position;
             openingTankInitialPositionCaptured = true;
-            log.Information("Tracking party tank {Name} for the opening approach.", partyTank.Name.TextValue);
+            log.Information("Reacquired party tank {Name} for the opening approach after the barrier was cleared.", partyTank.Name.TextValue);
         }
 
         var tankDisplacement = Vector3.Distance(partyTank.Position, openingTankInitialPosition);
@@ -1552,8 +1570,8 @@ internal sealed class DutyLoopController
         openingTankObjectId = 0;
         openingTankInitialPosition = Vector3.Zero;
         openingTankInitialPositionCaptured = false;
+        openingTankTrackingArmed = false;
         openingTankDeparted = false;
-        dutyEnteredAtUtc = DateTime.UtcNow;
 
         var localPlayer = objectTable.LocalPlayer;
         tankOpeningStartPositionCaptured = localPlayer?.ClassJob.Value.Role == 1;
@@ -2617,7 +2635,11 @@ internal sealed partial class MainWindow
             "VNAV is stopping at the Boss approach range" => "VNAV 正在 Boss 接近距離外停止",
             "At Boss approach range — BossMod AI controls combat movement" => "已抵達 Boss 接近距離；戰鬥移動交由 BossMod AI 控制",
             "Waiting for the party tank to appear" => "等待隊伍坦克載入",
+            "Waiting for the opening barrier to clear before tracking the party tank" => "等待入口藍色屏障消失，再開始記錄坦克移動",
+            "Opening barrier cleared; tracking party tank movement" => "入口屏障已消失，開始監測坦克移動",
             "Waiting for the party tank to start moving" => "等待隊伍坦克先行出發",
+            "Waiting for the opening barrier; BossMod global AI is paused" => "等待入口屏障消失；已暫停 BossMod 全域 AI",
+            "Waiting for the opening barrier; BossMod movement is suppressed" => "等待入口屏障消失；已禁止 BossMod 移動",
             "Waiting for the party tank; BossMod global AI is paused" => "等待隊伍坦克出發；已暫停 BossMod 全域 AI",
             "Waiting for the party tank; BossMod movement is suppressed" => "等待隊伍坦克出發；已禁止 BossMod 移動",
             "Could not pause BossMod opening movement; using the regular approach" => "無法暫停 BossMod 開場移動；改用一般接近流程",

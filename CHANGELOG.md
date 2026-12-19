@@ -1,3 +1,11 @@
+## [1.2.24] - 2026-12-19 (Testing)
+
+- Non-tank movement tracking is no longer armed immediately at duty entry. It starts only after the party tank enters combat or the Boss is targeting that tank, used as a positive confirmation that the opening barrier has cleared.
+- The party tank's initial position is captured only after this confirmation, so movement accumulated while the opening barrier is still present cannot be mistaken for the tank's pull.
+- Removed the 8-second missing-tank fallback; if the tank object is not available, the plugin stays stationary rather than approaching early.
+- Added Traditional Chinese status messages for the opening barrier wait and tracking-ready phases.
+- Tank jobs and the existing VNAV/BossMod handoff remain unchanged.
+
 ## [1.2.23] - 2026-12-19 (Testing)
 
 - Non-tank opening waits now temporarily deactivate the separate VBM AI preset, including its automatic-targeting module, instead of relying only on the global AI toggle.

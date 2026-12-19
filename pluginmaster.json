@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Protects the NPC-selected weapon exchange page while the shop loads.",
-    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, multi-step NPC Weapons/Armor/Accessories exchange dialogue, bounded NPC menu-selection retries, Currency Exchange visibility locking during native addon initialization, protection against stale InclusionShop/category switches, route-aware ShopExchangeCurrency handling, exact Item ID verification before weapon purchase, verified automatic purchases, automatic gear exchange after the Party Finder 1,900-Poetics threshold, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
-    "Changelog": "v0.0.82 Beta: Protects the NPC-selected Poetics Weapons page during the native Currency Exchange transition. The reader detects ShopExchangeCurrency visibility changes before the 400 ms cache early-return and gives the visible native addon priority even while its AtkValues are loading. While loading, it clears stale offers and will not fall through to a still-visible InclusionShop addon. VendorShopOpener waits even when the old NPC SelectString/SelectIconString is still visible, so no second NPC callback or InclusionShop category/subcategory selection can change the weapon page. Weapon purchase remains blocked until the exact requested Item ID is present in live offers, followed by native confirmation, Poetics deduction and inventory delivery verification. Existing bounded NPC menu retries and Armor/Accessories flows remain.",
+    "Punchline": "PUBLIC BETA · Routes NPC exchanges from missing gear and safely reapproaches between purchases.",
+    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, missing-item-aware NPC Weapons/Armor/Accessories route selection, bounded NPC menu-selection retries, Currency Exchange visibility locking during native addon initialization, protection against stale InclusionShop/category switches, exact Item ID verification before weapon purchase, and VNAV/Lifestream re-approach between multi-item purchases when the native shop closes. Also includes verified automatic purchases, automatic gear exchange after the Party Finder 1,900-Poetics threshold, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
+    "Changelog": "v0.0.83 Beta: Fixes two issues shown in the v0.0.82 live test. First, the Gear workflow no longer chooses the NPC's Weapons-only dialogue route merely because an already-owned weapon is enabled: it selects the route from the first selected item that is actually missing, using the same Weapons → Armor → Accessories order as the purchase queue. Second, when a verified purchase closes the native shop, the next queued item is reopened through VendorNavigationController/Lifestream/VNAV; the character approaches the NPC again before interacting, rather than issuing a direct interaction from beyond the 4-yalm range. The exact requested Item ID is still required before purchase. v0.0.82's native Currency Exchange visibility lock, stale InclusionShop protection, purchase confirmation, currency deduction and inventory delivery verification remain.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.82.0",
-    "TestingAssemblyVersion": "0.0.82.0",
+    "AssemblyVersion": "0.0.83.0",
+    "TestingAssemblyVersion": "0.0.83.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.82/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.82/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.82/poetics-factory-latest.zip",
-    "LastUpdate": 1797723236,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.83/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.83/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.83/poetics-factory-latest.zip",
+    "LastUpdate": 1797723852,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.82 Testing mirrors the public Beta. It prioritizes the native ShopExchangeCurrency addon as soon as it becomes visible, detects that visibility change before the reader cache returns, and blocks stale InclusionShop parsing and NPC/menu/category actions while the native offer data loads. Weapon purchasing still requires the exact requested Item ID in live offers, followed by native confirmation, Poetics deduction and inventory delivery verification.",
+    "TestingChangelog": "v0.0.83 Testing mirrors the public Beta. NPC dialogue is selected from the first actually missing target gear item, not the first enabled item, so already-owned weapons cannot force an armor-only plan into the Weapons route. After a purchase closes the native shop, the next queued item reuses the Lifestream/VNAV vendor navigation flow and waits for the player-side interaction approach before continuing. The v0.0.82 Currency Exchange visibility lock and stale InclusionShop protection remain; purchases still require the exact live Item ID and verified native confirmation, Poetics deduction and inventory delivery.",
     "DalamudApiLevel": 15
   }
 ]

@@ -1117,6 +1117,18 @@ internal sealed class DutyLoopController
         }
 
         var bossId = boss.GameObjectId;
+
+        // Do not acquire or retain a Boss target while a non-tank is waiting
+        // for the party tank to begin the opening pull.
+        if (waitingForTankDeparture)
+        {
+            if (targetManager.Target?.GameObjectId == bossId)
+                targetManager.Target = null;
+
+            lastForcedBossTargetId = 0;
+            return boss;
+        }
+
         if (targetManager.Target?.GameObjectId == bossId)
         {
             lastForcedBossTargetId = bossId;
@@ -1363,7 +1375,8 @@ internal sealed class DutyLoopController
                 }
             }
 
-            combatPlugins.SetVnavMovementSuppressed(false, out _);
+            // Keep BossMod movement blocked while VNAV takes ownership of the approach.
+            // Releasing it here creates a frame where BossMod can walk directly at the target.
             vnavApproachTargetId = bossId;
             vnavApproachCompleted = false;
             vnavNextAttemptUtc = now;

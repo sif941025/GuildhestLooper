@@ -13,7 +13,7 @@ on:
       - "VnavIntegration.cs"
       - "README.md"
       - "CHANGELOG.md"
-      - "RELEASE_NOTES_v1.2.17.md"
+      - "RELEASE_NOTES_v1.2.23.md"
 
 permissions:
   contents: write
@@ -111,7 +111,7 @@ jobs:
           tag_name: testing-v${{ steps.version.outputs.value }}
           name: Guildhest Looper v${{ steps.version.outputs.value }} (Testing)
           target_commitish: testing
-          body_path: RELEASE_NOTES_v1.2.22.md
+          body_path: RELEASE_NOTES_v1.2.23.md
           files: latest.zip
           prerelease: true
           overwrite_files: false

@@ -1,3 +1,11 @@
+## [1.2.23] - 2026-12-19 (Testing)
+
+- Non-tank opening waits now temporarily deactivate the separate VBM AI preset, including its automatic-targeting module, instead of relying only on the global AI toggle.
+- Guildhest Looper no longer locks the Boss during the opening wait and clears a stale Boss target until the party tank starts moving.
+- BossMod movement remains suppressed across VNAV target changes, closing the handoff gap that could let the character step toward the Boss before VNAV starts.
+- Once the tank departs, the VBM AI preset and global AI resume while VNAV retains movement control until the approach range is reached.
+- Tank behavior and the stable release remain unchanged.
+
 ## [1.2.22] - 2026-12-19 (Testing)
 
 - Non-tank jobs now suppress BossMod movement and pause the global BossMod AI at duty entry while waiting for the party tank to begin moving.

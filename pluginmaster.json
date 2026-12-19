@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Fixes NPC-selected Poetics weapon exchange closing immediately.",
-    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, multi-step NPC Weapons/Armor/Accessories exchange dialogue, route-aware handling of the native ShopExchangeCurrency window, exact live-item verification before purchase, verified automatic purchases, automatic gear exchange after the Party Finder 1,900-Poetics threshold, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
-    "Changelog": "v0.0.79 Beta: Fixes the weapon exchange window closing immediately after selecting the NPC's explicit `Allagan Tomestones of Poetics (IL xxx Weapons)` menu option. The game may use the same native ShopExchangeCurrency addon for the correct NPC-selected weapon list; the plugin now remembers that NPC Weapons route and preserves the resulting window instead of closing it. It still dismisses a stale pre-existing Currency Exchange screen when the requested weapon is not present and no Weapons route has been selected. An already-open shop is reused when the exact requested Item ID is visible. Purchase remains blocked until the exact requested weapon appears in the live offer list. Armor/accessory exchange and purchase verification are unchanged.",
+    "Punchline": "PUBLIC BETA · Fixes NPC weapon exchange window and purchase flow.",
+    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, multi-step NPC Weapons/Armor/Accessories exchange dialogue, route-aware handling of the native ShopExchangeCurrency window, exact Item ID verification before weapon purchase, verified automatic purchases, automatic gear exchange after the Party Finder 1,900-Poetics threshold, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
+    "Changelog": "v0.0.80 Beta: Fixes two linked weapon-exchange blockers. After selecting the NPC's explicit `Allagan Tomestones of Poetics (IL xxx Weapons)` option, the game can show the correct weapon offers in the same native ShopExchangeCurrency addon; the plugin now remembers the NPC Weapons route and keeps that window open instead of closing it. It still dismisses a stale pre-existing Currency Exchange window when no NPC Weapons route has been selected and the requested item is absent. The automatic-purchase start and tick guards now permit a weapon only when its exact Item ID is present in the current live offer list. If it is absent, the plugin stops and reports the actual offers. Native confirmation, Poetics deduction and inventory delivery verification remain required. Armor/accessory exchange is unchanged.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.79.0",
-    "TestingAssemblyVersion": "0.0.79.0",
+    "AssemblyVersion": "0.0.80.0",
+    "TestingAssemblyVersion": "0.0.80.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.79/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.79/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.79/poetics-factory-latest.zip",
-    "LastUpdate": 1797720000,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.80/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.80/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.80/poetics-factory-latest.zip",
+    "LastUpdate": 1797720400,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.79 Testing matches the public Beta. Fixes the false-close bug after the NPC's explicit Poetics Weapons route is selected. Preserves the resulting ShopExchangeCurrency window, checks the exact requested Item ID in live offers, dismisses only stale pre-route windows, and reuses an open shop when the requested item is already listed. All purchases remain fail-closed until exact item verification.",
+    "TestingChangelog": "v0.0.80 Testing matches the public Beta. Preserves ShopExchangeCurrency after the NPC's explicit Poetics Weapons route, rejects unrelated empty pages, and allows automatic weapon purchasing only when the exact target Item ID is present in the live offers. Purchase still requires native confirmation, Poetics deduction and inventory delivery verification.",
     "DalamudApiLevel": 15
   }
 ]

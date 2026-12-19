@@ -8,22 +8,22 @@
     "IsHide": false,
     "InternalName": "GuildhestLooper",
     "AssemblyVersion": "1.2.17.0",
-    "TestingAssemblyVersion": "1.2.21.0",
+    "TestingAssemblyVersion": "1.2.22.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/sif941025/GuildhestLooper",
     "DownloadLinkInstall": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.17/latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/GuildhestLooper/releases/download/v1.2.17/latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.21/latest.zip",
-    "LastUpdate": 1797713100,
+    "DownloadLinkTesting": "https://github.com/sif941025/GuildhestLooper/releases/download/testing-v1.2.22/latest.zip",
+    "LastUpdate": 1797713400,
     "Tags": [
       "utility",
       "duty",
       "guildhest"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v1.2.21 testing: Non-tank jobs pause BossMod global AI and suppress movement while waiting for the party tank to start. The 3-second integration check preserves the pause. When the tank moves, BossMod AI resumes while movement remains reserved for VNAV. Tank jobs remain unchanged.",
+    "TestingChangelog": "v1.2.22 testing: Non-tank jobs pause BossMod global AI and suppress movement before waiting for the party tank. The duty-entry pause is applied before periodic health checks to prevent a same-tick re-enable. When the tank moves, BossMod AI resumes while movement remains reserved for VNAV. Tank jobs are unchanged.",
     "IconUrl": "https://cdn.jsdelivr.net/gh/sif941025/GuildhestLooper@main/images/icon-v1.1.3.png"
   },
   {

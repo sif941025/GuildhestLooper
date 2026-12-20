@@ -29,8 +29,8 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Reduces per-frame cross-plugin work and adds safe-stop recovery.",
-    "Description": "Public Beta of Poetics Factory. Runs duty, vendor, purchase and automation state machines at 10 Hz rather than every framework frame; caches verified BossMod AI settings between phase changes with a 3-second fresh preflight; limits Skippy IPC polling to 250 ms and Stylist busy polling to 500 ms; diagnoses slow updates and best-effort stops automation, vendor workflows and VNAV while restoring BossMod/TextAdvance after an unexpected managed framework exception. Preserves the v0.0.87 exact item-level NPC weapon dialogue routing across iLvl 130/270/400/530/660 with strict live Item ID validation, v0.0.86 repeatable Poetics threshold cycling, v0.0.85 persistent Party Finder Commence handling and v0.0.84 recovery after partial Poetics shortfalls.",
+    "Punchline": "PUBLIC BETA · Reduces repeated cross-plugin IPC and adds managed safe-stop recovery.",
+    "Description": "Public Beta of Poetics Factory. Duty, vendor, purchase and farming state machines run at 10 Hz instead of every framework frame; verified BossMod AI settings are cached between phase changes with a 3-second fresh preflight; Skippy and Stylist IPC polling is bounded to 250 ms / 500 ms. Slow ticks are diagnosed and unexpected managed framework exceptions trigger best-effort stops of automation, exchange, navigation and VNAV plus restoration of BossMod / TextAdvance control and a 5-second retry backoff. This reduces known plugin-side IPC load; native access violations, GPU/driver resets and system-level crashes require separate diagnostics. Includes the exact item-level NPC Weapons dialogue routes and strict live Item ID validation for all five Poetics tiers, repeatable Poetics threshold cycling, recovery after partial currency shortfalls, persistent Party Finder Commence handling, AutoDuty Leveling handoff and inventory verification.",
     "Changelog": "v0.0.88 Beta: Reduces repeated per-frame cross-plugin IPC work. The main duty, vendor, purchase and farming state machines now run at 10 Hz while their own Commence, purchase-confirmation and NPC-menu timers remain unchanged. BossMod AI settings use a verified cache between phase transitions, with a fresh 3-second preflight to detect changes made externally. Skippy safety IPC is polled every 250 ms and Stylist busy state every 500 ms. The plugin logs slow core ticks (>80 ms) at most once per 10 seconds. Unexpected managed exceptions trigger best-effort stopping of automation, gear exchange, vendor navigation and VNAV, restoration of BossMod controls, release of TextAdvance control and a 5-second update-loop backoff. This reduces code-side load risk but does not prove or recover from native access violations, GPU/driver resets or system-level crashes. Earlier weapon route, threshold cycle and Commence improvements remain included.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
@@ -42,13 +42,13 @@
     "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.88/poetics-factory-latest.zip",
     "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.88/poetics-factory-latest.zip",
     "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.88/poetics-factory-latest.zip",
-    "LastUpdate": 1797771091,
+    "LastUpdate": 1797771159,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.88 Testing mirrors the public Beta. Duty/vendor/purchase automation is scheduled at 10 Hz; verified BossMod settings are cached with 3-second forced rechecks; Skippy and Stylist IPC polls are rate-limited to 250 ms and 500 ms. Slow ticks are diagnosed, and unexpected managed framework exceptions trigger best-effort safe stop/restoration with 5-second backoff. Exact NPC weapon routing and the prior Poetics threshold / Commence fixes remain.",
+    "TestingChangelog": "v0.0.88 Testing mirrors the public Beta. Duty/vendor/purchase automation is scheduled at 10 Hz; verified BossMod settings are cached with 3-second forced rechecks; Skippy and Stylist IPC polls are rate-limited to 250 ms and 500 ms. Slow ticks are diagnosed, and unexpected managed framework exceptions trigger best-effort safe stop/restoration with 5-second backoff. Exact NPC weapon routing and the prior Poetics threshold / Commence fixes remain included.",
     "DalamudApiLevel": 15
   }
 ]

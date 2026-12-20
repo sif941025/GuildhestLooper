@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Restarts Poetics gear cycles after each successful exchange.",
-    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, missing-item-aware NPC Weapons/Armor/Accessories route selection, Currency Exchange visibility locking, exact Item ID verification, and VNAV/Lifestream re-approach between purchases. Threshold farming now re-arms after a successful exchange or when farming resumes, and only interrupts while checked supported Poetics gear is still missing. The Overview shows the effective next exchange threshold, including higher shortfall-recovery thresholds. It also resumes the previous farm after a partial exchange runs short of spendable Poetics, and includes direct Party Finder Commence prompt detection with persistent retries, AutoDuty Leveling handoff, equipped-item verification, Skippy safety and BossMod-owned combat movement.",
-    "Changelog": "v0.0.86 Beta: Fixes the repeatable Poetics farming / gear exchange cycle. A successful exchange now re-arms the configured threshold even if the remaining balance is still above that threshold, and every resumed farming run starts a fresh threshold cycle. Automatic handoff only occurs while at least one enabled supported Poetics item is still missing from inventory, preventing empty vendor trips after the selected gear plan is complete. The Overview now displays the effective next exchange threshold and whether selected missing gear remains; when a shortfall-recovery threshold exceeds the configured value, both are visible. Includes v0.0.85 persistent Party Finder Commence prompt detection/retries and v0.0.84 shortfall farming recovery.",
+    "Punchline": "PUBLIC BETA · Routes weapons through the vendor's exact level-specific NPC exchange dialogue.",
+    "Description": "Public Beta of Poetics Factory. Includes dedicated NPC weapon exchange routing across all supported Poetics tiers (iLvl 130/270/400/530/660): it prefers the exact item-level Weapons dialogue option, treats a generic Weapons category only as an intermediate menu, rejects empty/default Currency Exchange Weapons pages, and requires the exact requested weapon Item ID in live offers before purchase. Also includes inventory-aware multi-vendor Armor/Accessories exchange, VNAV/Lifestream re-approach, repeatable Poetics threshold cycling, automatic farming recovery after a partial exchange shortfall, an Overview showing the effective next threshold, direct native Party Finder Commence prompt detection with persistent retries, AutoDuty Leveling handoff, equipped-item verification, Skippy safety and BossMod-owned combat movement.",
+    "Changelog": "v0.0.87 Beta: Fixes dedicated NPC weapon exchange routing across the five Poetics gear tiers. Weapon purchases now prefer the exact item-level NPC dialogue entry (for example, Hismena's 'Allagan Tomestones of Poetics (IL 270 Weapons)') over a generic Weapons category. The generic category is treated only as an intermediate menu step and does not mark the dedicated route as selected. If a parsed Currency Exchange Weapons page does not contain the exact requested weapon Item ID, the plugin closes it and returns to the NPC dialogue rather than waiting on an empty/default page. Purchase is permitted only when the exact requested Item ID appears in live offers. v0.0.86 repeatable Poetics threshold cycling, v0.0.85 persistent Party Finder Commence retries and v0.0.84 currency-shortfall recovery remain included.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.86.0",
-    "TestingAssemblyVersion": "0.0.86.0",
+    "AssemblyVersion": "0.0.87.0",
+    "TestingAssemblyVersion": "0.0.87.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.86/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.86/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.86/poetics-factory-latest.zip",
-    "LastUpdate": 1797766003,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.87/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.87/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.87/poetics-factory-latest.zip",
+    "LastUpdate": 1797766846,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.86 Testing mirrors the public Beta. Threshold suppression is reset after successful exchanges and on farming start. The Poetics handoff is gated by checked, supported gear still missing from inventory, and the Overview displays the effective retry threshold when shortfall recovery raises it. v0.0.85 direct native Commence detection and persistent retries remain included.",
+    "TestingChangelog": "v0.0.87 Testing mirrors the public Beta. Weapon routing across Ironworks/Shire/Scaevan/Cryptlurker/Credendum now prefers each tier's exact item-level NPC Weapons dialogue, closes generic/empty default Weapons pages, and requires the exact target Item ID in the live offers before purchase. The repeatable Poetics threshold cycle and persistent Party Finder Commence retries remain included.",
     "DalamudApiLevel": 15
   }
 ]

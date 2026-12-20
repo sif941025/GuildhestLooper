@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Resumes Poetics farming when a partial gear exchange runs short.",
-    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, missing-item-aware NPC Weapons/Armor/Accessories route selection, bounded NPC menu-selection retries, Currency Exchange visibility locking during native addon initialization, protection against stale InclusionShop/category switches, exact Item ID verification before weapon purchase, and VNAV/Lifestream re-approach between multi-item purchases when the native shop closes. If a threshold-triggered exchange partially succeeds but runs out of spendable Poetics, it resumes the previous NPC Duty Support or Party Duty Finder farm and retries the remaining gear at a calculated safe threshold. Also includes verified automatic purchases, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
-    "Changelog": "v0.0.84 Beta: When a threshold-triggered multi-vendor exchange purchases some selected gear but runs out of spendable Poetics on a later item, Poetics Factory now resumes the previous NPC Duty Support or Party Duty Finder farming mode. It calculates the next retry threshold from the configured purchase threshold and the live balance plus the exact shortfall (including the reserve), then starts the gear exchange again after enough Poetics have been farmed. The plugin remains paused with a diagnostic if the currency balance cannot be verified or the required retry target exceeds the 2,000 Poetics cap. This follows v0.0.83's fix to select the vendor route from the first actually missing selected item and re-approach through Lifestream/VNAV between purchases.",
+    "Punchline": "PUBLIC BETA · Reliably retries Party Finder Commence while the confirmation prompt remains open.",
+    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, missing-item-aware NPC Weapons/Armor/Accessories route selection, bounded NPC menu-selection retries, Currency Exchange visibility locking during native addon initialization, protection against stale InclusionShop/category switches, exact Item ID verification before weapon purchase, and VNAV/Lifestream re-approach between multi-item purchases when the native shop closes. If a threshold-triggered exchange partially succeeds but runs out of spendable Poetics, it resumes the previous NPC Duty Support or Party Duty Finder farm and retries the remaining gear at a calculated safe threshold. Party Finder Commence confirmation detects the visible native ready prompt directly, starts retries only after a click is dispatched, and continues slower retries while the prompt remains open until queue acceptance or duty entry is observed. Also includes verified automatic purchases, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
+    "Changelog": "v0.0.85 Beta: Improves Party Finder Commence confirmation. A visible native ContentsFinderConfirm prompt is now detected directly even while Duty Finder queue-state flags are catching up. The retry timer starts only after a native ButtonClick is actually dispatched, so addon loading, a disabled button, Skippy preparation or a missing native event do not consume the ready-check retry window. It retries quickly for up to 15 seconds / 30 successful dispatches, then continues once per second while the prompt remains open. The plugin only reports success after queue state Accepted or actual duty entry. This preserves v0.0.84's partial-exchange Poetics shortfall recovery and v0.0.83's missing-item-aware NPC routing / VNAV vendor re-approach.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.84.0",
-    "TestingAssemblyVersion": "0.0.84.0",
+    "AssemblyVersion": "0.0.85.0",
+    "TestingAssemblyVersion": "0.0.85.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.84/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.84/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.84/poetics-factory-latest.zip",
-    "LastUpdate": 1797735134,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.85/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.85/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.85/poetics-factory-latest.zip",
+    "LastUpdate": 1797753922,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.84 Testing mirrors the public Beta. A threshold-triggered exchange that runs short of spendable Poetics after partial purchases now resumes the previous farming mode and retries remaining selected gear at a computed threshold. The retry threshold includes the configured reserve and prevents immediate vendor loops; impossible targets above the 2,000 cap stay paused with a diagnostic. v0.0.83's missing-item-aware NPC routing and VNAV-assisted vendor reopening remain.",
+    "TestingChangelog": "v0.0.85 Testing mirrors the public Beta. Party Finder auto-confirm now detects the visible native ContentsFinderConfirm prompt directly, starts the retry window only after a native click dispatch, fast-retries for 15 seconds / 30 successful dispatches, and continues slower retries while the prompt remains open. Queue acceptance or actual duty entry remain the only success signals. v0.0.84 partial-exchange Poetics shortfall recovery remains included.",
     "DalamudApiLevel": 15
   }
 ]

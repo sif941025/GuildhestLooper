@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Routes NPC exchanges from missing gear and safely reapproaches between purchases.",
-    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, missing-item-aware NPC Weapons/Armor/Accessories route selection, bounded NPC menu-selection retries, Currency Exchange visibility locking during native addon initialization, protection against stale InclusionShop/category switches, exact Item ID verification before weapon purchase, and VNAV/Lifestream re-approach between multi-item purchases when the native shop closes. Also includes verified automatic purchases, automatic gear exchange after the Party Finder 1,900-Poetics threshold, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
-    "Changelog": "v0.0.83 Beta: Fixes two issues shown in the v0.0.82 live test. First, the Gear workflow no longer chooses the NPC's Weapons-only dialogue route merely because an already-owned weapon is enabled: it selects the route from the first selected item that is actually missing, using the same Weapons → Armor → Accessories order as the purchase queue. Second, when a verified purchase closes the native shop, the next queued item is reopened through VendorNavigationController/Lifestream/VNAV; the character approaches the NPC again before interacting, rather than issuing a direct interaction from beyond the 4-yalm range. The exact requested Item ID is still required before purchase. v0.0.82's native Currency Exchange visibility lock, stale InclusionShop protection, purchase confirmation, currency deduction and inventory delivery verification remain.",
+    "Punchline": "PUBLIC BETA · Resumes Poetics farming when a partial gear exchange runs short.",
+    "Description": "Public Beta of Poetics Factory. Includes the Poetics gear planner, missing-item-aware NPC Weapons/Armor/Accessories route selection, bounded NPC menu-selection retries, Currency Exchange visibility locking during native addon initialization, protection against stale InclusionShop/category switches, exact Item ID verification before weapon purchase, and VNAV/Lifestream re-approach between multi-item purchases when the native shop closes. If a threshold-triggered exchange partially succeeds but runs out of spendable Poetics, it resumes the previous NPC Duty Support or Party Duty Finder farm and retries the remaining gear at a calculated safe threshold. Also includes verified automatic purchases, AutoDuty Leveling gear handoff, equipped-item verification, reconnect-safe Porta Decumana Party Finder, scoped Skippy safety and BossMod-owned combat movement.",
+    "Changelog": "v0.0.84 Beta: When a threshold-triggered multi-vendor exchange purchases some selected gear but runs out of spendable Poetics on a later item, Poetics Factory now resumes the previous NPC Duty Support or Party Duty Finder farming mode. It calculates the next retry threshold from the configured purchase threshold and the live balance plus the exact shortfall (including the reserve), then starts the gear exchange again after enough Poetics have been farmed. The plugin remains paused with a diagnostic if the currency balance cannot be verified or the required retry target exceeds the 2,000 Poetics cap. This follows v0.0.83's fix to select the vendor route from the first actually missing selected item and re-approach through Lifestream/VNAV between purchases.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.83.0",
-    "TestingAssemblyVersion": "0.0.83.0",
+    "AssemblyVersion": "0.0.84.0",
+    "TestingAssemblyVersion": "0.0.84.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.83/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.83/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.83/poetics-factory-latest.zip",
-    "LastUpdate": 1797723852,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.84/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.84/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.84/poetics-factory-latest.zip",
+    "LastUpdate": 1797735134,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.83 Testing mirrors the public Beta. NPC dialogue is selected from the first actually missing target gear item, not the first enabled item, so already-owned weapons cannot force an armor-only plan into the Weapons route. After a purchase closes the native shop, the next queued item reuses the Lifestream/VNAV vendor navigation flow and waits for the player-side interaction approach before continuing. The v0.0.82 Currency Exchange visibility lock and stale InclusionShop protection remain; purchases still require the exact live Item ID and verified native confirmation, Poetics deduction and inventory delivery.",
+    "TestingChangelog": "v0.0.84 Testing mirrors the public Beta. A threshold-triggered exchange that runs short of spendable Poetics after partial purchases now resumes the previous farming mode and retries remaining selected gear at a computed threshold. The retry threshold includes the configured reserve and prevents immediate vendor loops; impossible targets above the 2,000 cap stay paused with a diagnostic. v0.0.83's missing-item-aware NPC routing and VNAV-assisted vendor reopening remain.",
     "DalamudApiLevel": 15
   }
 ]

@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Resumes farming when no more gear can be exchanged or Lifestream defers a vendor route.",
-    "Description": "Public Beta of Poetics Factory. Gear exchange now reliably hands control back to the previous NPC Duty Support or Party Duty Finder farm when no checked gear remains missing, all configured vendors have been checked for the current pass, a currency shortfall occurs, or Lifestream rejects a vendor transfer after bounded retries. Lifestream.IsBusy is checked before teleport requests; busy/rejected requests retry every five seconds up to eight attempts / one minute, then unfinished vendor routes are deferred to the next Poetics cycle. Even when a computed shortfall target exceeds the 2,000 Poetics cap, farming resumes with automatic retries suppressed to prevent a loop. Preserves exact item-level NPC Weapons routes for all five tiers, strict live Item ID validation, repeatable thresholds, Party Finder Commence handling, 10 Hz scheduling, bounded BossMod/Skippy/Stylist IPC, and managed-exception safe-stop recovery.",
-    "Changelog": "v0.0.90 Beta: Fixes farming remaining paused after an exchange pass cannot continue. NoWork now resumes the previous farming mode automatically. If all configured vendors were checked but some selected items were not available in live offers this pass, the pass is marked exhausted and farming resumes so the items can be checked again at a later threshold. Lifestream.IsBusy is checked before teleporting; busy or rejected transfer requests retry every five seconds up to eight attempts / one minute. If Lifestream continues rejecting a vendor transfer, the unfinished route is deferred and the previous farm resumes with a safe retry threshold instead of remaining stopped. Currency shortfalls also resume farming when the calculated retry target exceeds the 2,000 cap; automatic retries are suppressed until the balance falls below the configured trigger to avoid immediate loops. Safety-critical failures such as unreadable inventory, logout or missing dependencies still pause.",
+    "Punchline": "PUBLIC BETA · Party Duty Finder only Moogle Treasure Trove mode; ignores Poetics gear exchange.",
+    "Description": "Public Beta of Poetics Factory. Adds Moogle Treasure Trove priority mode: force Party Duty Finder only, ignore Poetics balance / threshold / reserve / selected gear, block automatic and manual gear exchanges and purchases, and resume a paused gear-exchange farm as Party Duty Finder. An existing NPC Duty Support instance is allowed to finish before the mode switches. Gear selections and Poetics settings remain saved; disabling Moogle mode restores the normal exchange loop. Preserves 10 Hz scheduling, bounded BossMod / Skippy / Stylist IPC, managed-exception safe-stop recovery, exact NPC weapon routes and the standard Poetics farming workflow.",
+    "Changelog": "v0.0.91 Beta: Adds a dedicated Moogle Treasure Trove priority toggle in the Farming tab. When active, Party Duty Finder is forced regardless of the previous selected mode, all Poetics balance / purchase thresholds are ignored, and automatic or manual gear exchange / purchase actions are blocked. If an exchange is in progress or a previous farming run is paused waiting for gear, the exchange is cancelled and Party Duty Finder resumes. If NPC Duty Support was already in progress, it finishes before switching to Party Duty Finder. The selected gear plan and Poetics settings are preserved; disabling the mode restores normal gear exchange behavior.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.90.0",
-    "TestingAssemblyVersion": "0.0.90.0",
+    "AssemblyVersion": "0.0.91.0",
+    "TestingAssemblyVersion": "0.0.91.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.90/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.90/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.90/poetics-factory-latest.zip",
-    "LastUpdate": 1797850524,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.91/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.91/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.91/poetics-factory-latest.zip",
+    "LastUpdate": 1797865666,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.90 Testing mirrors the public Beta. Farming resumes after NoWork, an exhausted all-vendor pass with unavailable shop items, a verified currency shortfall, or a Lifestream route deferred after eight five-second retries. Lifestream.IsBusy is checked before teleport requests. If no safe higher retry target exists within the 2,000 Poetics cap, farming still resumes while immediate exchange retries are suppressed. Safety-critical inventory / dependency failures remain paused.",
+    "TestingChangelog": "v0.0.91 Testing mirrors the public Beta. Moogle Treasure Trove priority forces Party Duty Finder, ignores all Poetics thresholds and gear planning, blocks manual / automatic gear purchases, resumes a paused exchange farm as Party Duty Finder, and finishes an active NPC Support duty before switching.",
     "DalamudApiLevel": 15
   }
 ]

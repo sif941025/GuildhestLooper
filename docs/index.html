@@ -75,7 +75,7 @@
             <img class="plugin-icon" src="./assets/guildhest-looper-icon.png?v=20261215-ghl-original" alt="Guildhest Looper icon" width="56" height="56">
             <div class="plugin-status stable"><span class="status-dot"></span><span class="en">STABLE</span><span class="zh">穩定版</span></div>
           </div>
-          <div class="plugin-version">STABLE · VERSION 1.2.17</div>
+          <div class="plugin-version">STABLE · VERSION 1.2.24</div>
           <h3>Guildhest Looper</h3>
           <p class="plugin-summary"><span class="en">Automatically repeats the <strong>Under the Armor</strong> guildhest to help players earn commendations (MIPs).</span><span class="zh">自動重複進行<strong>裝甲之下（Under the Armor）</strong>公會令，協助玩家快速累積最優隊員推薦（MIP）。</span></p>
           <ul class="feature-list">
@@ -83,12 +83,13 @@
             <li><span class="en">Automatically completes runs and gives commendations</span><span class="zh">自動完成副本並推薦隊員</span></li>
             <li><span class="en">Configurable commendation priorities and character statistics</span><span class="zh">可設定推薦優先順序與查看角色統計</span></li>
             <li><span class="en">Optional party messages and automatic duty exit</span><span class="zh">可選擇隊伍訊息與自動離開副本</span></li>
+            <li><span class="en">Non-tank jobs wait for the tank to engage and advance before approaching the Boss</span><span class="zh">非坦克職業會等待坦克進入戰鬥並向前推進後，才接近 Boss</span></li>
           </ul>
           <div class="plugin-command"><span class="command-label"><span class="en">IN-GAME COMMAND</span><span class="zh">遊戲內指令</span></span><code>/ghl</code></div>
           <div class="plugin-card-actions">
             <a class="button button-dark" href="./guildhest-looper/"><span class="en">Plugin details</span><span class="zh">插件介紹</span><span class="external-icon" aria-hidden="true"></span></a>
             <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper"><span class="en">Source code</span><span class="zh">原始碼</span> <span class="external-icon" aria-hidden="true"></span></a>
-            <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.17"><span class="en">Release notes</span><span class="zh">版本資訊</span></a>
+            <a class="plain-link" href="https://github.com/sif941025/GuildhestLooper/releases/tag/v1.2.24"><span class="en">Release notes</span><span class="zh">版本資訊</span></a>
           </div>
         </article>
 
@@ -100,23 +101,14 @@
           <div class="plugin-version">PUBLIC BETA · VERSION 0.0.89</div>
           <div class="plugin-development-note"><span class="en">EXPERIMENTAL · PRE-RELEASE</span><span class="zh">實驗性預發布版本</span></div>
           <h3>Poetics Factory</h3>
-          <p class="plugin-summary"><span class="en">A public Beta Poetics farming and gear-planning plugin for <strong>The Porta Decumana</strong>, with AutoDuty Leveling handoff, dedicated item-level NPC Weapons dialogue routing across all five Poetics tiers, multi-vendor exchange, repeatable Poetics threshold cycling, automatic recovery after a Poetics shortfall, persistent Party Finder Commence confirmation, 10 Hz automation scheduling, reduced BossMod / Skippy / Stylist IPC polling, a Gear tab that separates live farming / queue status from the last exchange result, conditional Skippy safety and BossMod-owned combat movement, with VNAV stopping immediately when combat begins.</span><span class="zh">以<strong>終末神殿</strong>為核心的公開 Beta 詩學農場與裝備規劃插件，支援 AutoDuty 練級裝備交接、五個等級的 NPC 專用武器對話路線、跨商人兌換、詩學門檻循環自動重啟、詩學不足時自動恢復刷本、真人排本持續自動出發確認、10 Hz 自動化排程與 BossMod／Skippy／Stylist IPC 節流、Gear 頁面即時排本與上次兌換結果分開顯示、Skippy 真人隊伍過場安全，以及戰鬥開始即停止 VNAV，並由 BossMod 接管所有戰鬥移動。</span></p>
+          <p class="plugin-summary"><span class="en">A Poetics farming and gear-planning plugin for <strong>The Porta Decumana</strong>, with Party Duty Finder and NPC Duty Support modes, automatic gear exchange, localized equipment search, and optional AutoDuty leveling integration.</span><span class="zh">以<strong>終末神殿</strong>為核心的詩學農場與裝備規劃插件，支援玩家隊伍與 NPC 支援模式、自動裝備兌換、多語系裝備搜尋，以及選用的 AutoDuty 練級整合。</span></p>
           <ul class="feature-list">
             <li><span class="en">Party Duty Finder and NPC Duty Support modes</span><span class="zh">支援玩家隊伍與 NPC 支援模式</span></li>
-            <li><span class="en">Localized item search and job/level/slot filters</span><span class="zh">多語系物品搜尋與職業／等級／欄位篩選</span></li>
-            <li><span class="en">Tracks owned items, missing quantities and Poetics cost</span><span class="zh">檢查持有數量、缺少裝備與詩學成本</span></li>
-            <li><span class="en">Automatic multi-vendor gear exchange with inventory verification</span><span class="zh">自動跨商人兌換裝備，並驗證背包數量</span></li>
-            <li><span class="en">Complete Poetics weapons and gear planner, including a combined Weapons filter</span><span class="zh">完整詩學武器／裝備清單，含整合武器篩選</span></li>
-            <li><span class="en">Locks NPC-selected weapon exchange pages while native shop data loads</span><span class="zh">原生商店資料載入期間鎖定 NPC 選定的武器兌換頁</span></li>
-            <li><span class="en">Chooses NPC routes from missing gear and re-approaches safely between purchases</span><span class="zh">依缺少裝備選擇 NPC 路線，並在多件兌換之間安全重新接近商人</span></li>
-            <li><span class="en">Resumes farming after a partial exchange runs short of Poetics, then retries the remaining gear</span><span class="zh">部分兌換後詩學不足時恢復刷本，並在補足後繼續兌換剩餘裝備</span></li>
-            <li><span class="en">Keeps retrying the native Party Finder Commence prompt until queue acceptance or duty entry</span><span class="zh">持續重試遊戲原生真人排本出發確認，直到隊列接受或實際進本</span></li>
-            <li><span class="en">Re-arms the Poetics threshold after exchanges and shows the effective next trigger</span><span class="zh">兌換後重新啟動詩學門檻，並顯示實際下一次觸發目標</span></li>
-            <li><span class="en">Routes weapons through each vendor's exact item-level NPC dialogue and rejects empty default Weapons pages</span><span class="zh">透過各商人的精確 iLvl NPC 武器對話路線兌換，拒絕空白預設 Weapons 分頁</span></li>
-            <li><span class="en">Schedules duty automation at 10 Hz and limits repeated cross-plugin IPC calls</span><span class="zh">副本自動化改為 10 Hz 排程，限制重複跨插件 IPC 呼叫</span></li>
-            <li><span class="en">Separates live Party Finder queue status from the previous gear exchange result</span><span class="zh">真人排本即時等待配對狀態與上次裝備兌換結果分開顯示</span></li>
-            <li><span class="en">AutoDuty Leveling natural-stop gear handoff and automatic resume</span><span class="zh">AutoDuty 練級自然停止後自動換裝並恢復練級</span></li>
-            <li><span class="en">Optional Skippy safety: pause cutscene skipping in multiplayer Party Finder duties and restore afterwards</span><span class="zh">選配 Skippy 安全整合：真人排本期間暫停跳過過場，離本後恢復</span></li>
+            <li><span class="en">Localized gear search with job, level and equipment-slot filters</span><span class="zh">多語系裝備搜尋與職業、等級及裝備欄位篩選</span></li>
+            <li><span class="en">Tracks owned gear, missing items and required Poetics</span><span class="zh">檢查已持有裝備、缺少項目與所需詩學數量</span></li>
+            <li><span class="en">Automatically exchanges selected gear and verifies inventory results</span><span class="zh">自動兌換指定裝備，並確認背包兌換結果</span></li>
+            <li><span class="en">Optional AutoDuty Leveling gear handoff and resume</span><span class="zh">選用 AutoDuty 練級換裝交接與自動恢復</span></li>
+            <li><span class="en">Optional cutscene-skip safety for multiplayer duties</span><span class="zh">多人副本期間可選擇啟用過場跳過安全保護</span></li>
           </ul>
           <div class="plugin-command"><span class="command-label"><span class="en">IN-GAME COMMAND</span><span class="zh">遊戲內指令</span></span><code>/pf</code></div>
           <div class="plugin-card-actions">
@@ -153,22 +145,9 @@
       </div>
     </section>
 
-    <section class="content-width about-section" id="references">
-      <div class="about-copy">
-        <div class="eyebrow"><span class="en">REFERENCE & ACKNOWLEDGEMENTS</span><span class="zh">參考來源與致謝</span></div>
-        <h2><span class="en">Built independently, with inspiration from the community.</span><span class="zh">參考社群作品，獨立開發。</span></h2>
-        <p><span class="en">FFXIV Launcher Enhancer was developed independently by SIF Shifts. Its design and feature planning were informed in part by <a href="https://github.com/cycleapple/XIVTCLauncher" target="_blank" rel="noopener noreferrer">XIVTCLauncher by cycleapple</a>. We acknowledge and appreciate the original project's ideas and work. FFXIV Launcher Enhancer is not a fork of XIVTCLauncher, is not affiliated with or endorsed by its author, and does not claim ownership of that project's code or assets.</span><span class="zh">FFXIV Launcher Enhancer 由 SIF Shifts 獨立開發，設計與功能規劃部分參考了 cycleapple 的 <a href="https://github.com/cycleapple/XIVTCLauncher" target="_blank" rel="noopener noreferrer">XIVTCLauncher</a>。我們在此向原專案作者的構想與成果致謝。本工具並非 XIVTCLauncher 的分支或官方衍生版本，與原作者沒有隸屬或背書關係，也不主張擁有原專案的程式碼或素材。</span></p>
-      </div>
-      <div class="about-links">
-        <a href="https://github.com/cycleapple/XIVTCLauncher" target="_blank" rel="noopener noreferrer"><span>XIVTCLauncher · cycleapple</span><span class="external-icon" aria-hidden="true"></span></a>
-        <a href="https://github.com/sif941025/FFXIVLauncherEnhancer"><span>FFXIV Launcher Enhancer · SIF Shifts</span><span class="external-icon" aria-hidden="true"></span></a>
-      </div>
-    </section>
+    
 
-    <section class="content-width about-section">
-      <div class="about-copy"><div class="eyebrow"><span class="en">PROJECT NOTES</span><span class="zh">專案資訊</span></div><h2><span class="en">Maintained independently.</span><span class="zh">獨立維護的社群專案。</span></h2><p><span class="en">These are independent third-party tools for Final Fantasy XIV. Guildhest Looper and Poetics Factory are Dalamud plugins; FFXIV Launcher Enhancer is a separate Windows companion for XIVLauncher. Automation may be subject to the game's rules and policies; use at your own discretion.</span><span class="zh">這些是 Final Fantasy XIV 的獨立第三方工具。Guildhest Looper 與 Poetics Factory 是 Dalamud 插件；FFXIV Launcher Enhancer 則是搭配 XIVLauncher 使用的獨立 Windows 工具。自動化功能可能涉及遊戲規範或政策，請自行評估使用風險。</span></p></div>
-      <div class="about-links"><a href="https://github.com/sif941025/FFXIVLauncherEnhancer"><span>FFXIV Launcher Enhancer · GitHub</span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper"><span>Guildhest Looper · GitHub Repository</span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper/releases"><span><span class="en">All releases</span><span class="zh">所有版本</span></span><span class="external-icon" aria-hidden="true"></span></a><a href="https://github.com/sif941025/GuildhestLooper/blob/main/LICENSE"><span>MIT License</span><span class="external-icon" aria-hidden="true"></span></a></div>
-    </section>
+    
   </main>
 
   <footer class="footer content-width"><span>© SIF SHIFTS</span><span>FINAL FANTASY XIV · TOOLS & PLUGINS</span><span><span class="en">Not affiliated with Square Enix.</span><span class="zh">與 Square Enix 無隸屬關係。</span></span></footer>

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-21T22:58:52.290Z",
+  "capturedAt": "2026-12-22T21:25:47.146Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -1825,8 +1825,8 @@
       "slug": "sif941025/GuildhestLooper",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 85,
-      "stableDownloads": 37,
+      "totalDownloads": 86,
+      "stableDownloads": 38,
       "prereleaseDownloads": 48,
       "releaseCount": 43,
       "latestRelease": {
@@ -1834,11 +1834,11 @@
         "name": "Guildhest Looper v1.2.24",
         "prerelease": false,
         "publishedAt": "2026-12-19T05:56:39Z",
-        "downloads": 10,
+        "downloads": 11,
         "assets": [
           {
             "name": "latest.zip",
-            "downloads": 10
+            "downloads": 11
           }
         ]
       },
@@ -1848,11 +1848,11 @@
           "name": "Guildhest Looper v1.2.24",
           "prerelease": false,
           "publishedAt": "2026-12-19T05:56:39Z",
-          "downloads": 10,
+          "downloads": 11,
           "assets": [
             {
               "name": "latest.zip",
-              "downloads": 10
+              "downloads": 11
             }
           ]
         },
@@ -2410,9 +2410,9 @@
       "slug": "sif941025/PoeticsFactory",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 196,
+      "totalDownloads": 198,
       "stableDownloads": 0,
-      "prereleaseDownloads": 196,
+      "prereleaseDownloads": 198,
       "releaseCount": 109,
       "latestRelease": {
         "tag": "testing-v0.0.91",
@@ -2446,11 +2446,11 @@
           "name": "Poetics Factory v0.0.91 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-21T15:05:07Z",
-          "downloads": 3,
+          "downloads": 4,
           "assets": [
             {
               "name": "poetics-factory-latest.zip",
-              "downloads": 3
+              "downloads": 4
             }
           ]
         },
@@ -2498,11 +2498,11 @@
           "name": "Poetics Factory v0.0.89 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-21T01:18:06Z",
-          "downloads": 4,
+          "downloads": 5,
           "assets": [
             {
               "name": "poetics-factory-latest.zip",
-              "downloads": 4
+              "downloads": 5
             }
           ]
         },
@@ -3886,6 +3886,17 @@
         "enhancer": 315,
         "guildhest": 85,
         "poetics": 196
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "totalDownloads": 599,
+      "stableDownloads": 121,
+      "prereleaseDownloads": 478,
+      "repositories": {
+        "enhancer": 315,
+        "guildhest": 86,
+        "poetics": 198
       }
     }
   ]

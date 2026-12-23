@@ -29,26 +29,26 @@
   {
     "Author": "SIF Shifts",
     "Name": "Poetics Factory (Beta)",
-    "Punchline": "PUBLIC BETA · Party Duty Finder only Moogle Treasure Trove mode; ignores Poetics gear exchange.",
-    "Description": "Public Beta of Poetics Factory. Adds Moogle Treasure Trove priority mode: force Party Duty Finder only, ignore Poetics balance / threshold / reserve / selected gear, block automatic and manual gear exchanges and purchases, and resume a paused gear-exchange farm as Party Duty Finder. An existing NPC Duty Support instance is allowed to finish before the mode switches. Gear selections and Poetics settings remain saved; disabling Moogle mode restores the normal exchange loop. Preserves 10 Hz scheduling, bounded BossMod / Skippy / Stylist IPC, managed-exception safe-stop recovery, exact NPC weapon routes and the standard Poetics farming workflow.",
-    "Changelog": "v0.0.91 Beta: Adds a dedicated Moogle Treasure Trove priority toggle in the Farming tab. When active, Party Duty Finder is forced regardless of the previous selected mode, all Poetics balance / purchase thresholds are ignored, and automatic or manual gear exchange / purchase actions are blocked. If an exchange is in progress or a previous farming run is paused waiting for gear, the exchange is cancelled and Party Duty Finder resumes. If NPC Duty Support was already in progress, it finishes before switching to Party Duty Finder. The selected gear plan and Poetics settings are preserved; disabling the mode restores normal gear exchange behavior.",
+    "Punchline": "PUBLIC BETA · Moogle priority mode and automatic party resurrection acceptance.",
+    "Description": "Public Beta of Poetics Factory. Adds Moogle Treasure Trove priority mode: force Party Duty Finder only, ignore Poetics balance / threshold / reserve / selected gear, block automatic and manual gear exchanges and purchases, and resume a paused gear-exchange farm as Party Duty Finder. An existing NPC Duty Support instance is allowed to finish before the mode switches. Automatically accepts a positively identified party resurrection prompt while the character is unconscious inside a duty; unrelated prompts such as returning to the start point are ignored. Lv.70 Enna vendor discovery now falls back to the exact built-in NPC name when configured Base IDs are absent. Preserves 10 Hz scheduling, bounded BossMod / Skippy / Stylist IPC, managed-exception safe-stop recovery, exact NPC weapon routes and the standard Poetics farming workflow.",
+    "Changelog": "v0.0.92 Beta: Fix Lv.70 Scaevan gear exchange navigation after teleport. Enna's configured primary and alternate NPC Base IDs remain the preferred lookup; if neither is present in the live EventNpc table, recover her by exact case-insensitive NPC name and log the actual Base ID and distance instead of waiting indefinitely at the destination aetheryte. Add automatic party resurrection acceptance while unconscious inside a duty. The controller suspends other automation while dead and clicks the native Yes button only when the fully loaded SelectYesno prompt positively identifies a resurrection; return-to-start and unrelated prompts are ignored. The setting is enabled by default, persisted for existing users, and can be disabled in Farming → Duty settings. Includes the v0.0.91 Moogle Treasure Trove priority mode and all prior farming / gear exchange safeguards.",
     "IsHide": false,
     "InternalName": "PoeticsFactory",
-    "AssemblyVersion": "0.0.91.0",
-    "TestingAssemblyVersion": "0.0.91.0",
+    "AssemblyVersion": "0.0.92.0",
+    "TestingAssemblyVersion": "0.0.92.0",
     "IsTestingExclusive": false,
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/sif941025/PoeticsFactory",
-    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.91/poetics-factory-latest.zip",
-    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.91/poetics-factory-latest.zip",
-    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.91/poetics-factory-latest.zip",
-    "LastUpdate": 1797865666,
+    "DownloadLinkInstall": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.92/poetics-factory-latest.zip",
+    "DownloadLinkUpdate": "https://github.com/sif941025/PoeticsFactory/releases/download/beta-v0.0.92/poetics-factory-latest.zip",
+    "DownloadLinkTesting": "https://github.com/sif941025/PoeticsFactory/releases/download/testing-v0.0.92/poetics-factory-latest.zip",
+    "LastUpdate": 1798016890,
     "Tags": [
       "utility",
       "duty"
     ],
     "TestingDalamudApiLevel": 15,
-    "TestingChangelog": "v0.0.91 Testing mirrors the public Beta. Moogle Treasure Trove priority forces Party Duty Finder, ignores all Poetics thresholds and gear planning, blocks manual / automatic gear purchases, resumes a paused exchange farm as Party Duty Finder, and finishes an active NPC Support duty before switching.",
+    "TestingChangelog": "v0.0.92 Testing mirrors the public Beta. It includes Lv.70 Enna vendor discovery by exact NPC-name fallback when configured Base IDs are absent, plus automatic acceptance of a verified party resurrection prompt while unconscious inside a duty. Unrelated SelectYesno prompts are not accepted; the feature can be disabled in Farming → Duty settings.",
     "DalamudApiLevel": 15
   }
 ]

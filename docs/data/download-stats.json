@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-22T21:25:47.146Z",
+  "capturedAt": "2026-12-23T21:17:51.769Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -10,38 +10,72 @@
       "slug": "sif941025/FFXIVLauncherEnhancer",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 315,
-      "stableDownloads": 83,
-      "prereleaseDownloads": 232,
-      "releaseCount": 109,
+      "totalDownloads": 324,
+      "stableDownloads": 89,
+      "prereleaseDownloads": 235,
+      "releaseCount": 111,
       "latestRelease": {
-        "tag": "v1.2.0",
-        "name": "FFXIV Launcher Enhancer v1.2.0",
+        "tag": "v1.2.1",
+        "name": "FFXIV Launcher Enhancer v1.2.1",
         "prerelease": false,
-        "publishedAt": "2026-12-18T23:11:16Z",
-        "downloads": 7,
+        "publishedAt": "2026-12-23T09:46:39Z",
+        "downloads": 5,
         "assets": [
           {
             "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
-            "downloads": 5
+            "downloads": 4
           },
           {
             "name": "FFXIVLauncherEnhancer.exe",
-            "downloads": 2
+            "downloads": 1
           }
         ]
       },
       "releases": [
         {
+          "tag": "v1.2.1",
+          "name": "FFXIV Launcher Enhancer v1.2.1",
+          "prerelease": false,
+          "publishedAt": "2026-12-23T09:46:39Z",
+          "downloads": 5,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
+              "downloads": 4
+            },
+            {
+              "name": "FFXIVLauncherEnhancer.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "beta-1.2.0.807",
+          "name": "FFXIV Launcher Enhancer Beta 1.2.0.807",
+          "prerelease": true,
+          "publishedAt": "2026-12-23T09:34:42Z",
+          "downloads": 2,
+          "assets": [
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
+              "downloads": 1
+            },
+            {
+              "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
           "tag": "v1.2.0",
           "name": "FFXIV Launcher Enhancer v1.2.0",
           "prerelease": false,
           "publishedAt": "2026-12-18T23:11:16Z",
-          "downloads": 7,
+          "downloads": 8,
           "assets": [
             {
               "name": "FFXIVLauncherEnhancer-Setup-win-x64.exe",
-              "downloads": 5
+              "downloads": 6
             },
             {
               "name": "FFXIVLauncherEnhancer.exe",
@@ -54,11 +88,11 @@
           "name": "FFXIV Launcher Enhancer Beta 1.2.0.793",
           "prerelease": true,
           "publishedAt": "2026-12-18T23:07:26Z",
-          "downloads": 2,
+          "downloads": 3,
           "assets": [
             {
               "name": "FFXIVLauncherEnhancer-Beta-Portable-win-x64.exe",
-              "downloads": 1
+              "downloads": 2
             },
             {
               "name": "FFXIVLauncherEnhancer-Beta-Setup-win-x64.exe",
@@ -2410,24 +2444,50 @@
       "slug": "sif941025/PoeticsFactory",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 198,
+      "totalDownloads": 202,
       "stableDownloads": 0,
-      "prereleaseDownloads": 198,
-      "releaseCount": 109,
+      "prereleaseDownloads": 202,
+      "releaseCount": 111,
       "latestRelease": {
-        "tag": "testing-v0.0.91",
-        "name": "Poetics Factory v0.0.91 (Testing)",
+        "tag": "beta-v0.0.92",
+        "name": "Poetics Factory v0.0.92 Beta",
         "prerelease": true,
-        "publishedAt": "2026-12-21T15:05:07Z",
-        "downloads": 1,
+        "publishedAt": "2026-12-23T09:07:49Z",
+        "downloads": 3,
         "assets": [
           {
             "name": "poetics-factory-latest.zip",
-            "downloads": 1
+            "downloads": 3
           }
         ]
       },
       "releases": [
+        {
+          "tag": "beta-v0.0.92",
+          "name": "Poetics Factory v0.0.92 Beta",
+          "prerelease": true,
+          "publishedAt": "2026-12-23T09:07:49Z",
+          "downloads": 3,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 3
+            }
+          ]
+        },
+        {
+          "tag": "testing-v0.0.92",
+          "name": "Poetics Factory v0.0.92 (Testing)",
+          "prerelease": true,
+          "publishedAt": "2026-12-23T09:06:09Z",
+          "downloads": 1,
+          "assets": [
+            {
+              "name": "poetics-factory-latest.zip",
+              "downloads": 1
+            }
+          ]
+        },
         {
           "tag": "testing-v0.0.91",
           "name": "Poetics Factory v0.0.91 (Testing)",
@@ -3897,6 +3957,17 @@
         "enhancer": 315,
         "guildhest": 86,
         "poetics": 198
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "totalDownloads": 612,
+      "stableDownloads": 127,
+      "prereleaseDownloads": 485,
+      "repositories": {
+        "enhancer": 324,
+        "guildhest": 86,
+        "poetics": 202
       }
     }
   ]

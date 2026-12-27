@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-26T20:06:10.438Z",
+  "capturedAt": "2026-12-27T20:36:47.958Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -1893,8 +1893,8 @@
       "slug": "sif941025/GuildhestLooper",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 86,
-      "stableDownloads": 38,
+      "totalDownloads": 87,
+      "stableDownloads": 39,
       "prereleaseDownloads": 48,
       "releaseCount": 43,
       "latestRelease": {
@@ -1902,11 +1902,11 @@
         "name": "Guildhest Looper v1.2.24",
         "prerelease": false,
         "publishedAt": "2026-12-19T05:56:39Z",
-        "downloads": 11,
+        "downloads": 12,
         "assets": [
           {
             "name": "latest.zip",
-            "downloads": 11
+            "downloads": 12
           }
         ]
       },
@@ -1916,11 +1916,11 @@
           "name": "Guildhest Looper v1.2.24",
           "prerelease": false,
           "publishedAt": "2026-12-19T05:56:39Z",
-          "downloads": 11,
+          "downloads": 12,
           "assets": [
             {
               "name": "latest.zip",
-              "downloads": 11
+              "downloads": 12
             }
           ]
         },
@@ -4034,6 +4034,17 @@
       "repositories": {
         "enhancer": 330,
         "guildhest": 86,
+        "poetics": 206
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "totalDownloads": 623,
+      "stableDownloads": 134,
+      "prereleaseDownloads": 489,
+      "repositories": {
+        "enhancer": 330,
+        "guildhest": 87,
         "poetics": 206
       }
     }

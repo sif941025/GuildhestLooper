@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-29T00:37:01.647Z",
+  "capturedAt": "2026-12-29T22:11:33.097Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -4067,6 +4067,17 @@
     },
     {
       "date": "2026-12-29",
+      "totalDownloads": 627,
+      "stableDownloads": 137,
+      "prereleaseDownloads": 490,
+      "repositories": {
+        "enhancer": 333,
+        "guildhest": 87,
+        "poetics": 207
+      }
+    },
+    {
+      "date": "2026-12-30",
       "totalDownloads": 627,
       "stableDownloads": 137,
       "prereleaseDownloads": 490,

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-31T00:04:52.332Z",
+  "capturedAt": "2026-12-31T21:50:49.967Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -1910,20 +1910,20 @@
       "slug": "sif941025/GuildhestLooper",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 88,
-      "stableDownloads": 39,
-      "prereleaseDownloads": 49,
+      "totalDownloads": 97,
+      "stableDownloads": 46,
+      "prereleaseDownloads": 51,
       "releaseCount": 43,
       "latestRelease": {
         "tag": "v1.2.24",
         "name": "Guildhest Looper v1.2.24",
         "prerelease": false,
         "publishedAt": "2026-12-19T05:56:39Z",
-        "downloads": 12,
+        "downloads": 16,
         "assets": [
           {
             "name": "latest.zip",
-            "downloads": 12
+            "downloads": 16
           }
         ]
       },
@@ -1933,11 +1933,11 @@
           "name": "Guildhest Looper v1.2.24",
           "prerelease": false,
           "publishedAt": "2026-12-19T05:56:39Z",
-          "downloads": 12,
+          "downloads": 16,
           "assets": [
             {
               "name": "latest.zip",
-              "downloads": 12
+              "downloads": 16
             }
           ]
         },
@@ -1946,11 +1946,11 @@
           "name": "Guildhest Looper v1.2.24 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-19T05:36:55Z",
-          "downloads": 2,
+          "downloads": 4,
           "assets": [
             {
               "name": "latest.zip",
-              "downloads": 2
+              "downloads": 4
             }
           ]
         },
@@ -2037,11 +2037,11 @@
           "name": "Guildhest Looper v1.2.17",
           "prerelease": false,
           "publishedAt": "2026-12-15T09:33:53Z",
-          "downloads": 6,
+          "downloads": 8,
           "assets": [
             {
               "name": "latest.zip",
-              "downloads": 6
+              "downloads": 8
             }
           ]
         },
@@ -2219,11 +2219,11 @@
           "name": "Guildhest Looper v1.2.12",
           "prerelease": false,
           "publishedAt": "2026-12-14T10:32:00Z",
-          "downloads": 1,
+          "downloads": 2,
           "assets": [
             {
               "name": "latest.zip",
-              "downloads": 1
+              "downloads": 2
             }
           ]
         },
@@ -4095,6 +4095,17 @@
       "repositories": {
         "enhancer": 333,
         "guildhest": 88,
+        "poetics": 208
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "totalDownloads": 638,
+      "stableDownloads": 144,
+      "prereleaseDownloads": 494,
+      "repositories": {
+        "enhancer": 333,
+        "guildhest": 97,
         "poetics": 208
       }
     }

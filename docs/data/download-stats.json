@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "GitHub Releases API",
   "timezone": "Asia/Taipei",
-  "capturedAt": "2026-12-29T22:11:33.097Z",
+  "capturedAt": "2026-12-31T00:04:52.332Z",
   "repositories": [
     {
       "key": "enhancer",
@@ -1910,9 +1910,9 @@
       "slug": "sif941025/GuildhestLooper",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 87,
+      "totalDownloads": 88,
       "stableDownloads": 39,
-      "prereleaseDownloads": 48,
+      "prereleaseDownloads": 49,
       "releaseCount": 43,
       "latestRelease": {
         "tag": "v1.2.24",
@@ -2063,11 +2063,11 @@
           "name": "Guildhest Looper v1.2.16 (Testing)",
           "prerelease": true,
           "publishedAt": "2026-12-15T09:19:25Z",
-          "downloads": 4,
+          "downloads": 5,
           "assets": [
             {
               "name": "latest.zip",
-              "downloads": 4
+              "downloads": 5
             }
           ]
         },
@@ -2495,9 +2495,9 @@
       "slug": "sif941025/PoeticsFactory",
       "stars": 0,
       "forks": 0,
-      "totalDownloads": 207,
+      "totalDownloads": 208,
       "stableDownloads": 0,
-      "prereleaseDownloads": 207,
+      "prereleaseDownloads": 208,
       "releaseCount": 111,
       "latestRelease": {
         "tag": "beta-v0.0.92",
@@ -2877,11 +2877,11 @@
           "name": "Poetics Factory v0.0.79 Beta",
           "prerelease": true,
           "publishedAt": "2026-12-19T22:24:19Z",
-          "downloads": 3,
+          "downloads": 4,
           "assets": [
             {
               "name": "poetics-factory-latest.zip",
-              "downloads": 3
+              "downloads": 4
             }
           ]
         },
@@ -4085,6 +4085,17 @@
         "enhancer": 333,
         "guildhest": 87,
         "poetics": 207
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "totalDownloads": 629,
+      "stableDownloads": 137,
+      "prereleaseDownloads": 492,
+      "repositories": {
+        "enhancer": 333,
+        "guildhest": 88,
+        "poetics": 208
       }
     }
   ]
